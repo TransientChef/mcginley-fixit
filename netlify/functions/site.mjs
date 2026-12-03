@@ -472,7 +472,7 @@ const ERAS = [
   { y: "1894", t: "Borden's Condensed Milk Factory", p: [
     "The brick factory at 641 Montgomery Street was built for Borden's condensed milk. More than 130 years later it's still working: today it houses Café Alyce, The Wanderer and One World Pizza." ] },
   { y: "1912", t: "St. Aedan's and Father McGinley", ph: { q: ["St. Aedan's Church Jersey City", "Saint Aedan Jersey City"], need: ["aedan"], cap: "St. Aedan's Church, the Saint Peter's University Church, at Bergen and Montgomery." }, p: [
-    "Father Roger A. McGinley, born in New York in 1871, founded St. Aedan's parish in 1912 to serve the fast-growing, heavily Irish neighborhood. He led it for 24 years and drove the building of the massive Romanesque church that anchors the corner of Bergen and Montgomery.",
+    "Father Roger A. McGinley, born in New York in 1871, founded St. Aedan's parish in 1912 to serve the fast-growing, heavily Irish neighborhood. He led it for 24 years, until his death in 1936, and drove the building of the massive Romanesque church that anchors the corner of Bergen and Montgomery.",
     "The parish is now run by the Jesuits as the Saint Peter's University Church." ] },
   { y: "1924", t: "The YMCA on Bergen Avenue", p: [
     "Members of Grace Van Vorst Church, who had started the Jersey City YMCA back in the 1850s, built the Y's home on Bergen Avenue in 1924." ] },
@@ -485,6 +485,9 @@ const ERAS = [
     "Its 175,000-square-foot hall makes it the largest armory in New Jersey. It became one of the region's big arenas: boxing, including Sonny Liston and Muhammad Ali, plus basketball and track." ] },
   { y: "1968", t: "The corner gets its name", p: [
     "The neighborhood put up a plaque honoring Monsignor McGinley at Bergen Avenue and Montgomery Street. From then on, the intersection has been McGinley Square." ] },
+  { y: "1978", t: "Stan's Square Records", p: [
+    "Stan Krause opened Stan's Square Records in 1965 next to the State Theatre on Journal Square, then moved it to McGinley Square in 1978, where it settled at 737 Bergen Avenue. Collectors came for the wall of vinyl: close to 10,000 albums plus thousands of 45s.",
+    "Krause also ran his own label, Catamount Records, starting in 1964. It put out street-corner a cappella and doo-wop, and later soul, disco and funk, and he mentored groups like the Persuasions and 14 Karat Soul. Jersey City honored him for 50 years in music. He died in 2016, and the store's stock was sold off in 2018." ] },
   { y: "2011", t: "Neighbors push back", p: [
     "A city redevelopment plan for McGinley Square East would have let the city take private property by eminent domain. After pushback from owners and residents, Jersey City dropped eminent domain from the plan entirely." ] },
   { y: "2016", t: "A university neighborhood", p: [
@@ -505,7 +508,11 @@ const HIST_SOURCES = [
   ["NJCU: Margaret Hague Maternity Hospital", "https://njcu.libguides.com/margarethague"],
   ["National Park Service: Jersey City Medical Center (NRHP 85003057)", "https://npgallery.nps.gov/AssetDetail/NRIS/85003057"],
   ["Living New Deal: Margaret Hague Maternity Hospital", "https://livingnewdeal.org/projects/old-margaret-hague-maternity-hospital-addition-jersey-city-nj/"],
+  ["Classic Urban Harmony: Stan Krause and Catamount Records", "https://classicurbanharmony.net/articles/record-labels-articles-and-discographies/catamount-records/"],
+  ["Catamount Records: Stan R. Krause", "https://catamountrecordsjcnj.blogspot.com/p/stans-bio.html"],
+  ["Riverview Observer: Stan Krause celebrates 50 years in music", "https://riverviewobserver.net/stan-krause-celebrates-50-years-in-music/"],
   ["Lynn Hazan: Let's explore McGinley Square", "https://lynnhazan.com/jersey-city/neighborhoods/lets-explore-mcginley-square"],
+  ["NJBIZ: McGinley Square re-emerging as a residential hub", "https://njbiz.com/mcginley-square-re-emerging-as-jersey-citys-residential-hub/"],
   ["Wikipedia: McGinley Square", "https://en.wikipedia.org/wiki/McGinley_Square"],
 ];
 
