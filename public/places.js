@@ -14,8 +14,21 @@ function init({ map, addChip, esc, nearestAddress }) {
   const $ = (id) => document.getElementById(id);
   const safeUrl = (u) => (/^https:\/\//i.test(u || "") ? u : "");
 
+  // Small white line symbols (24x24 grid) per category, drawn inside the colored pin.
+  const SYM = {
+    "Food": '<path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8M9 3v8M16 3c-2 2-2 6 0 8v10"/>',
+    "Café & bakery": '<path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 11h2a2 2 0 0 1 0 4h-2M8 3v3M12 3v3"/>',
+    "Bar & nightlife": '<path d="M5 4h14l-7 8zM12 12v8M8 20h8"/>',
+    "Shopping": '<path d="M6 8h12l-1 12H7zM9 8a3 3 0 0 1 6 0"/>',
+    "Grocery & market": '<path d="M3 4h3l2 11h10l2-8H7M9 20h.01M17 20h.01"/>',
+    "Services": '<path d="M14 6a4 4 0 0 0-5 5l-5 5 3 3 5-5a4 4 0 0 0 5-5l-2 2-2-1-1-2z"/>',
+    "Health & beauty": '<path d="M6 6l12 12M6 18L18 6"/><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/>',
+    "Fitness": '<path d="M3 10v4M6 8v8M18 8v8M21 10v4M6 12h12"/>',
+    "Community": '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 5.5-7 10-7 10z"/>',
+    "Other": '<circle cx="12" cy="12" r="3"/>',
+  };
   const bizIcon = (p) => L.divIcon({ className: "", iconSize: [30, 30], iconAnchor: [15, 30], popupAnchor: [0, -28],
-    html: `<div class="bpin" style="background:${CAT_COLOR[p.category] || "#475569"}">${esc(CAT_GLYPH[p.category] || "•")}</div>` });
+    html: `<div class="bpin" style="background:${CAT_COLOR[p.category] || "#475569"}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SYM[p.category] || SYM.Other}</svg></div>` });
   const vacIcon = (p) => L.divIcon({ className: "", iconSize: [58, 34], iconAnchor: [29, 34], popupAnchor: [0, -32],
     html: `<div class="vpin${p.listed && p.status !== "filled" ? " live" : ""}" style="border-color:${(VSTAT[p.status] || VSTAT.vacant)[1]}">FOR<br>LEASE</div>` });
 
@@ -56,7 +69,7 @@ function init({ map, addChip, esc, nearestAddress }) {
 
   const shop = mk("shopSheet", `<div style="display:flex;gap:8px;align-items:center"><h2 style="flex:1;margin:0">Shop local</h2><button class="btn alt" data-x>Close</button></div>
     <input id="q" type="search" placeholder="Search pizza, coffee, barber…" style="margin-top:10px" aria-label="Search businesses">
-    <div class="catrow" id="cats2"><button aria-pressed="true" data-c="">All</button>${CATS.map((c) => `<button aria-pressed="false" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div>
+    <div class="catrow" id="cats2"><button aria-pressed="true" data-c="">All</button>${CATS.map((c) => `<button aria-pressed="false" data-c="${esc(c)}"><span class="bpin" style="display:inline-grid;width:18px;height:18px;border-width:1px;vertical-align:-4px;margin-right:4px;background:${CAT_COLOR[c]}"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${SYM[c]}</svg></span>${esc(c)}</button>`).join("")}</div>
     <ul class="list pl" id="bizList"></ul>
     <p class="muted">Own a business here and don't see it? <a href="#" id="suggestLink">Add your business</a></p>
     <p class="muted" style="font-size:12px">Some listings come from OpenStreetMap contributors.</p>`);
@@ -175,7 +188,7 @@ function init({ map, addChip, esc, nearestAddress }) {
     const ql = q.toLowerCase();
     const list = places.filter((p) => p.kind === "business" && p.status === "active" && (!cat || p.category === cat) &&
       (!ql || [p.name, p.category, p.blurb, p.address].join(" ").toLowerCase().includes(ql))).sort((a, b) => a.name.localeCompare(b.name));
-    $("bizList").innerHTML = list.length ? list.map((p) => `<li data-id="${esc(p.id)}">${p.photoId ? `<img src="/api/photo/${encodeURIComponent(p.photoId)}" alt="" loading="lazy">` : `<div class="bpin" style="background:${CAT_COLOR[p.category]};flex:none">${esc(CAT_GLYPH[p.category] || "•")}</div>`}
+    $("bizList").innerHTML = list.length ? list.map((p) => `<li data-id="${esc(p.id)}">${p.photoId ? `<img src="/api/photo/${encodeURIComponent(p.photoId)}" alt="" loading="lazy">` : `<div class="bpin" style="background:${CAT_COLOR[p.category]};flex:none"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SYM[p.category] || SYM.Other}</svg></div>`}
       <div><b>${esc(p.name)}</b><div class="meta">${esc(p.category)}${p.address ? " · " + esc(p.address) : ""}</div>${p.blurb ? `<div>${esc(p.blurb)}</div>` : ""}</div></li>`).join("")
       : `<li class="muted">${places.some((p) => p.kind === "business") ? "Nothing matches. Try another search." : "The directory is being built. Check back soon."}</li>`;
   }

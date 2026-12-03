@@ -48,6 +48,7 @@ textarea{min-height:90px;resize:vertical}
 .pop h3{font:700 15px Archivo,sans-serif;margin:0 0 4px}.pop p{margin:0 0 8px}
 .pop img{width:100%;border-radius:8px;margin-bottom:6px}
 .leaflet-popup-content{margin:12px 14px;min-width:200px}
+.leaflet-control-layers input{width:auto;padding:0;margin:0 6px 0 0}.leaflet-control-layers label{display:flex;align-items:center;margin:4px 0;font-weight:500}
 .aicon{object-fit:contain;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.45))}
 .pin{border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
 .pin.out{outline:3px solid var(--new)}
@@ -125,6 +126,7 @@ L.control.layers({ "Street": streets, "Clean": clean, "Satellite": satellite, "S
 // ---------- Asset layers from the SID's My Maps export ----------
 const bar = $("bar");
 const kmlLayers = {};
+const hideKml = (name) => { const k = kmlLayers[name]; if (k) { map.removeLayer(k.group); k.chip.remove(); delete kmlLayers[name]; } };
 function addChip(label, color, layer, icon) {
   const b = document.createElement("button");
   b.className = "chip"; b.setAttribute("aria-pressed", "true");
@@ -190,6 +192,8 @@ async function loadReports() {
     reports = await r.json();
   } catch { return; }
   repLayer.clearLayers();
+  // The audit notes now live as reports; hide the old read-only copy from My Maps so pins aren't doubled.
+  if (reports.some(r => r.source === "2026 SID audit")) kmlPromise.then(() => hideKml("General Notes & Observations"));
   reports.filter(r => r.status !== "resolved").forEach(r => {
     const m = L.marker([r.lat, r.lng], { icon: L.divIcon({ className: "", html: `<div class="rep" style="background:${STATUS[r.status] || "#d62d20"}"></div>`, iconSize: [22, 22], iconAnchor: [11, 22] }) });
     m.bindPopup(popupFor(r)); m.addTo(repLayer); r._m = m;
@@ -289,7 +293,6 @@ $("form").onsubmit = async e => {
   finally { $("sendBtn").disabled = false; $("sendBtn").textContent = "Send report"; }
 };
 loadReports();
-const hideKml = (name) => { const k = kmlLayers[name]; if (k) { map.removeLayer(k.group); k.chip.remove(); delete kmlLayers[name]; } };
 window.SID = { map, addChip, esc, nearestAddress, hideKml, kmlReady: kmlPromise };
 }
 </script>
