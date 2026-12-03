@@ -61,7 +61,7 @@ const ADD = [
 
 export async function linksOnce() {
   const meta = getStore("meta");
-  if (await meta.get("seed-links-v6")) return;
+  if (await meta.get("seed-links-v7")) return;
   const store = getStore("places");
   const { blobs } = await store.list();
   const now = new Date().toISOString();
@@ -73,6 +73,9 @@ export async function linksOnce() {
       p.outreach = ((p.outreach ? p.outreach + "\n" : "") + "Dec 3 2026: filled. Marty's and Sabor de Mi Pueblo are open at 713 Bergen.").slice(0, 2000);
       await store.setJSON(key, p); continue;
     }
+    const PIN = { "712-714 bergen ave": [40.72452, -74.06962], "706-710 bergen ave": [40.72400, -74.06978] };
+    const pin = p && p.kind === "vacancy" && PIN[(p.address || "").toLowerCase()];
+    if (pin && (p.lat !== pin[0] || p.lng !== pin[1])) { p.lat = pin[0]; p.lng = pin[1]; p.updatedAt = now; await store.setJSON(key, p); continue; }
     if (!p || p.kind !== "business") continue;
     const name0 = p.name || "";
     const fxs = FIXES.filter((f) => f.m.test(name0));
@@ -97,5 +100,5 @@ export async function linksOnce() {
     await store.setJSON("add-wang-wang", { id: "add-wang-wang", kind: "business", status: "active", name: "Wang Wang", category: "Food", address: "715A Bergen Ave",
       blurb: "Chinese takeout: lo mein, dumplings, orange chicken.", website: "https://wangwangnj.com", phone: "(201) 333-1688", lat, lng, source: "Staff", createdAt: now }, { onlyIfNew: true });
   }
-  await meta.set("seed-links-v6", now);
+  await meta.set("seed-links-v7", now);
 }
