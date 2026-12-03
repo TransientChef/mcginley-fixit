@@ -13,6 +13,8 @@ const FIXES = [
   { m: /^(paparazzi|la brujer)/i, force: { name: "La Brujeria", address: "200 Summit Ave", blurb: "Mexican, open late: tacos, birria, burritos, breakfast burritos.", instagram: "labrujeria_jc",
       order: "https://www.toasttab.com/local/order/la-brujeria/r-7c3b5109-aa86-409e-b92c-261fe1a9516a" } },
   { m: /^(carvao|champs|paparazzi)/i, force: { status: "closed" } },
+  { m: /^the wanderer/i, force: { address: "53 Baldwin Ave", lat: 40.7236038, lng: -74.064489 } },
+  { m: /^one world pizza/i, force: { address: "49 Baldwin Ave", lat: 40.7235207, lng: -74.0645296 } },
   { m: /^our hero/i, fill: { blurb: "Old-school sub shop. Cash only." }, force: { phone: "(862) 703-9841" } },
   // Checked against Google Maps, Dec 3 2026
   { m: /^anita/i, force: { status: "closed" } },
@@ -59,12 +61,18 @@ const ADD = [
 
 export async function linksOnce() {
   const meta = getStore("meta");
-  if (await meta.get("seed-links-v5")) return;
+  if (await meta.get("seed-links-v6")) return;
   const store = getStore("places");
   const { blobs } = await store.list();
   const now = new Date().toISOString();
   for (const { key } of blobs) {
     const p = await store.get(key, { type: "json" });
+    // 713 Bergen is leased (Marty's, Sabor de Mi Pueblo): take it off "Spaces for lease"
+    if (p && p.kind === "vacancy" && /^713 bergen/i.test(p.address || "") && (p.listed || p.status !== "filled")) {
+      p.listed = false; p.status = "filled"; p.updatedAt = now;
+      p.outreach = ((p.outreach ? p.outreach + "\n" : "") + "Dec 3 2026: filled. Marty's and Sabor de Mi Pueblo are open at 713 Bergen.").slice(0, 2000);
+      await store.setJSON(key, p); continue;
+    }
     if (!p || p.kind !== "business") continue;
     const name0 = p.name || "";
     const fxs = FIXES.filter((f) => f.m.test(name0));
@@ -89,5 +97,5 @@ export async function linksOnce() {
     await store.setJSON("add-wang-wang", { id: "add-wang-wang", kind: "business", status: "active", name: "Wang Wang", category: "Food", address: "715A Bergen Ave",
       blurb: "Chinese takeout: lo mein, dumplings, orange chicken.", website: "https://wangwangnj.com", phone: "(201) 333-1688", lat, lng, source: "Staff", createdAt: now }, { onlyIfNew: true });
   }
-  await meta.set("seed-links-v5", now);
+  await meta.set("seed-links-v6", now);
 }
