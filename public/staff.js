@@ -22,30 +22,79 @@ function init({ map, addChip, esc, nearestAddress }) {
     "Mural / art": svg('<path d="M10 22l4-10 4 6 2-3 3 7z" fill="#fff"/>', "#9d2d6b"),
     "Other": svg('<circle cx="16" cy="16" r="4" fill="#fff"/>', "#5b4b8a"),
   };
-  const iconFor = (a) => L.icon({ iconUrl: ICON[a.type] || ICON.Other, iconSize: [28, 28], iconAnchor: [14, 28], popupAnchor: [0, -26], className: "aicon" });
+  const iconFor = (a) => a.icon
+    ? L.icon({ iconUrl: a.icon, iconSize: [33, 33], iconAnchor: [16, 33], popupAnchor: [0, -30], className: "aicon" })
+    : L.icon({ iconUrl: ICON[a.type] || ICON.Other, iconSize: [28, 28], iconAnchor: [14, 28], popupAnchor: [0, -26], className: "aicon" });
 
-  // ---------- Public: show field-mapped assets, one toggle per type ----------
-  const groups = {};
+  // ---------- Assets in the site database (walk-mapped + imported from My Maps) ----------
+  let key = ""; try { key = sessionStorage.getItem("sidKey") || ""; } catch {}
+  const staff = location.hash === "#staff" || !!key;
+  const groups = {}, PLURAL = { "Street light": "Street lights", "Banner pole": "Banners", "Planter": "Planters", "Trash can": "Trash cans", "Bench": "Benches" };
+  const MYMAPS = { "Street light": "Street Lights", "Banner pole": "Banners", "Planter": "Planters" };
   let assets = [];
-  const popup = (a) => `<div class="pop">${a.photoId ? `<img src="/api/photo/${encodeURIComponent(a.photoId)}" alt="">` : ""}
+  const popup = (a) => {
+    const d = document.createElement("div"); d.className = "pop";
+    d.innerHTML = `${a.photoId ? `<img src="/api/photo/${encodeURIComponent(a.photoId)}" alt="">` : ""}
     <h3>${esc(a.type)}</h3><p><span class="tag" style="background:${COND_COLOR[a.condition] || "#999"}">${esc(a.condition)}</span>${a.pole ? ` <span class="muted">Pole #${esc(a.pole)}</span>` : ""}</p>
-    ${a.note ? `<p>${esc(a.note)}</p>` : ""}${a.address ? `<p class="muted">${esc(a.address)}</p>` : ""}</div>`;
+    ${a.note ? `<p>${esc(a.note)}</p>` : ""}${a.address ? `<p class="muted">${esc(a.address)}</p>` : ""}`;
+    if (staff) {
+      const tools = document.createElement("div");
+      tools.innerHTML = `<select class="ec" style="margin-bottom:6px">${CONDS.map((c) => `<option${c === a.condition ? " selected" : ""}>${c}</option>`).join("")}</select>
+        <div style="display:flex;gap:6px"><button class="btn alt mv" style="flex:1">Move</button><button class="btn alt rm" style="flex:1;color:#d62d20">Remove</button></div><p class="muted st" style="margin:6px 0 0"></p>`;
+      const say = (t) => { tools.querySelector(".st").textContent = t; };
+      tools.querySelector(".ec").onchange = async (e) => { say("Saving…"); say((await save(a.id, { condition: e.target.value })) ? "Saved." : "Couldn't save. Check the staff key."); };
+      tools.querySelector(".mv").onclick = () => {
+        const m = a._m; map.closePopup(); m.dragging.enable(); m.setOpacity(.75);
+        showToast("Drag the icon to its real spot. It saves when you let go.");
+        m.once("dragend", async () => { m.dragging.disable(); m.setOpacity(1); const ll = m.getLatLng();
+          showToast((await save(a.id, { lat: ll.lat, lng: ll.lng })) ? "Moved and saved." : "Move didn't save. Check the staff key."); });
+      };
+      tools.querySelector(".rm").onclick = async (e) => {
+        if (e.target.dataset.armed !== "1") { e.target.dataset.armed = "1"; e.target.textContent = "Tap again"; return; }
+        const r = await fetch("/api/assets/" + encodeURIComponent(a.id), { method: "DELETE", headers: { "x-admin-key": key } });
+        if (r.ok) { map.closePopup(); loadAssets(); } else say("Couldn't remove. Check the staff key.");
+      };
+      d.appendChild(tools);
+    }
+    return d;
+  };
+  async function save(id, patch) {
+    if (!key) { key = (prompt0() || ""); if (!key) return false; }
+    const r = await fetch("/api/assets/" + encodeURIComponent(id), { method: "PATCH", headers: { "content-type": "application/json", "x-admin-key": key }, body: JSON.stringify(patch) });
+    if (r.ok) { try { sessionStorage.setItem("sidKey", key); } catch {} return true; }
+    if (r.status === 401) { key = ""; try { sessionStorage.removeItem("sidKey"); } catch {} }
+    return false;
+  }
+  const prompt0 = () => { const k = document.getElementById("staffKey"); return k ? k.value.trim() : ""; };
+  let toastT; const toast = document.createElement("div");
+  toast.style.cssText = "position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:1200;background:#1d1a17;color:#fff;padding:10px 16px;border-radius:999px;font-weight:600;display:none;max-width:90vw;text-align:center";
+  document.body.appendChild(toast);
+  function showToast(t) { toast.textContent = t; toast.style.display = "block"; clearTimeout(toastT); toastT = setTimeout(() => toast.style.display = "none", 3500); }
+
   async function loadAssets() {
     try { const r = await fetch("/api/assets"); if (!r.ok) return; assets = await r.json(); } catch { return; }
-    Object.values(groups).forEach((g) => g.clearLayers());
+    Object.values(groups).forEach((g) => g.layer.clearLayers());
+    const counts = {};
     assets.forEach((a) => {
       if (!groups[a.type]) {
-        groups[a.type] = L.layerGroup().addTo(map);
-        addChip(a.type + " (field)", "#1f6f43", groups[a.type], ICON[a.type] || ICON.Other);
+        const layer = L.layerGroup().addTo(map);
+        groups[a.type] = { layer, chip: addChip(PLURAL[a.type] || a.type, "#1f6f43", layer, a.icon || ICON[a.type] || ICON.Other) };
       }
-      L.marker([a.lat, a.lng], { icon: iconFor(a), title: a.type }).bindPopup(popup(a)).addTo(groups[a.type]);
+      counts[a.type] = (counts[a.type] || 0) + 1;
+      a._m = L.marker([a.lat, a.lng], { icon: iconFor(a), title: a.type }).bindPopup(() => popup(a)).addTo(groups[a.type].layer);
     });
+    for (const [t, g] of Object.entries(groups)) {
+      const n = counts[t] || 0, lbl = g.chip.lastChild; if (lbl && lbl.nodeType === 3) lbl.textContent = `${PLURAL[t] || t} (${n})`;
+    }
+    // Once My Maps items live in the database, hide the read-only copies from the file.
+    await (window.SID.kmlReady || Promise.resolve());
+    const imported = new Set(assets.filter((a) => a.source === "My Maps").map((a) => a.type));
+    for (const [t, folder] of Object.entries(MYMAPS)) if (imported.has(t)) window.SID.hideKml(folder);
   }
   loadAssets();
 
   // ---------- Staff walk mode: open the site with #staff ----------
-  let key = ""; try { key = sessionStorage.getItem("sidKey") || ""; } catch {}
-  if (location.hash !== "#staff" && !key) return;
+  if (!staff) return;
 
   const css = document.createElement("style");
   css.textContent = `#walkBtn{position:fixed;z-index:950;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));background:#1f6f43;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.3);min-height:56px;font-size:16px;padding:0 20px}

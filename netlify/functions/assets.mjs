@@ -28,7 +28,9 @@ export default async (req, context) => {
     if (!b) return json({ error: "Bad request" }, 400);
     const lat = Number(b.lat), lng = Number(b.lng);
     if (!Number.isFinite(lat) || !Number.isFinite(lng)) return json({ error: "No location" }, 400);
-    const aid = "a-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6);
+    const importKey = typeof b.importKey === "string" ? b.importKey.replace(/[^a-z0-9-]/gi, "").slice(0, 60) : "";
+    if (importKey && (await store.get(importKey))) return json({ ok: true, skipped: true });
+    const aid = importKey || "a-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6);
     let photoId = null;
     if (typeof b.photo === "string" && b.photo.startsWith("data:image/jpeg;base64,")) {
       const buf = Buffer.from(b.photo.split(",")[1], "base64");
@@ -47,6 +49,8 @@ export default async (req, context) => {
       lng: Math.round(lng * 1e6) / 1e6,
       accuracy: Number.isFinite(Number(b.accuracy)) ? Math.round(Number(b.accuracy)) : null,
       photoId,
+      source: clip(b.source, 40),
+      icon: typeof b.icon === "string" && /^data\/images\/icon-\d+\.png$/.test(b.icon) ? b.icon : "",
       createdAt: new Date().toISOString(),
     };
     await store.setJSON(aid, a);

@@ -34,11 +34,13 @@ textarea{min-height:60px}
   <input id="key" type="password" placeholder="Admin key" aria-label="Admin key"><button id="go">Load</button>
   <button id="csv">Copy CSV</button>
   <button id="imp" style="background:#ffcf33;color:#1d1a17">Import 2026 audit</button>
+  <button id="impA" style="background:#1f6f43">Make map items editable</button>
 </header>
 <main>
   <div class="stats" id="stats"></div>
   <div id="out" class="muted">Enter the admin key to load reports.</div>
 </main>
+<script src="kml.js"></script>
 <script>
 {
 const ST = ["new","acknowledged","in progress","resolved","referred to city"];
@@ -88,6 +90,28 @@ $("out").onclick = async e => {
   }
 };
 $("go").onclick = load;
+$("impA").onclick = async () => {
+  const b = $("impA"); if (!$("key").value) { b.textContent = "Enter key first"; return; }
+  if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Tap again: copy lights, banners, planters"; return; }
+  b.disabled = true;
+  const TYPE = { "Street Lights": "Street light", "Banners": "Banner pole", "Planters": "Planter" };
+  const layers = (await loadSidKml("data/sid.kml")).filter(l => TYPE[l.name]);
+  const items = layers.flatMap(l => l.items.filter(i => i.type === "point").map((i, n) => ({ ...i, folder: l.name, n })));
+  let done = 0, added = 0, failed = 0;
+  for (const i of items) {
+    const named = i.name && !/^point \d+$/i.test(i.name) && !/^lamp ?post$/i.test(i.name);
+    try {
+      const r = await fetch("/api/assets", { method: "POST", headers: hdr(), body: JSON.stringify({
+        importKey: "mymaps-" + i.folder.toLowerCase().replace(/[^a-z]/g, "") + "-" + (i.n + 1), source: "My Maps",
+        type: TYPE[i.folder], condition: /stolen|missing/i.test(i.name + i.description) ? "Missing" : "Good",
+        lat: i.latlng[0], lng: i.latlng[1], icon: (i.style.icon || "").replace(/^.*?(data\/images\/)/, "$1"),
+        note: [named ? i.name : "", i.description].filter(Boolean).join(". ") }) });
+      const d = await r.json(); if (!r.ok) failed++; else if (!d.skipped) added++;
+    } catch { failed++; }
+    b.textContent = `Copying ${++done}/${items.length}…`;
+  }
+  b.textContent = `Done: ${added} copied` + (failed ? `, ${failed} failed` : "") + ". Reload the map.";
+};
 $("imp").onclick = async () => {
   const b = $("imp"); if (!$("key").value) { b.textContent = "Enter key first"; return; }
   if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Tap again to import 38 notes"; return; }

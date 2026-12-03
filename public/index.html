@@ -124,6 +124,7 @@ L.control.layers({ "Street": streets, "Clean": clean, "Satellite": satellite, "S
 
 // ---------- Asset layers from the SID's My Maps export ----------
 const bar = $("bar");
+const kmlLayers = {};
 function addChip(label, color, layer, icon) {
   const b = document.createElement("button");
   b.className = "chip"; b.setAttribute("aria-pressed", "true");
@@ -134,10 +135,11 @@ function addChip(label, color, layer, icon) {
     on ? map.removeLayer(layer) : layer.addTo(map);
   };
   bar.appendChild(b);
+  return b;
 }
 const guessCat = n => /light|lamp|note|observ/i.test(n) ? "Street light out" : /camera/i.test(n) ? "Camera damaged" : /trash|can/i.test(n) ? "Trash overflow" : /graffiti/i.test(n) ? "Graffiti" : /beaut|planter|banner/i.test(n) ? "Planter / beautification" : null;
 
-loadSidKml("data/sid.kml").then(layers => {
+const kmlPromise = loadSidKml("data/sid.kml").then(layers => {
   let bounds = null;
   layers.forEach(({ name, items }) => {
     const st = layerStyle(name);
@@ -174,7 +176,7 @@ loadSidKml("data/sid.kml").then(layers => {
       bounds = bounds ? bounds.extend(b) : L.latLngBounds(b.getSouthWest(), b.getNorthEast());
     });
     group.addTo(map);
-    addChip(`${name} (${items.length})`, st.color, group, chipIcon);
+    kmlLayers[name] = { group, chip: addChip(`${name} (${items.length})`, st.color, group, chipIcon) };
   });
   if (bounds) map.fitBounds(bounds.pad(0.05));
 }).catch(e => console.warn(e.message));
@@ -287,7 +289,8 @@ $("form").onsubmit = async e => {
   finally { $("sendBtn").disabled = false; $("sendBtn").textContent = "Send report"; }
 };
 loadReports();
-window.SID = { map, addChip, esc, nearestAddress };
+const hideKml = (name) => { const k = kmlLayers[name]; if (k) { map.removeLayer(k.group); k.chip.remove(); delete kmlLayers[name]; } };
+window.SID = { map, addChip, esc, nearestAddress, hideKml, kmlReady: kmlPromise };
 }
 </script>
 <script src="staff.js"></script>

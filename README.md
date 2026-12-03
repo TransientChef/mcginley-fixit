@@ -28,3 +28,8 @@ Open the site on a phone with `#staff` at the end of the address (e.g. `https://
 Stand next to the item, pick what it is, set its condition, add a photo if useful, tap **Save & next**. GPS places it; drag the green pin if it's off.
 The nearest address fills in automatically from GPS. For street lights the PSE&G pole # is optional: type it or just photograph the tag. PSE&G asks for two of: pole #, nearest address, cross street.
 The last item type is remembered, so a run of trash cans is one tap each. Needs the same `ADMIN_KEY` as the Report Desk.
+
+## Moving and fixing mapped items
+One time: Report Desk → enter key → **Make map items editable** (tap twice). Copies the 74 lights, 9 banners and 5 planters from the My Maps file into the site database with the same icons. Safe to run again; it skips what's already copied.
+After that, open the map in staff mode (`/#staff`), tap any item: change its condition, **Move** (drag it, saves on release), or **Remove**.
+New items: **+ Map an asset** in staff mode.
