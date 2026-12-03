@@ -239,7 +239,7 @@ h2{font-size:clamp(36px,5vw,60px);letter-spacing:-.025em}
 .yr{font:900 clamp(26px,3vw,38px)/1 Overpass,sans-serif;color:var(--green);text-align:right;padding-top:4px}
 .ebody{max-width:68ch}.ebody h2{font-size:clamp(24px,2.6vw,32px);margin:0 0 10px}.ebody p{font-size:17px;line-height:1.65}
 .hfig{margin:18px 0 6px;display:none}.hfig.on{display:block}
-.hfig img{width:100%;max-height:520px;object-fit:cover;border-radius:6px;display:block;filter:sepia(.12)}
+.hfig img{width:auto;max-width:100%;height:auto;max-height:520px;border-radius:6px;display:block;filter:sepia(.12)}
 .hfig figcaption{font-size:14px;color:var(--grey);margin-top:8px}.hfig .cred a{color:var(--grey)}
 .hsrc{border-top:4px solid var(--sign);padding:28px 0 60px}.hsrc ul{columns:2 300px;padding-left:18px}.hsrc li{margin:0 0 8px;break-inside:avoid}
 .btn.dark,.btn.dark:hover{color:var(--ink);border-color:var(--ink)}
@@ -471,9 +471,11 @@ const ERAS = [
     "Fire gutted it in 1927. Its entrance arch was saved and moved to Pershing Field in the Heights, where it still stands. Hudson Catholic Regional High School sits on the old armory site today." ] },
   { y: "1894", t: "Borden's Condensed Milk Factory", p: [
     "The brick factory at 641 Montgomery Street was built for Borden's condensed milk. More than 130 years later it's still working: today it houses Café Alyce, The Wanderer and One World Pizza." ] },
-  { y: "1912", t: "St. Aedan's and Father McGinley", ph: { q: ["St. Aedan's Church Jersey City", "Saint Aedan Jersey City"], need: ["aedan"], cap: "St. Aedan's Church, the Saint Peter's University Church, at Bergen and Montgomery." }, p: [
+  { y: "1912", t: "St. Aedan's and Father McGinley", ph: { src: "/history/st-aedans-church-postcard.jpg", w: 476, h: 300, cap: "St. Aedan's Church on a linen-era postcard, probably 1930s to 1940s.", cred: "Postcard published without a copyright notice; public domain in the US." }, p: [
     "Father Roger A. McGinley, born in New York in 1871, founded St. Aedan's parish in 1912 to serve the fast-growing, heavily Irish neighborhood. He led it for 24 years, until his death in 1936, and drove the building of the massive Romanesque church that anchors the corner of Bergen and Montgomery.",
     "The parish is now run by the Jesuits as the Saint Peter's University Church." ] },
+  { y: "1910s", t: "The trolley shelter", ph: { src: "/history/mcginley-square-trolley-shelter-early-1900s.jpg", w: 590, h: 327, cap: "The tile-roofed trolley shelter in the middle of the square, early 1900s.", cred: "Early postcard view, public domain in the US." }, p: [
+    "For decades the middle of the square held a small trolley waiting station with a low tiled roof, where streetcar lines on Bergen Avenue and Montgomery Street met. It outlived the trolleys: photos from the 1950s show it still standing with \"McGinley Square\" lettered on its side, years before the name was made official." ] },
   { y: "1924", t: "The YMCA on Bergen Avenue", p: [
     "Members of Grace Van Vorst Church, who had started the Jersey City YMCA back in the 1850s, built the Y's home on Bergen Avenue in 1924." ] },
   { y: "1931", t: "Margaret Hague Maternity Hospital", ph: { q: ["Jersey City Medical Center", "Margaret Hague Maternity Hospital", "Beacon Jersey City"], need: ["medical|hague|beacon"], cap: "The Art Deco towers of the old Jersey City Medical Center, now The Beacon." }, p: [
@@ -483,8 +485,10 @@ const ERAS = [
   { y: "1937", t: "The Jersey City Armory", ph: { f: "NJNG armory Summit Montgomery jeh.jpg", cap: "The Jersey City Armory, 678 Montgomery Street, from Summit Avenue." }, p: [
     "To replace the burned Fourth Regiment Armory, Hague landed Works Progress Administration money for a new one at 678 Montgomery Street. Designed by Kelly & Gruzen in the Beaux-Arts style and built from 1934 to 1936, it opened in 1937.",
     "Its 175,000-square-foot hall makes it the largest armory in New Jersey. It became one of the region's big arenas: boxing, including Sonny Liston and Muhammad Ali, plus basketball and track." ] },
+  { y: "1938", t: "The Bergen Theatre, later the Pix", ph: { src: "/history/pix-theatre-courtesy-pass.jpg", w: 640, h: 480, cap: "A Pix Theatre courtesy pass. The ticket gives the address as Bergen Ave. at Montgomery St.", cred: "Printed ticket with no copyright notice; public domain in the US." }, p: [
+    "A streamline moderne movie house, the Bergen Theatre, opened at 789 Bergen Avenue on February 26, 1938. It was remodeled and reopened as the Pix on February 13, 1953, and ran until July 1978. A generation of the neighborhood saw its movies there." ] },
   { y: "1968", t: "The corner gets its name", p: [
-    "The neighborhood put up a plaque honoring Monsignor McGinley at Bergen Avenue and Montgomery Street. From then on, the intersection has been McGinley Square." ] },
+    "The neighborhood had been calling it McGinley Square for years. In 1968 a plaque honoring Monsignor McGinley went up at Bergen Avenue and Montgomery Street, making the name official." ] },
   { y: "1978", t: "Stan's Square Records", p: [
     "Stan Krause opened Stan's Square Records in 1965 next to the State Theatre on Journal Square, then moved it to McGinley Square in 1978, where it settled at 737 Bergen Avenue. Collectors came for the wall of vinyl: close to 10,000 albums plus thousands of 45s.",
     "Krause also ran his own label, Catamount Records, starting in 1964. It put out street-corner a cappella and doo-wop, and later soul, disco and funk, and he mentored groups like the Persuasions and 14 Karat Soul. Jersey City honored him for 50 years in music. He died in 2016, and the store's stock was sold off in 2018." ] },
@@ -512,12 +516,13 @@ const HIST_SOURCES = [
   ["Catamount Records: Stan R. Krause", "https://catamountrecordsjcnj.blogspot.com/p/stans-bio.html"],
   ["Riverview Observer: Stan Krause celebrates 50 years in music", "https://riverviewobserver.net/stan-krause-celebrates-50-years-in-music/"],
   ["Lynn Hazan: Let's explore McGinley Square", "https://lynnhazan.com/jersey-city/neighborhoods/lets-explore-mcginley-square"],
+  ["Cinema Treasures: Pix Theater (Bergen Theatre)", "https://cinematreasures.org/theaters/5779"],
   ["NJBIZ: McGinley Square re-emerging as a residential hub", "https://njbiz.com/mcginley-square-re-emerging-as-jersey-citys-residential-hub/"],
   ["Wikipedia: McGinley Square", "https://en.wikipedia.org/wiki/McGinley_Square"],
 ];
 
 function history(url) {
-  const fig = (ph) => !ph ? "" : `<figure class="hfig" data-hfig ${ph.f ? `data-f="${esc(ph.f)}"` : `data-q="${esc(JSON.stringify(ph.q))}" data-need="${esc(JSON.stringify(ph.need))}"`}><div class="hph"></div><figcaption>${esc(ph.cap)}<span class="cred"></span></figcaption></figure>`;
+  const fig = (ph) => !ph ? "" : ph.src ? `<figure class="hfig on"><div class="hph"><img src="${esc(ph.src)}" width="${ph.w}" height="${ph.h}" alt="${esc(ph.cap)}" loading="lazy"></div><figcaption>${esc(ph.cap)} <span class="cred">${esc(ph.cred)}</span></figcaption></figure>` : `<figure class="hfig" data-hfig ${ph.f ? `data-f="${esc(ph.f)}"` : `data-q="${esc(JSON.stringify(ph.q))}" data-need="${esc(JSON.stringify(ph.need))}"`}><div class="hph"></div><figcaption>${esc(ph.cap)}<span class="cred"></span></figcaption></figure>`;
   const body = `
 <section class="hhero"><div class="wrap">
   <p class="crumb"><a href="/">McGinley Square</a> / History</p>
@@ -529,7 +534,7 @@ function history(url) {
   <div class="ebody"><h2>${esc(e.t)}</h2>${e.p.map((x) => `<p>${esc(x)}</p>`).join("")}${fig(e.ph)}</div>
 </li>`).join("")}</ol>
 <section class="hsrc"><h2>Sources</h2><ul>${HIST_SOURCES.map(([n, h]) => `<li><a href="${esc(h)}" rel="noopener">${esc(n)}</a></li>`).join("")}</ul>
-<p class="src">Photos are pulled from Wikimedia Commons and credited with their author and license. Know something we missed, or have a photo of the square from before 1931? <a href="/map">Tell us on the map</a>.</p></section>
+<p class="src">Photos are public domain or pulled from Wikimedia Commons with their author and license. Know something we missed, or have a photo of the square from before 1931? <a href="/map">Tell us on the map</a>.</p></section>
 </div>
 <script>
 (async()=>{const api='https://commons.wikimedia.org/w/api.php?format=json&origin=*&action=query&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=1000&';
