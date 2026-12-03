@@ -5,6 +5,8 @@ const wait = setInterval(() => { if (window.SID) { clearInterval(wait); init(win
 function init({ map, addChip, esc, nearestAddress }) {
   const CATS = ["Food", "Café & bakery", "Bar & nightlife", "Shopping", "Grocery & market", "Services", "Health & beauty", "Fitness", "Community", "Other"];
   const CAT_COLOR = { "Food": "#c2410c", "Café & bakery": "#92400e", "Bar & nightlife": "#6d28d9", "Shopping": "#be185d", "Grocery & market": "#15803d", "Services": "#0369a1", "Health & beauty": "#db2777", "Fitness": "#0f766e", "Community": "#4d7c0f", "Other": "#475569" };
+  const LABEL = { "Food": "Restaurants", "Grocery & market": "Markets & bodegas" };
+  const lab = (c) => LABEL[c] || c;
   const CAT_GLYPH = { "Food": "F", "Café & bakery": "C", "Bar & nightlife": "B", "Shopping": "S", "Grocery & market": "G", "Services": "Sv", "Health & beauty": "H", "Fitness": "Fi", "Community": "Co", "Other": "•" };
   const VSTAT = { vacant: ["Vacant", "#d62d20"], outreach: ["Owner outreach", "#e07b00"], leasing: ["Leasing", "#2b6cff"], filled: ["Filled", "#1f9d55"] };
   const USES = ["Retail", "Restaurant", "Office", "Mixed", "Other"];
@@ -69,7 +71,7 @@ function init({ map, addChip, esc, nearestAddress }) {
 
   const shop = mk("shopSheet", `<div style="display:flex;gap:8px;align-items:center"><h2 style="flex:1;margin:0">Shop local</h2><button class="btn alt" data-x>Close</button></div>
     <input id="q" type="search" placeholder="Search pizza, coffee, barber…" style="margin-top:10px" aria-label="Search businesses">
-    <div class="catrow" id="cats2"><button aria-pressed="true" data-c="">All</button>${CATS.map((c) => `<button aria-pressed="false" data-c="${esc(c)}"><span class="bpin" style="display:inline-grid;width:18px;height:18px;border-width:1px;vertical-align:-4px;margin-right:4px;background:${CAT_COLOR[c]}"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${SYM[c]}</svg></span>${esc(c)}</button>`).join("")}</div>
+    <div class="catrow" id="cats2"><button aria-pressed="true" data-c="">All</button>${CATS.map((c) => `<button aria-pressed="false" data-c="${esc(c)}"><span class="bpin" style="display:inline-grid;width:18px;height:18px;border-width:1px;vertical-align:-4px;margin-right:4px;background:${CAT_COLOR[c]}"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${SYM[c]}</svg></span>${esc(lab(c))}</button>`).join("")}</div>
     <ul class="list pl" id="bizList"></ul>
     <p class="muted">Own a business here and don't see it? <a href="#" id="suggestLink">Add your business</a></p>
     <p class="muted" style="font-size:12px">Some listings come from OpenStreetMap contributors.</p>`);
@@ -86,7 +88,7 @@ function init({ map, addChip, esc, nearestAddress }) {
     <label for="peAddr">Address</label><input id="peAddr" maxlength="120">
     <div data-for="business">
       <label for="peName">Business name</label><input id="peName" maxlength="80">
-      <label for="peCat">Category</label><select id="peCat">${CATS.map((c) => `<option>${esc(c)}</option>`).join("")}</select>
+      <label for="peCat">Category</label><select id="peCat">${CATS.map((c) => `<option value="${esc(c)}">${esc(lab(c))}</option>`).join("")}</select>
       <label for="peBlurb">What's good here (one line)</label><input id="peBlurb" maxlength="300" placeholder="e.g. Best breakfast sandwich on Bergen">
       <label for="peHours">Hours</label><input id="peHours" maxlength="160" placeholder="Mon–Sat 8am–8pm">
       <div class="grid2"><div><label for="pePhone">Phone</label><input id="pePhone" type="tel" maxlength="30"></div><div><label for="peIg">Instagram</label><input id="peIg" maxlength="40" placeholder="@handle"></div></div>
@@ -130,7 +132,7 @@ function init({ map, addChip, esc, nearestAddress }) {
       const r = await fetch("/api/places/" + encodeURIComponent(intFor.id) + "/interest", { method: "POST", headers: { "content-type": "application/json" },
         body: JSON.stringify({ name: $("inName").value, contact: $("inCon").value, business: $("inBiz").value, message: $("inMsg").value, website2: $("inHp").value }) });
       const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || "Couldn't send. Try again.");
-      closeAll(); L.popup().setLatLng([intFor.lat, intFor.lng]).setContent('<div class="pop"><h3>Sent.</h3><p>We'll reach out within a couple of business days.</p></div>').openOn(map);
+      closeAll(); L.popup().setLatLng([intFor.lat, intFor.lng]).setContent(`<div class="pop"><h3>Sent.</h3><p>We'll reach out within a couple of business days.</p></div>`).openOn(map);
       ["inName", "inCon", "inBiz", "inMsg"].forEach((k) => ($(k).value = ""));
     } catch (e) { $("inErr").textContent = e.message; } finally { $("inSend").disabled = false; }
   };
@@ -152,7 +154,7 @@ function init({ map, addChip, esc, nearestAddress }) {
   const fitsFor = (p) => needs.filter((n) => n.space && p.address && n.space.toLowerCase() === p.address.toLowerCase()).map((n) => n.type);
 
   const bizCard = (p) => `${p.photoId ? `<img src="/api/photo/${encodeURIComponent(p.photoId)}" alt="">` : ""}<h3>${esc(p.name)}</h3>
-    <p class="muted">${esc(p.category)}${p.address ? " · " + esc(p.address) : ""}</p>${p.blurb ? `<p>${esc(p.blurb)}</p>` : ""}${p.hours ? `<p class="muted">${esc(p.hours)}</p>` : ""}
+    <p class="muted">${esc(lab(p.category))}${p.address ? " · " + esc(p.address) : ""}</p>${p.blurb ? `<p>${esc(p.blurb)}</p>` : ""}${p.hours ? `<p class="muted">${esc(p.hours)}</p>` : ""}
     <p class="links">${p.phone ? `<a href="tel:${esc(p.phone.replace(/[^\d+]/g, ""))}">${esc(p.phone)}</a>` : ""}${safeUrl(p.website) ? `<a href="${esc(p.website)}" target="_blank" rel="noopener">Website</a>` : ""}${p.instagram ? `<a href="https://instagram.com/${encodeURIComponent(p.instagram)}" target="_blank" rel="noopener">@${esc(p.instagram)}</a>` : ""}</p>`;
   const vacCard = (p) => `${p.photoId ? `<img src="/api/photo/${encodeURIComponent(p.photoId)}" alt="">` : ""}<h3>${esc(p.headline || "Storefront for lease")}</h3>
     <p class="muted">${esc(p.address || "")}</p><p>${[esc(p.ptype || ""), p.sqft ? esc(p.sqft) + " sq ft" : "", esc(p.use || ""), p.asking ? esc(p.asking) : ""].filter(Boolean).join(" · ")}</p>
@@ -187,9 +189,9 @@ function init({ map, addChip, esc, nearestAddress }) {
   function renderBiz() {
     const ql = q.toLowerCase();
     const list = places.filter((p) => p.kind === "business" && p.status === "active" && (!cat || p.category === cat) &&
-      (!ql || [p.name, p.category, p.blurb, p.address].join(" ").toLowerCase().includes(ql))).sort((a, b) => a.name.localeCompare(b.name));
+      (!ql || [p.name, p.category, lab(p.category), p.blurb, p.address].join(" ").toLowerCase().includes(ql))).sort((a, b) => a.name.localeCompare(b.name));
     $("bizList").innerHTML = list.length ? list.map((p) => `<li data-id="${esc(p.id)}">${p.photoId ? `<img src="/api/photo/${encodeURIComponent(p.photoId)}" alt="" loading="lazy">` : `<div class="bpin" style="background:${CAT_COLOR[p.category]};flex:none"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SYM[p.category] || SYM.Other}</svg></div>`}
-      <div><b>${esc(p.name)}</b><div class="meta">${esc(p.category)}${p.address ? " · " + esc(p.address) : ""}</div>${p.blurb ? `<div>${esc(p.blurb)}</div>` : ""}</div></li>`).join("")
+      <div><b>${esc(p.name)}</b><div class="meta">${esc(lab(p.category))}${p.address ? " · " + esc(p.address) : ""}</div>${p.blurb ? `<div>${esc(p.blurb)}</div>` : ""}</div></li>`).join("")
       : `<li class="muted">${places.some((p) => p.kind === "business") ? "Nothing matches. Try another search." : "The directory is being built. Check back soon."}</li>`;
   }
   function renderVac() {
@@ -275,7 +277,7 @@ function init({ map, addChip, esc, nearestAddress }) {
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(r.status === 401 ? "Staff key not accepted. Re-enter it on the Report Desk." : d.error || "Save failed");
       closeAll(); map.removeLayer(pin);
-      if (d.pending) L.popup().setLatLng(pos).setContent('<div class="pop"><h3>Thanks!</h3><p>We'll review your listing and publish it shortly.</p></div>').openOn(map);
+      if (d.pending) L.popup().setLatLng(pos).setContent(`<div class="pop"><h3>Thanks!</h3><p>We'll review your listing and publish it shortly.</p></div>`).openOn(map);
       loadPlaces();
     } catch (err) { $("peErr").textContent = err.message; }
     finally { $("peSave").disabled = false; $("peSave").textContent = "Save"; }

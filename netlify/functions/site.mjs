@@ -24,12 +24,19 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const slugify = (s) => String(s || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "place";
 const httpsOnly = (u) => (/^https:\/\//i.test(u || "") ? u : "");
 const catSlug = (c) => slugify(c);
+// Display names only; stored category values stay the same.
+const LABEL = { "Food": "Restaurants", "Grocery & market": "Markets & bodegas" };
+const lab = (c) => LABEL[c] || c;
+const GROUPS = [
+  { name: "Eat & drink", cats: ["Food", "Café & bakery", "Bar & nightlife"] },
+  { name: "Markets, shops & services", cats: ["Grocery & market", "Shopping", "Health & beauty", "Fitness", "Services", "Community", "Other"] },
+];
 // One page per search people actually type: "restaurants in McGinley Square", "bars in McGinley Square"...
 const CAT_PAGES = [
   { path: "restaurants", cat: "Food", h1: "Restaurants in McGinley Square", noun: "restaurants and places to eat" },
   { path: "bars", cat: "Bar & nightlife", h1: "Bars in McGinley Square", noun: "bars and pubs" },
   { path: "coffee-and-bakeries", cat: "Café & bakery", h1: "Coffee and bakeries in McGinley Square", noun: "coffee shops and bakeries" },
-  { path: "grocery-stores", cat: "Grocery & market", h1: "Grocery stores and markets in McGinley Square", noun: "grocery stores, delis and markets" },
+  { path: "grocery-stores", cat: "Grocery & market", h1: "Markets and bodegas in McGinley Square", noun: "markets, bodegas, delis and liquor stores" },
   { path: "shopping", cat: "Shopping", h1: "Shopping in McGinley Square", noun: "shops" },
   { path: "barbers-and-salons", cat: "Health & beauty", h1: "Barbers, salons and health in McGinley Square", noun: "barbers, salons, pharmacies and health offices" },
   { path: "gyms", cat: "Fitness", h1: "Gyms in McGinley Square", noun: "gyms and fitness studios" },
@@ -74,13 +81,13 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap topin">
   <a class="brand" href="/"><span class="blade">McGinley Sq</span></a>
-  <nav aria-label="Main"><a href="/directory">Eat &amp; shop</a><a href="/open-a-business">Open a business</a><a href="/map">Map</a><a class="report" href="/map">Report a problem</a></nav>
+  <nav aria-label="Main"><a href="/directory">Eat &amp; shop</a><a href="/history">History</a><a href="/open-a-business">Open a business</a><a href="/map">Map</a><a class="report" href="/map">Report a problem</a></nav>
 </div></header>
 <main id="main">${body}</main>
 <footer class="foot"><div class="wrap">
   <p class="fbrand">McGinley Square, Jersey City, New Jersey</p>
   <p>An independent neighborhood guide, built and run by people who live and work here. Not affiliated with the McGinley Square Special Improvement District or the City of Jersey City.</p>
-  <p class="fl"><a href="/directory">Eat &amp; shop</a><a href="/open-a-business">Open a business</a><a href="/map">Map</a><a href="/map">Report a problem</a></p>
+  <p class="fl"><a href="/directory">Eat &amp; shop</a><a href="/history">History</a><a href="/open-a-business">Open a business</a><a href="/map">Map</a><a href="/map">Report a problem</a></p>
   <p class="fine">Some business listings come from OpenStreetMap contributors (ODbL). Own a business here? <a href="/map">Add or fix your listing on the map</a>.</p>
 </div></footer>
 </body></html>`;
@@ -215,6 +222,28 @@ h2{font-size:clamp(36px,5vw,60px);letter-spacing:-.025em}
 .fixband .btn.pri{background:var(--sign);color:var(--ink);border-color:var(--sign)}
 .about p:first-child{font-size:clamp(20px,2.2vw,24px);line-height:1.45;color:var(--ink)}
 @media(max-width:900px){.heroin{grid-template-columns:minmax(0,1fr)!important;padding-top:36px}.nightfig{order:-1}.nightfig .night{max-height:42vh}.nightfig figcaption{text-align:left}.hero .facts{gap:18px 28px}}
+
+/* history + groups */
+.ghead{font:900 clamp(22px,2.4vw,28px)/1.1 Overpass,sans-serif;color:var(--ink);margin:34px 0 14px}
+.cats.big .cat{padding:28px 24px}.cats.big .cat .n{font-size:42px}
+.dsh{font-size:clamp(30px,4vw,44px);margin-top:48px;padding-bottom:10px;border-bottom:4px solid var(--sign)}
+.dgroup h3{font-size:24px;display:flex;align-items:center;gap:10px;scroll-margin-top:90px;margin:0 0 6px}
+.dgroup .cnt{font:800 16px Overpass,sans-serif;color:var(--grey)}
+.hhero{background:var(--green-d);color:#fff;padding:clamp(44px,7vw,90px) 0 clamp(36px,5vw,60px)}
+.hhero h1{color:#fff;font-size:clamp(44px,8vw,96px);line-height:.95;max-width:12ch;margin:0 0 26px}
+.hhero .lede{color:#e3efe8;max-width:46ch}.hhero .crumb a{color:var(--sign)}
+.tl{list-style:none;padding:0;margin:clamp(30px,5vw,60px) 0;position:relative}
+.tl:before{content:"";position:absolute;left:calc(9rem + 18px);top:8px;bottom:8px;width:3px;background:var(--line)}
+.era{display:grid;grid-template-columns:9rem minmax(0,1fr);gap:36px;padding:0 0 clamp(34px,4vw,54px);position:relative}
+.era:before{content:"";position:absolute;left:calc(9rem + 12px);top:10px;width:15px;height:15px;border-radius:50%;background:var(--sign);border:3px solid var(--green-d)}
+.yr{font:900 clamp(26px,3vw,38px)/1 Overpass,sans-serif;color:var(--green);text-align:right;padding-top:4px}
+.ebody{max-width:68ch}.ebody h2{font-size:clamp(24px,2.6vw,32px);margin:0 0 10px}.ebody p{font-size:17px;line-height:1.65}
+.hfig{margin:18px 0 6px;display:none}.hfig.on{display:block}
+.hfig img{width:100%;max-height:520px;object-fit:cover;border-radius:6px;display:block;filter:sepia(.12)}
+.hfig figcaption{font-size:14px;color:var(--grey);margin-top:8px}.hfig .cred a{color:var(--grey)}
+.hsrc{border-top:4px solid var(--sign);padding:28px 0 60px}.hsrc ul{columns:2 300px;padding-left:18px}.hsrc li{margin:0 0 8px;break-inside:avoid}
+.btn.dark,.btn.dark:hover{color:var(--ink);border-color:var(--ink)}
+@media(max-width:760px){.tl:before{left:7px}.era{grid-template-columns:minmax(0,1fr);gap:6px;padding-left:34px}.era:before{left:0}.yr{text-align:left}}
 @media(max-width:760px){.heroin,.fix,.about,.detail{grid-template-columns:minmax(0,1fr)}.crossing{max-width:270px;order:-1}nav{margin-left:0}.top{position:static}.heroin{gap:18px}}
 `;
 
@@ -278,7 +307,7 @@ function home(url, d) {
 
 <section class="band"><div class="wrap">
   <div class="head"><h2>Eat, drink and shop</h2><p><a href="/directory">See all ${d.businesses.length} businesses</a></p></div>
-  <div class="cats">${byCat.map(([c, n]) => `<a class="cat" href="${catPath(c)}" style="--c:${CAT_COLOR[c]}"><span class="ic">${sym(c)}</span><span class="n">${n}</span><b>${esc(c)}</b></a>`).join("")}</div>
+  ${GROUPS.map((g) => { const tiles = byCat.filter(([c]) => g.cats.includes(c)); return tiles.length ? `<h3 class="ghead">${esc(g.name)}</h3><div class="cats${g.cats[0] === "Food" ? " big" : ""}">${tiles.map(([c, n]) => `<a class="cat" href="${catPath(c)}" style="--c:${CAT_COLOR[c]}"><span class="ic">${sym(c)}</span><span class="n">${n}</span><b>${esc(lab(c))}</b></a>`).join("")}</div>` : ""; }).join("")}
 </div></section>
 
 <section class="band lease"><div class="wrap">
@@ -300,7 +329,9 @@ function home(url, d) {
   <div class="about">
     <p>McGinley Square sits in the middle of Jersey City, just south of Journal Square, at the intersection of Montgomery Street and Bergen Avenue. It's named for Monsignor Roger McGinley, who built St. Aedan's Church.</p>
     <p>Saint Peter's University sits at the heart of the neighborhood, and Lincoln Park is a short walk west. A few blocks east, the Art Deco towers of the old Jersey City Medical Center now house The Beacon.</p>
-    <p>The neighborhood keeps its old bones. 641 Montgomery Street, home to Café Alyce, The Wanderer and One World Pizza, is the 1894 Borden's Condensed Milk Factory.</p>
+    <p>The neighborhood keeps its old bones. The Dutch village of Bergen, New Jersey's first town, was laid out a few blocks north in 1660, and the 1937 Jersey City Armory still holds down Montgomery Street.</p>
+    <p> 641 Montgomery Street, home to Café Alyce, The Wanderer and One World Pizza, is the 1894 Borden's Condensed Milk Factory.</p>
+    <p><a class="btn ghost dark" href="/history">Read the full history, 1660 to today</a></p>
     <p class="src">Sources: <a href="https://dspace.njstatelib.org/items/5f344f28-0776-4be0-8fb1-c39eb942486e">New Jersey State Library</a>, <a href="https://njbiz.com/mcginley-square-re-emerging-as-jersey-citys-residential-hub/">NJBIZ</a>, <a href="https://jerseydigs.com/mcginley-square-jersey-city-photo-tour/">Jersey Digs</a>.</p>
   </div>
 </div></section>`;
@@ -319,11 +350,11 @@ function directory(url, d) {
   <h1 style="font-size:clamp(40px,6vw,68px)">Eat, drink and shop</h1>
   <p class="lede">${d.businesses.length} businesses in McGinley Square, Jersey City.</p>
   <label for="q" class="hp">Search businesses</label><input id="q" class="search" type="search" placeholder="Search pizza, coffee, barber…">
-  ${groups.map(([c, list]) => `<section class="dgroup" data-group><h2 id="${catSlug(c)}"><span class="dot" style="background:${CAT_COLOR[c]};width:18px;height:18px"></span><a href="${catPath(c)}" style="color:inherit;text-decoration:none">${esc(c)}</a></h2>
-    <ul class="dlist">${list.map((b) => `<li data-s="${esc((b.name + " " + c + " " + (b.blurb || "") + " " + (b.address || "")).toLowerCase())}"><a href="/business/${esc(b.slug)}">${esc(b.name)}</a><div class="m">${esc(b.address || "McGinley Square")}</div></li>`).join("")}</ul></section>`).join("")}
+  ${GROUPS.map((g) => { const gs = groups.filter(([c]) => g.cats.includes(c)); return gs.length ? `<div class="dsuper" data-super><h2 class="dsh">${esc(g.name)}</h2>${gs.map(([c, list]) => `<section class="dgroup" data-group><h3 id="${catSlug(c)}"><span class="dot" style="background:${CAT_COLOR[c]};width:16px;height:16px"></span><a href="${catPath(c)}" style="color:inherit;text-decoration:none">${esc(lab(c))}</a><span class="cnt">${list.length}</span></h3>
+    <ul class="dlist">${list.map((b) => `<li data-s="${esc((b.name + " " + c + " " + lab(c) + " " + (b.blurb || "") + " " + (b.address || "")).toLowerCase())}"><a href="/business/${esc(b.slug)}">${esc(b.name)}</a><div class="m">${esc(b.address || "McGinley Square")}</div></li>`).join("")}</ul></section>`).join("")}</div>` : ""; }).join("")}
   <p style="margin-top:36px">Missing a place? <a href="/map">Add it on the map</a>.</p>
 </div>
-<script>{const q=document.getElementById('q');q.addEventListener('input',()=>{const v=q.value.trim().toLowerCase();document.querySelectorAll('[data-group]').forEach(g=>{let any=0;g.querySelectorAll('li').forEach(li=>{const m=!v||li.dataset.s.includes(v);li.hidden=!m;any+=m});g.hidden=!any})})}</script>`;
+<script>{const q=document.getElementById('q');q.addEventListener('input',()=>{const v=q.value.trim().toLowerCase();document.querySelectorAll('[data-group]').forEach(g=>{let any=0;g.querySelectorAll('li').forEach(li=>{const m=!v||li.dataset.s.includes(v);li.hidden=!m;any+=m});g.hidden=!any});document.querySelectorAll('[data-super]').forEach(x=>{x.hidden=![...x.querySelectorAll('[data-group]')].some(g=>!g.hidden)})})}</script>`;
   return page({ url, path: "/directory", title: "McGinley Square businesses: restaurants, bars, shops, services",
     description: `All ${d.businesses.length} businesses in McGinley Square, Jersey City: restaurants, bars, cafés, groceries, barbers, gyms and services around Bergen Ave and Montgomery St.`,
     body, jsonld: { "@context": "https://schema.org", "@type": "ItemList", name: "McGinley Square businesses",
@@ -334,7 +365,7 @@ function categoryPage(url, d, cp) {
   const list = d.businesses.filter((b) => b.category === cp.cat);
   const others = CAT_PAGES.filter((x) => x.path !== cp.path && d.businesses.some((b) => b.category === x.cat));
   const body = `<div class="wrap" style="padding-block:clamp(36px,5vw,64px)">
-  <p class="crumb"><a href="/directory">Eat &amp; shop</a> / ${esc(cp.cat)}</p>
+  <p class="crumb"><a href="/directory">Eat &amp; shop</a> / ${esc(lab(cp.cat))}</p>
   <h1 style="font-size:clamp(38px,6vw,68px)">${esc(cp.h1)}</h1>
   <p class="lede">${list.length} ${esc(cp.noun)} around Bergen Avenue and Montgomery Street in Jersey City.</p>
   <ul class="dlist" style="margin-top:24px">${list.map((b) => `<li><a href="/business/${esc(b.slug)}">${esc(b.name)}</a><div class="m">${esc(b.address || "McGinley Square")}</div>${b.blurb ? `<div style="font-size:15px">${esc(b.blurb)}</div>` : ""}</li>`).join("")}</ul>
@@ -353,9 +384,9 @@ function business(url, d, b) {
   const ig = b.instagram ? `https://instagram.com/${encodeURIComponent(b.instagram)}` : "";
   const mapHref = `/map#at-${b.lat.toFixed(6)}_${b.lng.toFixed(6)}`;
   const body = `<div class="wrap detail"><div>
-  <p class="crumb"><a href="/directory">Eat &amp; shop</a> / <a href="${catPath(b.category)}">${esc(b.category)}</a></p>
+  <p class="crumb"><a href="/directory">Eat &amp; shop</a> / <a href="${catPath(b.category)}">${esc(lab(b.category))}</a></p>
   <h1 style="font-size:clamp(40px,6vw,72px)">${esc(b.name)}</h1>
-  <p class="tag"><span class="dot" style="background:${CAT_COLOR[b.category] || "#475569"}"></span>${esc(b.category)} in McGinley Square, Jersey City</p>
+  <p class="tag"><span class="dot" style="background:${CAT_COLOR[b.category] || "#475569"}"></span>${esc(lab(b.category))} in McGinley Square, Jersey City</p>
   ${b.blurb ? `<p class="lede" style="color:var(--ink)">${esc(b.blurb)}</p>` : ""}
   <div class="btns"><a class="btn pri" href="${mapHref}">See it on the map</a>${site ? `<a class="btn sec" href="${esc(site)}" rel="noopener">Website</a>` : ""}</div>
   </div><aside class="card"><dl>
@@ -424,6 +455,95 @@ function notFound(url, path) {
     body: `<div class="wrap band"><h1 style="font-size:52px">That page isn't here.</h1><p class="lede">It may have closed or moved.</p><div class="btns"><a class="btn pri" href="/directory">Browse all businesses</a><a class="btn sec" href="/">Home</a></div></div>` });
 }
 
+// ---------- History ----------
+// Photos come from Wikimedia Commons at view time. The browser asks Commons for each file's real
+// author and license and prints them under the photo; a slot with no free match removes itself.
+const ERAS = [
+  { y: "Before 1660", t: "Lenape land", p: [
+    "Long before streets, this ridge between the Hudson and the Hackensack was used by the Lenni Lenape. The high ground that would become Bergen Avenue sat above marsh on both sides, which is exactly why the Dutch later chose it." ] },
+  { y: "1660", t: "Bergen: the first town in New Jersey", ph: { q: ["Bergen Square Jersey City", "Bergen Square"], need: ["bergen"], cap: "Bergen Square, the original village green, a few blocks north of McGinley Square." }, p: [
+    "With Director-General Peter Stuyvesant's permission, Dutch settlers laid out a fortified village on the ridge: a palisade of sharpened stakes roughly 800 feet on a side, with a gate in each wall. That village, Bergen, is counted as the first permanent European settlement in what became New Jersey.",
+    "On September 5, 1661 it got its own court, making it the state's oldest municipality. You can still trace the old palisade in today's street grid around Bergen Square: Tuers Avenue, Newkirk Street, Van Reypen Street and Vroom Street follow its lines." ] },
+  { y: "1681", t: "Old Bergen Church", ph: { q: ["Old Bergen Church Jersey City", "Old Bergen Reformed Church"], need: ["bergen", "church"], cap: "Old Bergen Church on Bergen Avenue. The current building dates to 1841." }, p: [
+    "The Dutch Reformed congregation of Bergen built its first church around 1681. It is the oldest continuous congregation in Jersey City and in New Jersey. The third building, put up in 1841, still stands on Bergen Avenue at Highland Avenue, a short walk south of the square." ] },
+  { y: "1893", t: "The Fourth Regiment Armory", ph: { q: ["Fourth Regiment Armory Jersey City", "4th Regiment Armory Jersey City"], need: ["armory"], cap: "The Fourth Regiment Armory at Bergen Avenue and Mercer Street." }, p: [
+    "The Tuers family farm near Bergen Avenue and Montgomery Street gave way to a castle. The Fourth Regiment Armory, a fortress-style Romanesque building for the New Jersey National Guard, went up on the corner of Bergen Avenue and Mercer Street.",
+    "Fire gutted it in 1927. Its entrance arch was saved and moved to Pershing Field in the Heights, where it still stands. Hudson Catholic Regional High School sits on the old armory site today." ] },
+  { y: "1894", t: "Borden's Condensed Milk Factory", p: [
+    "The brick factory at 641 Montgomery Street was built for Borden's condensed milk. More than 130 years later it's still working: today it houses Café Alyce, The Wanderer and One World Pizza." ] },
+  { y: "1912", t: "St. Aedan's and Father McGinley", ph: { q: ["St. Aedan's Church Jersey City", "Saint Aedan Jersey City"], need: ["aedan"], cap: "St. Aedan's Church, the Saint Peter's University Church, at Bergen and Montgomery." }, p: [
+    "Father Roger A. McGinley, born in New York in 1871, founded St. Aedan's parish in 1912 to serve the fast-growing, heavily Irish neighborhood. He led it for 24 years and drove the building of the massive Romanesque church that anchors the corner of Bergen and Montgomery.",
+    "The parish is now run by the Jesuits as the Saint Peter's University Church." ] },
+  { y: "1924", t: "The YMCA on Bergen Avenue", p: [
+    "Members of Grace Van Vorst Church, who had started the Jersey City YMCA back in the 1850s, built the Y's home on Bergen Avenue in 1924." ] },
+  { y: "1931", t: "Margaret Hague Maternity Hospital", ph: { q: ["Jersey City Medical Center", "Margaret Hague Maternity Hospital", "Beacon Jersey City"], need: ["medical|hague|beacon"], cap: "The Art Deco towers of the old Jersey City Medical Center, now The Beacon." }, p: [
+    "Mayor Frank Hague named his new ten-story Art Deco maternity hospital after his mother, Margaret. It opened on October 12, 1931, the first piece of what became the Jersey City Medical Center a few blocks east of the square.",
+    "Hague wanted care for every Jersey City resident regardless of ability to pay, and he used federal New Deal money to build it out. President Franklin D. Roosevelt helped dedicate the complex in 1936. By 1941 it had ten buildings and about two million square feet, much of it designed by architect John T. Rowland.",
+    "The complex was added to the National Register of Historic Places in 1985. After the hospital moved out, the towers were restored as The Beacon apartments, which reopened in 2016." ] },
+  { y: "1937", t: "The Jersey City Armory", ph: { f: "NJNG armory Summit Montgomery jeh.jpg", cap: "The Jersey City Armory, 678 Montgomery Street, from Summit Avenue." }, p: [
+    "To replace the burned Fourth Regiment Armory, Hague landed Works Progress Administration money for a new one at 678 Montgomery Street. Designed by Kelly & Gruzen in the Beaux-Arts style and built from 1934 to 1936, it opened in 1937.",
+    "Its 175,000-square-foot hall makes it the largest armory in New Jersey. It became one of the region's big arenas: boxing, including Sonny Liston and Muhammad Ali, plus basketball and track." ] },
+  { y: "1968", t: "The corner gets its name", p: [
+    "The neighborhood put up a plaque honoring Monsignor McGinley at Bergen Avenue and Montgomery Street. From then on, the intersection has been McGinley Square." ] },
+  { y: "2011", t: "Neighbors push back", p: [
+    "A city redevelopment plan for McGinley Square East would have let the city take private property by eminent domain. After pushback from owners and residents, Jersey City dropped eminent domain from the plan entirely." ] },
+  { y: "2016", t: "A university neighborhood", p: [
+    "Saint Peter's University, which owns large parts of the neighborhood, won approval for a 21-story mixed-use tower at 688 to 700 Montgomery Street with shops, a movie theater and parking." ] },
+  { y: "Today", t: "Still the crossroads", p: [
+    "Two of Jersey City's busiest avenues still meet here. Bodegas and pizza counters share blocks with a 1930s armory, an Art Deco hospital turned apartments and a 130-year-old milk factory. This guide exists to keep the square clean, lit and full." ] },
+];
+
+const HIST_SOURCES = [
+  ["New Jersey State Library: McGinley Square", "https://dspace.njstatelib.org/items/3fece064-b9e7-4075-be0f-1785dc7f10b2"],
+  ["St. Aedan's parish history (Healthier JC)", "https://www.healthierjc.com/partners/st-aedans-the-saint-peters-university-church-jesuit-university-and-parish"],
+  ["McGinley Square Partnership: Our history", "http://www.mcginleysquarepartnership.com/our-history"],
+  ["NJCU Jersey City Past and Present: Bergen Square", "https://njcu.libguides.com/bergen"],
+  ["NJCU: Old Bergen Church", "https://njcu.libguides.com/oldbergenchurch"],
+  ["NJCU: Fourth Regiment Armory", "https://njcu.libguides.com/armory1"],
+  ["NJCU: New Jersey National Guard Armory", "https://njcu.libguides.com/armory2"],
+  ["Museum of Jersey City History: The Jersey City Armory", "https://www.mjchistory.com/post/the-jersey-city-armory-boss-hague-s-arena-where-liston-ali-future-olympians-appeared"],
+  ["NJCU: Margaret Hague Maternity Hospital", "https://njcu.libguides.com/margarethague"],
+  ["National Park Service: Jersey City Medical Center (NRHP 85003057)", "https://npgallery.nps.gov/AssetDetail/NRIS/85003057"],
+  ["Living New Deal: Margaret Hague Maternity Hospital", "https://livingnewdeal.org/projects/old-margaret-hague-maternity-hospital-addition-jersey-city-nj/"],
+  ["Lynn Hazan: Let's explore McGinley Square", "https://lynnhazan.com/jersey-city/neighborhoods/lets-explore-mcginley-square"],
+  ["Wikipedia: McGinley Square", "https://en.wikipedia.org/wiki/McGinley_Square"],
+];
+
+function history(url) {
+  const fig = (ph) => !ph ? "" : `<figure class="hfig" data-hfig ${ph.f ? `data-f="${esc(ph.f)}"` : `data-q="${esc(JSON.stringify(ph.q))}" data-need="${esc(JSON.stringify(ph.need))}"`}><div class="hph"></div><figcaption>${esc(ph.cap)}<span class="cred"></span></figcaption></figure>`;
+  const body = `
+<section class="hhero"><div class="wrap">
+  <p class="crumb"><a href="/">McGinley Square</a> / History</p>
+  <h1>McGinley Square history</h1>
+  <p class="lede">From a Dutch palisade village to a boxing arena to the corner where everybody still meets. 360-plus years at Bergen and Montgomery.</p>
+</div></section>
+<div class="wrap"><ol class="tl">${ERAS.map((e) => `<li class="era">
+  <div class="yr">${esc(e.y)}</div>
+  <div class="ebody"><h2>${esc(e.t)}</h2>${e.p.map((x) => `<p>${esc(x)}</p>`).join("")}${fig(e.ph)}</div>
+</li>`).join("")}</ol>
+<section class="hsrc"><h2>Sources</h2><ul>${HIST_SOURCES.map(([n, h]) => `<li><a href="${esc(h)}" rel="noopener">${esc(n)}</a></li>`).join("")}</ul>
+<p class="src">Photos are pulled from Wikimedia Commons and credited with their author and license. Know something we missed, or have a photo of the square from before 1931? <a href="/map">Tell us on the map</a>.</p></section>
+</div>
+<script>
+(async()=>{const api='https://commons.wikimedia.org/w/api.php?format=json&origin=*&action=query&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=1000&';
+const strip=h=>{const d=document.createElement('div');d.innerHTML=h||'';return (d.textContent||'').trim()};
+const used=new Set();
+const ok=p=>{const ii=p.imageinfo&&p.imageinfo[0];if(!ii)return 0;const m=ii.extmetadata||{};const lic=(m.LicenseShortName&&m.LicenseShortName.value)||'';return /public domain|^pd|cc|gfdl|no restrictions/i.test(lic)&&!/fair use|non-free/i.test(lic)&&/image\\/(jpeg|png)/.test(ii.mime||'image/jpeg')};
+for(const f of document.querySelectorAll('[data-hfig]')){try{let page=null;
+ if(f.dataset.f){const r=await (await fetch(api+'titles='+encodeURIComponent('File:'+f.dataset.f))).json();page=Object.values(r.query.pages)[0];if(page.missing!==undefined||!ok(page))page=null}
+ else{const need=JSON.parse(f.dataset.need).map(n=>new RegExp(n,'i'));for(const q of JSON.parse(f.dataset.q)){const r=await (await fetch(api+'generator=search&gsrnamespace=6&gsrlimit=12&gsrsearch='+encodeURIComponent(q))).json();const ps=Object.values((r.query||{}).pages||{}).sort((a,b)=>a.index-b.index);page=ps.find(p=>need.every(n=>n.test(p.title))&&/jersey|bergen|hudson|nj/i.test(p.title+' '+strip(p.imageinfo&&p.imageinfo[0].extmetadata&&p.imageinfo[0].extmetadata.ImageDescription&&p.imageinfo[0].extmetadata.ImageDescription.value))&&ok(p)&&!used.has(p.title));if(page)break}}
+ if(!page){f.remove();continue}used.add(page.title);const ii=page.imageinfo[0],m=ii.extmetadata||{};
+ const img=new Image();img.src=ii.thumburl||ii.url;img.alt=f.querySelector('figcaption').firstChild.textContent;img.loading='lazy';f.querySelector('.hph').append(img);
+ const who=strip(m.Artist&&m.Artist.value)||'Unknown author',lic=(m.LicenseShortName&&m.LicenseShortName.value)||'';
+ const a=document.createElement('a');a.href=ii.descriptionurl;a.rel='noopener';a.textContent=' Photo: '+who.slice(0,80)+(lic?', '+lic:'')+', via Wikimedia Commons';f.querySelector('.cred').append(a);f.classList.add('on')
+}catch(e){f.remove()}}})();
+</script>`;
+  return page({ url, path: "/history", title: "McGinley Square history: Bergen, the armories, the Medical Center and Father McGinley",
+    description: "The history of McGinley Square, Jersey City: the 1660 Dutch village of Bergen, the Fourth Regiment and Montgomery Street armories, St. Aedan's and Monsignor McGinley, the Art Deco Medical Center, and today.",
+    body, jsonld: { "@context": "https://schema.org", "@type": "Article", headline: "McGinley Square history", about: { "@type": "Place", name: "McGinley Square, Jersey City" },
+      mainEntityOfPage: url + "/history", citation: HIST_SOURCES.map(([, h]) => h) } });
+}
+
 const html = (s, status = 200) => new Response(s, { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=0, must-revalidate", "netlify-cdn-cache-control": "public, max-age=600, stale-while-revalidate=3600" } });
 
 export default async (req, context) => {
@@ -433,12 +553,13 @@ export default async (req, context) => {
   if (path === "/robots.txt") return new Response(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: ${url}/sitemap.xml\n`, { headers: { "content-type": "text/plain" } });
   const d = await loadData();
   if (path === "/sitemap.xml") {
-    const urls = ["/", "/directory", "/open-a-business", ...CAT_PAGES.filter((x) => d.businesses.some((b) => b.category === x.cat)).map((x) => "/" + x.path), "/map", ...d.businesses.map((b) => "/business/" + b.slug), ...d.spaces.map((s) => "/space/" + s.slug)];
+    const urls = ["/", "/directory", "/history", "/open-a-business", ...CAT_PAGES.filter((x) => d.businesses.some((b) => b.category === x.cat)).map((x) => "/" + x.path), "/map", ...d.businesses.map((b) => "/business/" + b.slug), ...d.spaces.map((s) => "/space/" + s.slug)];
     return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((p) => `<url><loc>${esc(url + p)}</loc></url>`).join("")}</urlset>`,
       { headers: { "content-type": "application/xml", "netlify-cdn-cache-control": "public, max-age=3600" } });
   }
   if (path === "/") return html(home(url, d));
   if (path === "/directory") return html(directory(url, d));
+  if (path === "/history") return html(history(url));
   if (path === "/open-a-business") return html(openBusiness(url, d));
   const cp = CAT_PAGES.find((x) => "/" + x.path === path);
   if (cp) return html(categoryPage(url, d, cp));
@@ -447,5 +568,5 @@ export default async (req, context) => {
   return html(notFound(url, path), 404);
 };
 
-export const config = { path: ["/", "/directory", "/business/:slug", "/open-a-business", "/space/:slug", "/sitemap.xml", "/robots.txt",
+export const config = { path: ["/", "/directory", "/history", "/business/:slug", "/open-a-business", "/space/:slug", "/sitemap.xml", "/robots.txt",
   "/restaurants", "/bars", "/coffee-and-bakeries", "/grocery-stores", "/shopping", "/barbers-and-salons", "/gyms", "/services"] };
