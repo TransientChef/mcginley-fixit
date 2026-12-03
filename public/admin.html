@@ -36,6 +36,7 @@ textarea{min-height:60px}
   <button id="imp" style="background:#ffcf33;color:#1d1a17">Import 2026 audit</button>
   <button id="impA" style="background:#1f6f43">Make map items editable</button>
   <button id="impO" style="background:#c2410c">Import storefronts (OpenStreetMap)</button>
+  <button id="impL" style="background:#ffcf33;color:#1d1a17">Import found listings</button>
 </header>
 <main>
   <div class="stats" id="stats"></div>
@@ -160,6 +161,24 @@ function osmCategory(t) {
   if (["bank", "laundry", "post_office", "car_wash", "fuel", "veterinary", "bureau_de_change", "money_transfer"].includes(a) || t.office || t.craft) return "Services";
   return "Other";
 }
+$("impL").onclick = async () => {
+  const b = $("impL"); if (!$("key").value) { b.textContent = "Enter key first"; return; }
+  if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Tap again: add 8 listings found online"; return; }
+  b.disabled = true;
+  const list = await (await fetch("data/listings-found.json", { cache: "no-cache" })).json();
+  let added = 0, miss = [];
+  for (const [i, x] of list.entries()) {
+    b.textContent = `Finding ${x.address} (${i + 1}/${list.length})…`;
+    let g = null;
+    try { const r = await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=" + encodeURIComponent(x.address + ", Jersey City, NJ")); g = (await r.json())[0]; } catch {}
+    await new Promise(r => setTimeout(r, 1100)); // geocoder asks for 1 request per second
+    if (!g) { miss.push(x.address); continue; }
+    const r = await fetch("/api/places", { method: "POST", headers: hdr(), body: JSON.stringify({ ...x, kind: "vacancy", lat: +g.lat, lng: +g.lon, source: "Found online", importKey: "found-" + x.address.toLowerCase().replace(/[^a-z0-9]/g, "") }) });
+    const d = await r.json().catch(() => ({})); if (r.ok && !d.skipped) added++;
+  }
+  b.textContent = `Added ${added} listings` + (miss.length ? `; couldn't place: ${miss.join(", ")}` : "");
+  loadPlaces();
+};
 $("impO").onclick = async () => {
   const b = $("impO"); if (!$("key").value) { b.textContent = "Enter key first"; return; }
   if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Tap again: pull storefronts in the district"; return; }
