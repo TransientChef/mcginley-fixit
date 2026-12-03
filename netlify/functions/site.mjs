@@ -212,7 +212,8 @@ nav .report:hover{color:var(--ink);background:#ffe07a}
 .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.55)}.btn.ghost:hover{border-color:#fff;color:#fff}
 .hero .facts{color:#9fb7aa;gap:clamp(16px,2.6vw,36px);flex-wrap:nowrap;margin-top:44px;border-top:1px solid rgba(255,255,255,.14);padding-top:22px}
 .hero .facts b{color:#fff;font-size:clamp(26px,2.8vw,38px)}
-.hero .facts div{font-size:14px;white-space:nowrap}
+.hero .facts div,.hero .facts a{font-size:14px;white-space:nowrap}
+.facts a{color:inherit;text-decoration:none;display:block;padding:4px 0;min-height:44px}.facts a:hover b,.facts a:focus-visible b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}.facts a::after{content:"";}
 @media(max-width:520px){.hero .facts{flex-wrap:wrap}}
 h2{font-size:clamp(36px,5vw,60px);letter-spacing:-.025em}
 .cats{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px}
@@ -305,7 +306,7 @@ function home(url, d) {
   <h1>McGinley<br>Square</h1>
   <p class="lede">The crossroads of Jersey City, where Bergen Avenue meets Montgomery Street.</p>
   <div class="btns"><a class="btn sign" href="/directory">Find a place to eat or shop</a><a class="btn ghost" href="/open-a-business">See open storefronts</a></div>
-  <div class="facts"><div><b>${d.businesses.length}</b>businesses</div><div><b>${d.spaces.length}</b>storefronts for lease</div><div><b>10 min</b>to Journal Square PATH</div></div>
+  <div class="facts"><a href="/directory"><b>${d.businesses.length}</b>businesses</a><a href="/open-a-business"><b>${d.spaces.length}</b>storefronts for lease</a><a href="https://www.google.com/maps/dir/?api=1&amp;origin=Bergen+Ave+%26+Montgomery+St,+Jersey+City,+NJ&amp;destination=Journal+Square+PATH+Station,+Jersey+City,+NJ&amp;travelmode=walking" target="_blank" rel="noopener"><b>10 min</b>to Journal Square PATH</a></div>
 </div><figure class="nightfig">${nightMap()}</figure></div></section>
 
 <section class="band"><div class="wrap">
@@ -421,7 +422,7 @@ function openBusiness(url, d) {
   <ul class="needs">${NEEDS.map((n) => `<li><b>${esc(n.type)}</b><span>${esc(n.why)}${n.space && d.spaces.some((s) => s.address.toLowerCase() === n.space.toLowerCase()) ? ` Try <a href="/space/${esc(slugify(n.space))}">${esc(n.space)}</a>.` : ""}</span></li>`).join("")}</ul>
 </div>`;
   return page({ url, path: "/open-a-business", title: "Retail space for lease in McGinley Square, Jersey City: storefronts and restaurant space",
-    description: `${d.spaces.length} storefronts for lease in McGinley Square, Jersey City, plus the businesses the neighborhood needs: laundromat, urgent care, sit-down restaurant, bakery and more.`, body });
+    description: `${d.spaces.length} storefronts for lease in McGinley Square, Jersey City, plus the businesses the neighborhood needs: urgent care, a sit-down restaurant, after-school, a vet and more.`, body });
 }
 
 function space(url, d, s) {
