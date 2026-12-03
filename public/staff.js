@@ -44,6 +44,7 @@ function init({ map, addChip, esc, nearestAddress }) {
       const say = (t) => { tools.querySelector(".st").textContent = t; };
       tools.querySelector(".ec").onchange = async (e) => { say("Saving…"); say((await save(a.id, { condition: e.target.value })) ? "Saved." : "Couldn't save. Check the staff key."); };
       tools.querySelector(".mv").onclick = () => {
+        if (!a._m._map) { map.setView([a.lat, a.lng], 18, { animate: false }); syncLights(); }
         const m = a._m; map.closePopup(); m.dragging.enable(); m.setOpacity(.75);
         showToast("Drag the icon to its real spot. It saves when you let go.");
         m.once("dragend", async () => { m.dragging.disable(); m.setOpacity(1); const ll = m.getLatLng();
@@ -71,9 +72,20 @@ function init({ map, addChip, esc, nearestAddress }) {
   document.body.appendChild(toast);
   function showToast(t) { toast.textContent = t; toast.style.display = "block"; clearTimeout(toastT); toastT = setTimeout(() => toast.style.display = "none", 3500); }
 
+  const lightCanvas = L.canvas({ padding: 0.3 });
+  let lightList = [];
+  function syncLights() {
+    const z = map.getZoom(), g = groups["Street light"]; if (!g) return;
+    const icons = z >= 18, r = z >= 17 ? 4 : z >= 16 ? 3 : 2;
+    g.layer.clearLayers();
+    if (z < 15) return;
+    for (const a of lightList) { if (icons) a._m.addTo(g.layer); else { a._d.setRadius(r); a._d.addTo(g.layer); } }
+  }
+  map.on("zoomend", syncLights);
+
   async function loadAssets() {
     try { const r = await fetch("/api/assets"); if (!r.ok) return; assets = await r.json(); } catch { return; }
-    Object.values(groups).forEach((g) => g.layer.clearLayers());
+    Object.values(groups).forEach((g) => g.layer.clearLayers()); lightList = [];
     const counts = {};
     assets.forEach((a) => {
       if (!groups[a.type]) {
@@ -81,8 +93,17 @@ function init({ map, addChip, esc, nearestAddress }) {
         groups[a.type] = { layer, chip: addChip(PLURAL[a.type] || a.type, "#1f6f43", layer, a.icon || ICON[a.type] || ICON.Other) };
       }
       counts[a.type] = (counts[a.type] || 0) + 1;
+      if (/^street light$/i.test(a.type)) {
+        // ~1,000 lights: draw them as small dots on one canvas, full icons only when zoomed all the way in.
+        const out = a.condition && a.condition !== "Good";
+        a._d = L.circleMarker([a.lat, a.lng], { renderer: lightCanvas, radius: 3, stroke: true, weight: 1, color: out ? "#7f1d1d" : "#5c4a00", fillColor: out ? "#ef4444" : "#facc15", fillOpacity: 1 }).bindPopup(() => popup(a));
+        a._m = L.marker([a.lat, a.lng], { icon: iconFor(a), title: a.type }).bindPopup(() => popup(a));
+        lightList.push(a);
+        return;
+      }
       a._m = L.marker([a.lat, a.lng], { icon: iconFor(a), title: a.type }).bindPopup(() => popup(a)).addTo(groups[a.type].layer);
     });
+    syncLights();
     for (const [t, g] of Object.entries(groups)) {
       const n = counts[t] || 0, lbl = g.chip.lastChild; if (lbl && lbl.nodeType === 3) lbl.textContent = `${PLURAL[t] || t} (${n})`;
     }
