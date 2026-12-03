@@ -141,11 +141,58 @@ const ADD2 = [
   ["Prospect Street Press", "Shopping", "98 Jewett Ave", 40.7220016, -74.0709502],
   ["Yam Smoke Shop", "Shopping", "687 Montgomery St", 40.7244245, -74.0665339],
   ["Storms Smoke", "Shopping", "124 Storms Ave", 40.7245401, -74.0683536],
+  // Schools, childcare, churches, doctors, tax and insurance: Google Maps sweep Dec 3 2026
+  ["Sweet Dreams Academy", "Community", "661 Montgomery St", 40.7238069, -74.0650587, "Day care and pre-K at Evangelismos Greek Orthodox Church."],
+  ["Hudson Sprouts Academy", "Community", "769 Montgomery St", 40.7255214, -74.0692121, "Day care center."],
+  ["Little Bergen Academy", "Community", "203 Academy St", 40.7274652, -74.0635469, "Preschool."],
+  ["Academy House CDC", "Community", "895 Bergen Ave", 40.7298058, -74.0657278, "Child care agency."],
+  ["Bergen-Lafayette Montessori School", "Community", "200 Monticello Ave", 40.7215025, -74.0697207, "Montessori school."],
+  ["New City Kids", "Community", "240 Fairmount Ave", 40.7230645, -74.0686664, "After-school and youth program."],
+  ["Dani's Tutors", "Community", "47 Glenwood Ave", 40.7262785, -74.0696957, "Math tutoring."],
+  ["Primary Prep", "Community", "41 Tuers Ave", 40.7266252, -74.0664246, "Middle school."],
+  ["Hudson Catholic Regional High School", "Community", "790 Bergen Ave", 40.7261568, -74.067417, "High school."],
+  ["Martin Luther King Jr. School", "Community", "886 Bergen Ave", 40.7292174, -74.0652115, "Public school."],
+  ["Joseph H. Brensinger School PS 17", "Community", "600 Bergen Ave", 40.7209438, -74.0717784, "Public elementary school."],
+  ["Evangelismos Greek Orthodox Church", "Community", "661 Montgomery St", 40.7239312, -74.0650257, "Greek Orthodox church."],
+  ["St. Aedan's Church", "Community", "800 Bergen Ave", 40.7265332, -74.0670813, "Catholic church."],
+  ["Old Bergen Church", "Community", "1 Highland Ave", 40.7269803, -74.0675075, "Presbyterian church, founded 1660."],
+  ["Freedom Church Jersey City", "Community", "11 Glenwood Ave", 40.7262403, -74.0680965, "Non-denominational church."],
+  ["The Hub Church", "Community", "68 Storms Ave", 40.7227352, -74.0674445, "Church."],
+  ["Vroom Street Evangelical Free Church", "Community", "155 Vroom St", 40.728779, -74.0677801, "Evangelical church."],
+  ["St. George & St. Shenouda Coptic Orthodox Church", "Community", "835 Bergen Ave", 40.7281146, -74.0674416, "Coptic Orthodox church."],
+  ["Good Shepherd Church of Christ", "Community", "633 Bergen Ave", 40.722136, -74.072024, "Church."],
+  ["St. Paul's Episcopal Church", "Community", "38 Duncan Ave", 40.7248997, -74.0717223, "Episcopal church."],
+  ["Eastern Christian Free Methodist Church", "Community", "355 Fairmount Ave", 40.7256725, -74.0721601, "Methodist church."],
+  ["WomenRising", "Community", "270 Fairmount Ave", 40.7241151, -74.0687954, "Women's support and services nonprofit."],
+  ["Cause Center", "Community", "741 Bergen Ave", 40.7250678, -74.0689003, "Social services."],
+  ["Hudson Community Enterprises", "Community", "780 Montgomery St", 40.726061, -74.069132, "Nonprofit."],
+  ["The Waterfront Project", "Community", "830 Bergen Ave", 40.7278335, -74.0668763, "Free legal help nonprofit."],
+  ["Voluntary Action Center", "Community", "857 Bergen Ave", 40.7289244, -74.0669366, "Social services."],
+  ["Let's Celebrate", "Community", "48 Fairview Ave", 40.7228056, -74.0703987, "Food pantry and social services."],
+  ["Family Health Associates", "Health & beauty", "99 Storms Ave", 40.7236979, -74.0684964, "Medical clinic."],
+  ["Saleem Mahmood MD", "Health & beauty", "8 Jordan Ave", 40.7241092, -74.066335, "Internist."],
+  ["Montgomery Health Facility", "Health & beauty", "580 Montgomery St", 40.723055, -74.0606473, "Medical clinic."],
+  ["Dr. Cesar Roque", "Health & beauty", "714 Bergen Ave", 40.7243034, -74.0697193, "Family doctor."],
+  ["Dr. Samina Kathawala, Dentist", "Health & beauty", "714 Bergen Ave", 40.724327, -74.0695426, "Dentist."],
+  ["Jersey City Dentistry", "Health & beauty", "22 Glenwood Ave", 40.7268838, -74.0683503, "Dentist."],
+  ["Jersey Dental Arts", "Health & beauty", "846 Bergen Ave", 40.7284679, -74.0666614, "Dentist."],
+  ["Dr. Lon J. Rosen DDS", "Health & beauty", "8 Baldwin Ave", 40.7221225, -74.0652555, "Dentist."],
+  ["Midland Medical", "Health & beauty", "2726 John F. Kennedy Blvd", 40.7292119, -74.069149, "Doctor's office."],
+  ["Ricardo Financial Services", "Services", "746 Bergen Ave", 40.72497, -74.068184, "Accounting and tax."],
+  ["Diaz & Diaz Income Tax Services", "Services", "728 Bergen Ave", 40.7247638, -74.0689361, "Tax preparation."],
+  ["MRT Advisors", "Services", "779 Bergen Ave", 40.7258807, -74.0678871, "Tax preparation."],
+  ["Hussein Tax & Notary", "Services", "97 Newkirk St", 40.7289459, -74.0635739, "Tax and notary."],
+  ["Soliman Agency (Allstate)", "Services", "844 Bergen Ave", 40.7283366, -74.0667911, "Insurance."],
+  ["All Aspects Agency", "Services", "159 Baldwin Ave", 40.7275878, -74.0615213, "Insurance broker."],
+  ["Alexander Anderson Real Estate Group", "Services", "840 Bergen Ave", 40.7281566, -74.0667599, "Real estate."],
+  ["Hoyos Auto Repair", "Services", "532 Mercer St", 40.726047, -74.0655638, "Auto repair."],
+  ["Medical Center Custom Tailor Dry Cleaners", "Services", "61 Baldwin Ave", 40.7241458, -74.0640597, "Dry cleaner and tailor."],
+  ["Bergen Dry Cleaners", "Services", "664 Bergen Ave", 40.7227148, -74.0708882, "Dry cleaner."],
 ];
 
 export async function linksOnce() {
   const meta = getStore("meta");
-  if (await meta.get("seed-links-v11")) return;
+  if (await meta.get("seed-links-v12")) return;
   const store = getStore("places");
   const { blobs } = await store.list();
   const now = new Date().toISOString();
@@ -186,5 +233,5 @@ export async function linksOnce() {
     await store.setJSON("add-wang-wang", { id: "add-wang-wang", kind: "business", status: "active", name: "Wang Wang", category: "Food", address: "715A Bergen Ave",
       blurb: "Chinese takeout: lo mein, dumplings, orange chicken.", website: "https://wangwangnj.com", phone: "(201) 333-1688", lat, lng, source: "Staff", createdAt: now }, { onlyIfNew: true });
   }
-  await meta.set("seed-links-v11", now);
+  await meta.set("seed-links-v12", now);
 }

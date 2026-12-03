@@ -30,7 +30,7 @@ const gmaps = (b) => "https://www.google.com/maps/search/?api=1&query=" + encode
 const outLinks = (b) => { const w = httpsOnly(b.website), o = httpsOnly(b.order);
   return `<span class="out">${w ? `<a href="${esc(w)}" rel="noopener">Website</a>` : ""}${o ? `<a href="${esc(o)}" rel="noopener">Order online</a>` : ""}<a href="${esc(gmaps(b))}" rel="noopener">${w ? "Map" : "Map, hours &amp; phone"}</a></span>`; };
 // Display names only; stored category values stay the same.
-const LABEL = { "Food": "Restaurants", "Grocery & market": "Markets & bodegas" };
+const LABEL = { "Food": "Restaurants", "Grocery & market": "Markets & bodegas", "Community": "Schools, kids & community" };
 const lab = (c) => LABEL[c] || c;
 const GROUPS = [
   { name: "Eat & drink", cats: ["Food", "Café & bakery", "Bar & nightlife"] },
@@ -43,9 +43,10 @@ const CAT_PAGES = [
   { path: "coffee-and-bakeries", cat: "Café & bakery", h1: "Coffee and bakeries in McGinley Square", noun: "coffee shops and bakeries" },
   { path: "grocery-stores", cat: "Grocery & market", h1: "Markets and bodegas in McGinley Square", noun: "markets, bodegas, delis and liquor stores" },
   { path: "shopping", cat: "Shopping", h1: "Shopping in McGinley Square", noun: "shops" },
-  { path: "barbers-and-salons", cat: "Health & beauty", h1: "Barbers, salons and health in McGinley Square", noun: "barbers, salons, pharmacies and health offices" },
+  { path: "barbers-and-salons", cat: "Health & beauty", h1: "Barbers, salons, doctors and dentists in McGinley Square", noun: "barbers, salons, pharmacies, doctors and dentists" },
   { path: "gyms", cat: "Fitness", h1: "Gyms in McGinley Square", noun: "gyms and fitness studios" },
-  { path: "services", cat: "Services", h1: "Banks and services in McGinley Square", noun: "banks, phone stores, post office and other services" },
+  { path: "schools-and-community", cat: "Community", h1: "Schools, childcare and churches in McGinley Square", noun: "schools, day cares, churches and community groups" },
+  { path: "services", cat: "Services", h1: "Banks and services in McGinley Square", noun: "banks, laundromats, tax and insurance offices, phone stores and other services" },
 ];
 const catPath = (c) => { const x = CAT_PAGES.find((p) => p.cat === c); return x ? "/" + x.path : "/directory#" + catSlug(c); };
 
@@ -585,4 +586,4 @@ export default async (req, context) => {
 };
 
 export const config = { path: ["/", "/directory", "/history", "/business/:slug", "/open-a-business", "/space/:slug", "/sitemap.xml", "/robots.txt",
-  "/restaurants", "/bars", "/coffee-and-bakeries", "/grocery-stores", "/shopping", "/barbers-and-salons", "/gyms", "/services"] };
+  "/restaurants", "/bars", "/coffee-and-bakeries", "/grocery-stores", "/shopping", "/barbers-and-salons", "/gyms", "/services", "/schools-and-community"] };

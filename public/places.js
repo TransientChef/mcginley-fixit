@@ -5,7 +5,7 @@ const wait = setInterval(() => { if (window.SID) { clearInterval(wait); init(win
 function init({ map, addChip, esc, nearestAddress }) {
   const CATS = ["Food", "Café & bakery", "Bar & nightlife", "Shopping", "Grocery & market", "Services", "Health & beauty", "Fitness", "Community", "Other"];
   const CAT_COLOR = { "Food": "#c2410c", "Café & bakery": "#92400e", "Bar & nightlife": "#6d28d9", "Shopping": "#be185d", "Grocery & market": "#15803d", "Services": "#0369a1", "Health & beauty": "#db2777", "Fitness": "#0f766e", "Community": "#4d7c0f", "Other": "#475569" };
-  const LABEL = { "Food": "Restaurants", "Grocery & market": "Markets & bodegas" };
+  const LABEL = { "Food": "Restaurants", "Grocery & market": "Markets & bodegas", "Community": "Schools, kids & community" };
   const lab = (c) => LABEL[c] || c;
   const CAT_GLYPH = { "Food": "F", "Café & bakery": "C", "Bar & nightlife": "B", "Shopping": "S", "Grocery & market": "G", "Services": "Sv", "Health & beauty": "H", "Fitness": "Fi", "Community": "Co", "Other": "•" };
   const VSTAT = { vacant: ["Vacant", "#d62d20"], outreach: ["Owner outreach", "#e07b00"], leasing: ["Leasing", "#2b6cff"], filled: ["Filled", "#1f9d55"] };
