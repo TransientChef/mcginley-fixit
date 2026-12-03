@@ -38,6 +38,7 @@ const FIXES = [
   { m: /^toy & game land/i, force: { address: "757 Bergen Ave" } },
   { m: /^the eagle cafe$/i, force: { status: "closed", note: "No trace on Google or the web" } },
   { m: /^boulevard mart$/i, force: { status: "closed", note: "Duplicate of Boulevard Mart & Liquors" } },
+  { m: /^mi mariachi$/i, force: { name: "Mi Mariachi Dos" } },
   // Checked against Google Maps, Dec 3 2026
   { m: /^anita/i, force: { status: "closed" } },
   { m: /^santa maria/i, force: { status: "closed" } },
@@ -70,7 +71,7 @@ const ADD = [
   ["Goldy's Fried Chicken", "Food", "670 Bergen Ave", 40.722977, -74.070652, "Fried chicken."],
   ["Alex Sazón Restaurant", "Food", "749 Bergen Ave", 40.725161, -74.0686807, "Dominican."],
   ["Sabor de Mi Pueblo", "Food", "713 Bergen Ave", 40.72452, -74.06990, "Latin home cooking."],
-  ["Mi Mariachi", "Food", "6 Jordan Ave", 40.7240202, -74.0663013, "Mexican."],
+  ["Mi Mariachi Dos", "Food", "6 Jordan Ave", 40.7240202, -74.0663013, "Mexican."],
   ["Rinconcito Copaneco", "Food", "15 Jordan Ave", 40.724295, -74.0664652, "Honduran. Cash only."],
   ["Brisas Del Valle", "Food", "269 Monticello Ave", 40.7237803, -74.0679907, "Honduran."],
   ["Jersey809 Monticello", "Food", "197 Monticello Ave", 40.721597, -74.070199, "Dominican."],
@@ -198,7 +199,7 @@ const ADD2 = [
 
 export async function linksOnce() {
   const meta = getStore("meta");
-  if (await meta.get("seed-links-v16")) return;
+  if (await meta.get("seed-links-v17")) return;
   const store = getStore("places");
   const { blobs } = await store.list();
   const now = new Date().toISOString();
@@ -254,5 +255,5 @@ export async function linksOnce() {
     await store.setJSON("add-wang-wang", { id: "add-wang-wang", kind: "business", status: "active", name: "Wang Wang", category: "Food", address: "715A Bergen Ave",
       blurb: "Chinese takeout: lo mein, dumplings, orange chicken.", website: "https://wangwangnj.com", phone: "(201) 333-1688", lat, lng, source: "Staff", createdAt: now }, { onlyIfNew: true });
   }
-  await meta.set("seed-links-v16", now);
+  await meta.set("seed-links-v17", now);
 }

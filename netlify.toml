@@ -4,3 +4,9 @@
 
 [functions]
   node_bundler = "esbuild"
+
+[[redirects]]
+  from = "/business/mi-mariachi"
+  to = "/business/mi-mariachi-dos"
+  status = 301
+  force = true
