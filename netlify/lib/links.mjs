@@ -35,6 +35,7 @@ const FIXES = [
   { m: /^tom.s tub$/i, force: { name: "Tom's Tub Laundromat" } },
   { m: /^metro by t-mobile/i, force: { address: "759 Bergen Ave" } },
   { m: /^toy & game land/i, force: { address: "757 Bergen Ave" } },
+  { m: /^the eagle cafe$/i, force: { status: "closed", note: "No trace on Google or the web" } },
   { m: /^boulevard mart$/i, force: { status: "closed", note: "Duplicate of Boulevard Mart & Liquors" } },
   // Checked against Google Maps, Dec 3 2026
   { m: /^anita/i, force: { status: "closed" } },
@@ -143,7 +144,7 @@ const ADD2 = [
 
 export async function linksOnce() {
   const meta = getStore("meta");
-  if (await meta.get("seed-links-v9")) return;
+  if (await meta.get("seed-links-v10")) return;
   const store = getStore("places");
   const { blobs } = await store.list();
   const now = new Date().toISOString();
@@ -184,5 +185,5 @@ export async function linksOnce() {
     await store.setJSON("add-wang-wang", { id: "add-wang-wang", kind: "business", status: "active", name: "Wang Wang", category: "Food", address: "715A Bergen Ave",
       blurb: "Chinese takeout: lo mein, dumplings, orange chicken.", website: "https://wangwangnj.com", phone: "(201) 333-1688", lat, lng, source: "Staff", createdAt: now }, { onlyIfNew: true });
   }
-  await meta.set("seed-links-v9", now);
+  await meta.set("seed-links-v10", now);
 }
