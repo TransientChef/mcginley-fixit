@@ -4,6 +4,8 @@ import MYMAPS from "../seed/mymaps.json";
 // One-time load of Tory's My Maps lights, banners and planters. Never overwrites an item staff already edited.
 import PSEG from "../seed/pseg-lights.json";
 import PSEG2 from "../seed/pseg-lights-2.json";
+import PSEG3 from "../seed/pseg-lights-3.json";
+import PSEG4 from "../seed/pseg-lights-4.json";
 // Street lights traced from screenshots of PSE&G's public streetlight map (positions only).
 async function psegOnce(store) {
   const meta = getStore("meta");
@@ -11,6 +13,15 @@ async function psegOnce(store) {
   for (let i = 0; i < PSEG.length; i += 20)
     await Promise.all(PSEG.slice(i, i + 20).map((a) => store.setJSON(a.id, { ...a, createdAt: new Date().toISOString() }, { onlyIfNew: true })));
   await meta.set("seed-pseg-v1", new Date().toISOString());
+}
+async function psegMoreOnce(store) {
+  const meta = getStore("meta");
+  for (const [key, list] of [["seed-pseg-v3", PSEG3], ["seed-pseg-v4", PSEG4]]) {
+    if (await meta.get(key)) continue;
+    for (let i = 0; i < list.length; i += 20)
+      await Promise.all(list.slice(i, i + 20).map((a) => store.setJSON(a.id, { ...a, createdAt: new Date().toISOString() }, { onlyIfNew: true })));
+    await meta.set(key, new Date().toISOString());
+  }
 }
 async function pseg2Once(store) {
   const meta = getStore("meta");
@@ -49,6 +60,7 @@ export default async (req, context) => {
     await seedOnce(store);
     await psegOnce(store);
     await pseg2Once(store);
+    await psegMoreOnce(store);
     const { blobs } = await store.list();
     const all = (await Promise.all(blobs.map((b) => store.get(b.key, { type: "json" })))).filter(Boolean);
     return json(all);
