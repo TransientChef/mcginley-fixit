@@ -23,6 +23,32 @@ async function osmCleanupOnce(store) {
   await meta.set("cleanup-osm-v1", new Date().toISOString());
 }
 
+// Tory's own three concepts at 641 Montgomery St. Cafe Alyce came from OpenStreetMap; the other two were missing.
+async function ownConceptsOnce(store) {
+  const meta = getStore("meta");
+  if (await meta.get("seed-own-v1")) return;
+  const { blobs } = await store.list();
+  const all = (await Promise.all(blobs.map((b) => store.get(b.key, { type: "json" })))).filter(Boolean);
+  const alyce = all.find((p) => p.kind === "business" && /alyce/i.test(p.name || ""));
+  const lat = alyce ? alyce.lat : 40.72375, lng = alyce ? alyce.lng : -74.06435;
+  const now = new Date().toISOString();
+  const base = { kind: "business", status: "active", address: "641 Montgomery St", source: "SID", createdAt: now };
+  if (alyce) {
+    Object.assign(alyce, { name: "Café Alyce", category: "Food", address: "641 Montgomery St", blurb: "Global comfort food, brunch through dinner.", hours: "Closed Tuesdays", updatedAt: now });
+    await store.setJSON(alyce.id, alyce);
+  } else {
+    await store.setJSON("own-cafe-alyce", { ...base, id: "own-cafe-alyce", name: "Café Alyce", category: "Food", blurb: "Global comfort food, brunch through dinner.", hours: "Closed Tuesdays", lat, lng }, { onlyIfNew: true });
+  }
+  await store.setJSON("own-the-wanderer", { ...base, id: "own-the-wanderer", name: "The Wanderer", category: "Bar & nightlife",
+    blurb: "Local dive bar with kitchen & cocktail chops. $1 oysters Thursdays, trivia Wednesdays 7 to 9pm.",
+    hours: "Opens 10am. Late-night happy hour 11pm to close (Tue from 10pm).", website: "https://wandererjc.com", instagram: "thewanderer_jerseycity",
+    lat: lat + 0.00006, lng: lng + 0.00008 }, { onlyIfNew: true });
+  await store.setJSON("own-one-world-pizza", { ...base, id: "own-one-world-pizza", name: "One World Pizza", category: "Food",
+    blurb: "Globally inspired pizza, served at The Wanderer.", hours: "Pizza 5pm to 10:30pm",
+    lat: lat - 0.00006, lng: lng + 0.00008 }, { onlyIfNew: true });
+  await meta.set("seed-own-v1", now);
+}
+
 async function listingsOnce(store) {
   const meta = getStore("meta");
   if (await meta.get("seed-listings-v1")) return;
@@ -118,6 +144,7 @@ export default async (req, context) => {
 
   if (req.method === "GET") {
     await osmCleanupOnce(store);
+    await ownConceptsOnce(store);
     await listingsOnce(store);
     const { blobs } = await store.list();
     const all = (await Promise.all(blobs.map((b) => store.get(b.key, { type: "json" })))).filter(Boolean);
