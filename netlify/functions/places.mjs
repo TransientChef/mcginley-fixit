@@ -156,7 +156,7 @@ export default async (req, context) => {
     await ownConceptsOnce(store);
     await listingsOnce(store);
     await listingsOnce(store, FOUND2, "seed-listings-v2");
-    await listingsOnce(store, FOUND3, "seed-listings-v3");
+    await listingsOnce(store, FOUND3, "seed-listings-v4");
     await linksOnce();
     const { blobs } = await store.list();
     const all = (await Promise.all(blobs.map((b) => store.get(b.key, { type: "json" })))).filter(Boolean);
