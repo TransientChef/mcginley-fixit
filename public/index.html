@@ -113,7 +113,14 @@ const streets = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
 const satellite = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
   maxZoom: 20, maxNativeZoom: 19, attribution: "Imagery &copy; Esri, Maxar, Earthstar Geographics"
 });
-L.control.layers({ "Street": streets, "Satellite": satellite }, null, { position: "topright", collapsed: false }).addTo(map);
+const esri = (svc, opts = {}) => L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/${svc}/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 20, maxNativeZoom: 19, attribution: "Map &copy; Esri", ...opts });
+const clean = esri("World_Street_Map", { attribution: "Map &copy; Esri, HERE, Garmin, OpenStreetMap contributors" });
+const hybrid = L.layerGroup([
+  esri("World_Imagery", { attribution: "Imagery &copy; Esri, Maxar, Earthstar Geographics" }),
+  esri("Reference/World_Transportation"),
+  esri("Reference/World_Boundaries_and_Places"),
+]);
+L.control.layers({ "Street": streets, "Clean": clean, "Satellite": satellite, "Satellite + names": hybrid }, null, { position: "topright", collapsed: window.innerWidth < 600 }).addTo(map);
 
 // ---------- Asset layers from the SID's My Maps export ----------
 const bar = $("bar");
