@@ -142,6 +142,12 @@ function addChip(label, color, layer, icon) {
     on ? map.removeLayer(layer) : layer.addTo(map);
   };
   bar.appendChild(b);
+  // Calm default: open on businesses + the district boundary (+ reports). Everything else is one tap away.
+  if (!/^(Businesses|Boundary|Sid Boundary)\b/i.test(label) && !/#staff/.test(location.hash)) {
+    b.setAttribute("aria-pressed", "false");
+    const off = () => map.removeLayer(layer);
+    off(); setTimeout(off, 0);
+  }
   return b;
 }
 const guessCat = n => /light|lamp|note|observ/i.test(n) ? "Street light out" : /camera/i.test(n) ? "Camera damaged" : /trash|can/i.test(n) ? "Trash overflow" : /graffiti/i.test(n) ? "Graffiti" : /beaut|planter|banner/i.test(n) ? "Planter / beautification" : null;
