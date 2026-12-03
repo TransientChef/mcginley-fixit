@@ -10,12 +10,14 @@ const FIXES = [
   { m: /^guac time/i, fill: { website: "https://guactimeusa.com" }, force: { address: "725 Bergen Ave" } },
   { m: /^elzaeem/i, force: { category: "Grocery & market", address: "911 Bergen Ave", blurb: "Middle Eastern grocery and butcher." } },
   { m: /^wonder bagels/i, fill: { address: "729 Bergen Ave" } },
+  { m: /^(paparazzi|la brujer)/i, force: { name: "La Brujeria", address: "200 Summit Ave", blurb: "Mexican, open late: tacos, birria, burritos, breakfast burritos.", instagram: "labrujeria_jc",
+      order: "https://www.toasttab.com/local/order/la-brujeria/r-7c3b5109-aa86-409e-b92c-261fe1a9516a" } },
   { m: /^our hero/i, fill: { blurb: "Old-school sub shop. Cash only." } },
 ];
 
 export async function linksOnce() {
   const meta = getStore("meta");
-  if (await meta.get("seed-links-v1")) return;
+  if (await meta.get("seed-links-v2")) return;
   const store = getStore("places");
   const { blobs } = await store.list();
   const now = new Date().toISOString();
@@ -29,5 +31,5 @@ export async function linksOnce() {
     for (const [k, v] of Object.entries(fx.force || {})) if (p[k] !== v) { p[k] = v; changed = true; }
     if (changed) { p.updatedAt = now; await store.setJSON(key, p); }
   }
-  await meta.set("seed-links-v1", now);
+  await meta.set("seed-links-v2", now);
 }
