@@ -1,4 +1,19 @@
 import { getStore } from "@netlify/blobs";
+import AUDIT from "../seed/audit.json";
+
+// The 38 audit notes came in once without their "2026 SID audit" tag. Tag them, and add any that are missing.
+async function auditOnce(reports, all) {
+  const meta = getStore("meta");
+  if (await meta.get("seed-audit-v1")) return false;
+  for (const [i, n] of AUDIT.entries()) {
+    const hit = all.find((r) => Math.abs(r.lat - n.lat) < 1e-5 && Math.abs(r.lng - n.lng) < 1e-5 && r.category === n.category);
+    if (hit) { if (hit.source !== "2026 SID audit") { hit.source = "2026 SID audit"; await reports.setJSON(hit.id, hit); } }
+    else await reports.setJSON("audit2026-" + (i + 1), { id: "audit2026-" + (i + 1), createdAt: new Date().toISOString(), lat: n.lat, lng: n.lng, category: n.category,
+      description: n.description, address: n.title, asset: "", photoId: null, status: "new", note: "", source: "2026 SID audit", contact: { name: "", email: "", phone: "" } }, { onlyIfNew: true });
+  }
+  await meta.set("seed-audit-v1", new Date().toISOString());
+  return true;
+}
 
 const CATEGORIES = [
   "Trash overflow", "Illegal dumping", "Street light out", "Lamp post damaged",
@@ -29,7 +44,11 @@ export default async (req, context) => {
 
   if (req.method === "GET") {
     const { blobs } = await reports.list();
-    const all = (await Promise.all(blobs.map((b) => reports.get(b.key, { type: "json" })))).filter(Boolean);
+    let all = (await Promise.all(blobs.map((b) => reports.get(b.key, { type: "json" })))).filter(Boolean);
+    if (await auditOnce(reports, all)) {
+      const again = await reports.list();
+      all = (await Promise.all(again.blobs.map((b) => reports.get(b.key, { type: "json" })))).filter(Boolean);
+    }
     all.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     const admin = isAdmin(req);
     return json(admin ? all : all.map(publicView));

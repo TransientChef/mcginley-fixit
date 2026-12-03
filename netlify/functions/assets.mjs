@@ -1,4 +1,15 @@
 import { getStore } from "@netlify/blobs";
+import MYMAPS from "../seed/mymaps.json";
+
+// One-time load of Tory's My Maps lights, banners and planters. Never overwrites an item staff already edited.
+async function seedOnce(store) {
+  const meta = getStore("meta");
+  if (await meta.get("seed-mymaps-v1")) return;
+  for (let i = 0; i < MYMAPS.length; i += 20) {
+    await Promise.all(MYMAPS.slice(i, i + 20).map((a) => store.setJSON(a.id, { ...a, createdAt: new Date().toISOString() }, { onlyIfNew: true })));
+  }
+  await meta.set("seed-mymaps-v1", new Date().toISOString());
+}
 
 // Field-mapped assets (trash cans, planters, benches...). Staff add them on a walk.
 const TYPES = [
@@ -17,6 +28,7 @@ export default async (req, context) => {
   const id = context.params?.id;
 
   if (req.method === "GET") {
+    await seedOnce(store);
     const { blobs } = await store.list();
     const all = (await Promise.all(blobs.map((b) => store.get(b.key, { type: "json" })))).filter(Boolean);
     return json(all);

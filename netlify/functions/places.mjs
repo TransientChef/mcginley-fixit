@@ -1,4 +1,29 @@
 import { getStore } from "@netlify/blobs";
+import FOUND from "../seed/listings.json";
+
+// Lease listings found online: look up each address once (max ~5 per visit, 1 per second) and add it.
+async function listingsOnce(store) {
+  const meta = getStore("meta");
+  if (await meta.get("seed-listings-v1")) return;
+  let looked = 0;
+  for (const x of FOUND) {
+    const id = "found-" + x.address.toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (await store.get(id)) continue;
+    if (looked >= 5) return; // finish on a later visit
+    if (looked) await new Promise((r) => setTimeout(r, 1100));
+    looked++;
+    try {
+      const r = await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=" + encodeURIComponent(x.address + ", Jersey City, NJ 07306"),
+        { headers: { "User-Agent": "McGinley Square SID map (mcginley-fixit-live.netlify.app)" } });
+      const g = (await r.json())[0];
+      const p = build({ ...x, kind: "vacancy", lat: g ? +g.lat : 40.7255, lng: g ? +g.lon : -74.0668 });
+      if (!g) p.outreach = (p.outreach || "") + " Address lookup failed: drag the pin to the right spot.";
+      Object.assign(p, { id, source: "Found online", status: x.status || "leasing", listed: !!x.listed, createdAt: new Date().toISOString() });
+      await store.setJSON(id, p, { onlyIfNew: true });
+    } catch { return; }
+  }
+  await meta.set("seed-listings-v1", new Date().toISOString());
+}
 
 // Storefront businesses (Shop Local directory) and vacant storefronts (leasing tracker).
 const CATEGORIES = ["Food", "Café & bakery", "Bar & nightlife", "Shopping", "Grocery & market", "Services", "Health & beauty", "Fitness", "Community", "Other"];
@@ -71,6 +96,7 @@ export default async (req, context) => {
   }
 
   if (req.method === "GET") {
+    await listingsOnce(store);
     const { blobs } = await store.list();
     const all = (await Promise.all(blobs.map((b) => store.get(b.key, { type: "json" })))).filter(Boolean);
     if (!admin) return json(all.map(publicView).filter(Boolean));
