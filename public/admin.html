@@ -109,10 +109,12 @@ function renderPlaces() {
       ${p.blurb ? `<p>${esc(p.blurb)}</p>` : ""}${p.submitter ? `<div class="muted">Submitted by: ${esc(p.submitter)}</div>` : ""}<a href="https://www.google.com/maps?q=${p.lat},${p.lng}" target="_blank" rel="noopener">Check on Google Maps</a></div>
       <div class="side"><button class="ap">Approve</button><button class="del rj">Reject</button></div></div>`).join("") : "");
   const vac = places.filter(p => p.kind === "vacancy");
-  $("vac").innerHTML = `<h3>Vacant storefronts: ${vac.filter(v => v.status !== "filled").length} open, ${vac.filter(v => v.status === "filled").length} filled, ${vac.filter(v => v.listed && v.status !== "filled").length} advertised</h3>
+  const nLeads = vac.reduce((n, v) => n + (v.leads || []).length, 0);
+  $("vac").innerHTML = `<h3>Interested tenants: ${nLeads}</h3><h3>Vacant storefronts: ${vac.filter(v => v.status !== "filled").length} open, ${vac.filter(v => v.status === "filled").length} filled, ${vac.filter(v => v.listed && v.status !== "filled").length} advertised</h3>
     <button id="vcsv" style="margin-bottom:10px">Copy vacancy list (CSV)</button>` +
     (vac.length ? vac.map(v => `<div class="card" data-pid="${esc(v.id)}" style="grid-template-columns:minmax(0,1fr) 300px"><div><h3>${esc(v.address || "Storefront")}</h3>
-      <div class="muted">${[v.sqft ? esc(v.sqft) + " sq ft" : "", esc(v.use || ""), esc(v.asking || "")].filter(Boolean).join(" · ")}${v.contact ? " · Public contact: " + esc(v.contact) : ""}</div>
+      <div class="muted">${[esc(v.ptype || "Storefront"), v.sqft ? esc(v.sqft) + " sq ft" : "", esc(v.use || ""), esc(v.asking || "")].filter(Boolean).join(" · ")}${v.contact ? " · Public contact: " + esc(v.contact) : ""}${/^https:/.test(v.link || "") ? ` · <a href="${esc(v.link)}" target="_blank" rel="noopener">Listing</a>` : ""}</div>
+      ${(v.leads || []).length ? `<div style="background:#eef6ee;border-radius:8px;padding:8px 10px;margin-top:8px"><b>${v.leads.length} interested tenant${v.leads.length > 1 ? "s" : ""}</b>${v.leads.map(l => `<div class="muted" style="margin-top:4px">${new Date(l.createdAt).toLocaleDateString()}: <b>${esc(l.name)}</b>, ${esc(l.contact)}${l.business ? " · wants to open: " + esc(l.business) : ""}${l.message ? " · " + esc(l.message) : ""}</div>`).join("")}</div>` : ""}
       <label>Owner / landlord</label><input class="ll" value="${esc(v.landlord || "")}" maxlength="200">
       <label>Outreach log</label><textarea class="out" maxlength="2000">${esc(v.outreach || "")}</textarea></div>
       <div class="side"><select class="vs">${Object.entries(VS).map(([k, l]) => `<option value="${k}"${k === v.status ? " selected" : ""}>${l}</option>`).join("")}</select>

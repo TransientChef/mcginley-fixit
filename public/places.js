@@ -8,6 +8,7 @@ function init({ map, addChip, esc, nearestAddress }) {
   const CAT_GLYPH = { "Food": "F", "Café & bakery": "C", "Bar & nightlife": "B", "Shopping": "S", "Grocery & market": "G", "Services": "Sv", "Health & beauty": "H", "Fitness": "Fi", "Community": "Co", "Other": "•" };
   const VSTAT = { vacant: ["Vacant", "#d62d20"], outreach: ["Owner outreach", "#e07b00"], leasing: ["Leasing", "#2b6cff"], filled: ["Filled", "#1f9d55"] };
   const USES = ["Retail", "Restaurant", "Office", "Mixed", "Other"];
+  const PTYPES = ["Storefront", "Restaurant-ready", "Office / upper floor", "Lot / development", "Other"];
   let key = ""; try { key = sessionStorage.getItem("sidKey") || ""; } catch {}
   const staff = location.hash === "#staff" || !!key;
   const $ = (id) => document.getElementById(id);
@@ -15,13 +16,18 @@ function init({ map, addChip, esc, nearestAddress }) {
 
   const bizIcon = (p) => L.divIcon({ className: "", iconSize: [30, 30], iconAnchor: [15, 30], popupAnchor: [0, -28],
     html: `<div class="bpin" style="background:${CAT_COLOR[p.category] || "#475569"}">${esc(CAT_GLYPH[p.category] || "•")}</div>` });
-  const vacIcon = (p) => L.divIcon({ className: "", iconSize: [46, 26], iconAnchor: [23, 26], popupAnchor: [0, -24],
-    html: `<div class="vpin" style="border-color:${(VSTAT[p.status] || VSTAT.vacant)[1]}">FOR<br>LEASE</div>` });
+  const vacIcon = (p) => L.divIcon({ className: "", iconSize: [58, 34], iconAnchor: [29, 34], popupAnchor: [0, -32],
+    html: `<div class="vpin${p.listed && p.status !== "filled" ? " live" : ""}" style="border-color:${(VSTAT[p.status] || VSTAT.vacant)[1]}">FOR<br>LEASE</div>` });
 
   const css = document.createElement("style");
   css.textContent = `.bpin{width:30px;height:30px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);display:grid;place-items:center;color:#fff;font:800 12px Archivo,sans-serif;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.45)}
   .bpin{transform:none;border-radius:50%}
-  .vpin{background:#ffcf33;color:#1d1a17;border:3px solid;border-radius:6px;font:800 9px/1 Archivo,sans-serif;text-align:center;padding:3px 2px;box-shadow:0 1px 5px rgba(0,0,0,.45)}
+  .vpin{background:#ffcf33;color:#1d1a17;border:3px solid;border-radius:7px;font:800 11px/1.05 Archivo,sans-serif;text-align:center;padding:5px 3px;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+  .vpin.live{animation:vp 2.2s ease-in-out infinite}
+  @keyframes vp{0%,100%{box-shadow:0 0 0 0 rgba(255,207,51,.9),0 2px 8px rgba(0,0,0,.5)}50%{box-shadow:0 0 0 10px rgba(255,207,51,0),0 2px 8px rgba(0,0,0,.5)}}
+  @media (prefers-reduced-motion:reduce){.vpin.live{animation:none}}
+  #leaseBanner{display:none;align-items:center;gap:10px;padding:10px 14px;background:#ffcf33;color:#1d1a17;font-weight:700;cursor:pointer;border:0;width:100%;text-align:left;font-size:15px}
+  #leaseBanner span{flex:1}
   .navb{flex:none;min-height:36px;border-radius:999px;border:0;padding:0 14px;font:700 14px Inter;cursor:pointer;background:#1d1a17;color:#fff}
   .navb.v{background:#ffcf33;color:#1d1a17}
   .catrow{display:flex;gap:6px;overflow-x:auto;padding:6px 0 10px}
@@ -40,6 +46,8 @@ function init({ map, addChip, esc, nearestAddress }) {
   const shopBtn = document.createElement("button"); shopBtn.className = "navb"; shopBtn.textContent = "Shop local";
   const spaceBtn = document.createElement("button"); spaceBtn.className = "navb v"; spaceBtn.textContent = "Spaces for lease";
   bar.prepend(spaceBtn); bar.prepend(shopBtn);
+  const banner = document.createElement("button"); banner.id = "leaseBanner";
+  bar.parentNode.insertBefore(banner, bar);
 
   // ---------- Sheets ----------
   const mk = (id, html) => { const s = document.createElement("section"); s.className = "sheet"; s.id = id; s.innerHTML = html; document.body.appendChild(s); return s; };
@@ -53,7 +61,7 @@ function init({ map, addChip, esc, nearestAddress }) {
     <p class="muted">Own a business here and don't see it? <a href="#" id="suggestLink">Add your business</a></p>
     <p class="muted" style="font-size:12px">Some listings come from OpenStreetMap contributors.</p>`);
   const spaces = mk("spaceSheet", `<div style="display:flex;gap:8px;align-items:center"><h2 style="flex:1;margin:0">Spaces for lease</h2><button class="btn alt" data-x>Close</button></div>
-    <p class="muted">Storefronts available in McGinley Square. Open a business here: the SID will help connect you with the owner.</p>
+    <p class="muted">Commercial space available in McGinley Square. Tap one, then "I'm interested": the SID will connect you with the owner or broker.</p>
     <ul class="list pl" id="vacList"></ul>`);
   const ed = mk("placeSheet", `<h2 id="peTitle">Add a storefront</h2><form id="pe" novalidate>
     <div class="seg" id="peKind"><button type="button" data-k="business" aria-pressed="true">Business</button><button type="button" data-k="vacancy" aria-pressed="false">Vacant storefront</button></div>
@@ -74,6 +82,8 @@ function init({ map, addChip, esc, nearestAddress }) {
       <label for="peHead">Public headline</label><input id="peHead" maxlength="120" placeholder="Corner retail with big windows on Montgomery">
       <div class="grid2"><div><label for="peSq">Size (sq ft)</label><input id="peSq" maxlength="20" inputmode="numeric"></div>
       <div><label for="peUse">Best use</label><select id="peUse">${USES.map((u) => `<option>${u}</option>`).join("")}</select></div></div>
+      <label for="pePt">Property type</label><select id="pePt">${PTYPES.map((u) => `<option>${u}</option>`).join("")}</select>
+      <label for="peLink">Listing link (LoopNet, Crexi, broker site)</label><input id="peLink" maxlength="200" inputmode="url">
       <label for="peAsk">Asking rent (optional)</label><input id="peAsk" maxlength="60" placeholder="$35/sq ft or 'Call'">
       <label for="peCon">Public leasing contact</label><input id="peCon" maxlength="160" placeholder="Broker name, phone or email">
       <label for="peVs">Status</label><select id="peVs">${Object.entries(VSTAT).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join("")}</select>
@@ -87,9 +97,35 @@ function init({ map, addChip, esc, nearestAddress }) {
     <div class="err" id="peErr" role="alert"></div>
     <div class="row"><button type="button" class="btn alt" id="peCancel">Cancel</button><button type="button" class="btn alt" id="peDel" style="display:none;color:#d62d20">Delete</button><button class="btn" id="peSave">Save</button></div>
   </form>`);
+  const intr = mk("interestSheet", `<h2>I'm interested</h2><p class="muted" id="inWhat"></p>
+    <p class="muted">The SID will introduce you to the owner or broker and can help with what it takes to open here.</p>
+    <label for="inName">Your name</label><input id="inName" maxlength="80" autocomplete="name">
+    <label for="inCon">Phone or email</label><input id="inCon" maxlength="120" autocomplete="email">
+    <label for="inBiz">What would you open?</label><input id="inBiz" maxlength="200" placeholder="e.g. Coffee shop, barbershop, yoga studio">
+    <label for="inMsg">Anything else (optional)</label><textarea id="inMsg" maxlength="1000"></textarea>
+    <input class="hp" id="inHp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="err" id="inErr" role="alert"></div>
+    <div class="row"><button type="button" class="btn alt" data-x>Cancel</button><button type="button" class="btn" id="inSend">Send to the SID</button></div>`);
+  let intFor = null;
+  function openInterest(p) { intFor = p; $("inWhat").textContent = (p.headline || "Storefront") + (p.address ? " · " + p.address : ""); $("inErr").textContent = ""; open(intr); }
+  $("inSend").onclick = async () => {
+    $("inErr").textContent = ""; $("inSend").disabled = true;
+    try {
+      const r = await fetch("/api/places/" + encodeURIComponent(intFor.id) + "/interest", { method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ name: $("inName").value, contact: $("inCon").value, business: $("inBiz").value, message: $("inMsg").value, website2: $("inHp").value }) });
+      const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || "Couldn't send. Try again.");
+      closeAll(); L.popup().setLatLng([intFor.lat, intFor.lng]).setContent('<div class="pop"><h3>Sent.</h3><p>The SID will reach out within a couple of business days.</p></div>').openOn(map);
+      ["inName", "inCon", "inBiz", "inMsg"].forEach((k) => ($(k).value = ""));
+    } catch (e) { $("inErr").textContent = e.message; } finally { $("inSend").disabled = false; }
+  };
   document.querySelectorAll("[data-x]").forEach((b) => (b.onclick = closeAll));
   shopBtn.onclick = () => { renderBiz(); open(shop); };
-  spaceBtn.onclick = () => { renderVac(); open(spaces); };
+  const showSpaces = () => {
+    renderVac(); open(spaces);
+    const live = places.filter((p) => p.kind === "vacancy" && (staff || p.listed) && p.status !== "filled");
+    if (live.length) map.fitBounds(L.latLngBounds(live.map((p) => [p.lat, p.lng])).pad(.4), { maxZoom: 18 });
+  };
+  spaceBtn.onclick = banner.onclick = showSpaces;
 
   // ---------- Data + map layers ----------
   const bizLayer = L.layerGroup().addTo(map), vacLayer = L.layerGroup().addTo(map);
@@ -101,11 +137,12 @@ function init({ map, addChip, esc, nearestAddress }) {
     <p class="muted">${esc(p.category)}${p.address ? " · " + esc(p.address) : ""}</p>${p.blurb ? `<p>${esc(p.blurb)}</p>` : ""}${p.hours ? `<p class="muted">${esc(p.hours)}</p>` : ""}
     <p class="links">${p.phone ? `<a href="tel:${esc(p.phone.replace(/[^\d+]/g, ""))}">${esc(p.phone)}</a>` : ""}${safeUrl(p.website) ? `<a href="${esc(p.website)}" target="_blank" rel="noopener">Website</a>` : ""}${p.instagram ? `<a href="https://instagram.com/${encodeURIComponent(p.instagram)}" target="_blank" rel="noopener">@${esc(p.instagram)}</a>` : ""}</p>`;
   const vacCard = (p) => `${p.photoId ? `<img src="/api/photo/${encodeURIComponent(p.photoId)}" alt="">` : ""}<h3>${esc(p.headline || "Storefront for lease")}</h3>
-    <p class="muted">${esc(p.address || "")}</p><p>${[p.sqft ? esc(p.sqft) + " sq ft" : "", esc(p.use || ""), p.asking ? esc(p.asking) : ""].filter(Boolean).join(" · ")}</p>
-    ${p.contact ? `<p><b>Contact:</b> ${esc(p.contact)}</p>` : ""}${staff ? `<p><span class="tag" style="background:${(VSTAT[p.status] || VSTAT.vacant)[1]}">${esc((VSTAT[p.status] || VSTAT.vacant)[0])}</span>${p.listed ? "" : ' <span class="muted">Not advertised</span>'}</p>${p.landlord ? `<p class="muted"><b>Owner:</b> ${esc(p.landlord)}</p>` : ""}` : ""}`;
+    <p class="muted">${esc(p.address || "")}</p><p>${[esc(p.ptype || ""), p.sqft ? esc(p.sqft) + " sq ft" : "", esc(p.use || ""), p.asking ? esc(p.asking) : ""].filter(Boolean).join(" · ")}</p>
+    ${p.contact ? `<p><b>Contact:</b> ${esc(p.contact)}</p>` : ""}${safeUrl(p.link) ? `<p class="links"><a href="${esc(p.link)}" target="_blank" rel="noopener">View full listing</a></p>` : ""}${staff ? `<p><span class="tag" style="background:${(VSTAT[p.status] || VSTAT.vacant)[1]}">${esc((VSTAT[p.status] || VSTAT.vacant)[0])}</span>${p.listed ? "" : ' <span class="muted">Not advertised</span>'}</p>${p.landlord ? `<p class="muted"><b>Owner:</b> ${esc(p.landlord)}</p>` : ""}` : ""}`;
   const popFor = (p) => () => {
     const d = document.createElement("div"); d.className = "pop";
     d.innerHTML = p.kind === "business" ? bizCard(p) : vacCard(p);
+    if (p.kind === "vacancy") { const i = document.createElement("button"); i.className = "btn"; i.style.cssText = "width:100%;margin-bottom:6px;background:#1d1a17"; i.textContent = "I'm interested"; i.onclick = () => { map.closePopup(); openInterest(p); }; d.appendChild(i); }
     if (staff) { const b = document.createElement("button"); b.className = "btn alt"; b.style.width = "100%"; b.textContent = "Edit"; b.onclick = () => { map.closePopup(); openEditor(p); }; d.appendChild(b); }
     return d;
   };
@@ -119,7 +156,11 @@ function init({ map, addChip, esc, nearestAddress }) {
       p._m = L.marker([p.lat, p.lng], { icon: p.kind === "business" ? bizIcon(p) : vacIcon(p), title: p.name || p.address || "Storefront", opacity: p.status === "pending" ? .55 : 1 })
         .bindPopup(popFor(p)).addTo(p.kind === "business" ? bizLayer : vacLayer);
     }
-    spaceBtn.textContent = `Spaces for lease (${places.filter((p) => p.kind === "vacancy" && p.listed && p.status !== "filled").length})`;
+    const nLive = places.filter((p) => p.kind === "vacancy" && p.listed && p.status !== "filled").length;
+    spaceBtn.textContent = `Spaces for lease (${nLive})`;
+    banner.innerHTML = `<span>${nLive} commercial space${nLive === 1 ? "" : "s"} available. Open your business in McGinley Square</span><b>See spaces →</b>`;
+    banner.style.display = nLive ? "flex" : "none";
+    if (location.hash === "#spaces" && !spaces.dataset.auto) { spaces.dataset.auto = "1"; showSpaces(); }
     if (shop.classList.contains("open")) renderBiz();
     if (spaces.classList.contains("open")) renderVac();
   }
@@ -136,7 +177,7 @@ function init({ map, addChip, esc, nearestAddress }) {
   function renderVac() {
     const list = places.filter((p) => p.kind === "vacancy" && (staff || p.listed) && p.status !== "filled");
     $("vacList").innerHTML = list.length ? list.map((p) => `<li data-id="${esc(p.id)}">${p.photoId ? `<img src="/api/photo/${encodeURIComponent(p.photoId)}" alt="" loading="lazy">` : ""}
-      <div><b>${esc(p.headline || p.address || "Storefront")}</b><div class="meta">${esc(p.address || "")}${p.sqft ? " · " + esc(p.sqft) + " sq ft" : ""}${p.use ? " · " + esc(p.use) : ""}</div>
+      <div><b>${esc(p.headline || p.address || "Storefront")}</b><div class="meta">${esc(p.ptype || "Storefront")} · ${esc(p.address || "")}${p.sqft ? " · " + esc(p.sqft) + " sq ft" : ""}${p.asking ? " · " + esc(p.asking) : ""}</div>
       ${p.contact ? `<div>${esc(p.contact)}</div>` : ""}${staff ? `<div><span class="tag" style="background:${(VSTAT[p.status] || VSTAT.vacant)[1]}">${esc((VSTAT[p.status] || VSTAT.vacant)[0])}</span>${p.listed ? "" : ' <span class="meta">not advertised</span>'}</div>` : ""}</div></li>`).join("")
       : `<li class="muted">No spaces listed right now.</li>`;
   }
@@ -159,7 +200,7 @@ function init({ map, addChip, esc, nearestAddress }) {
   };
   $("peKind").onclick = (e) => { const b = e.target.closest("[data-k]"); if (b && !editing) setKind(b.dataset.k); };
   const F = { address: "peAddr", name: "peName", category: "peCat", blurb: "peBlurb", hours: "peHours", phone: "pePhone", instagram: "peIg", website: "peWeb",
-    headline: "peHead", sqft: "peSq", use: "peUse", asking: "peAsk", contact: "peCon", landlord: "peLl", outreach: "peOut" };
+    headline: "peHead", ptype: "pePt", link: "peLink", sqft: "peSq", use: "peUse", asking: "peAsk", contact: "peCon", landlord: "peLl", outreach: "peOut" };
 
   function openEditor(p, publicSuggest = false) {
     editing = p || null; photo = null; $("pe").reset(); $("peErr").textContent = "";

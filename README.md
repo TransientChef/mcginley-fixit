@@ -40,3 +40,8 @@ New items: **+ Map an asset** in staff mode.
 - **Staff**: in `/#staff`, tap **+ Storefront** to add a business or vacant storefront (GPS or tap the map; address fills in). Tap any storefront → **Edit**.
 - **Report Desk → Storefronts**: approve or reject listings ("Approve all"), and track each vacancy: status (Vacant, Owner outreach, Leasing, Filled), advertise on/off, owner/landlord contact and outreach log (never public). Copy the vacancy list as CSV.
 - **Import storefronts (OpenStreetMap)**: one-time pull of named shops, restaurants and services inside the district (as listings to review) plus anything OSM marks vacant. Safe to rerun. OSM data is © OpenStreetMap contributors (ODbL).
+
+## Commercial leasing
+- Yellow banner on the map: "N commercial spaces available" → opens the list and zooms to them. Direct link for flyers and brokers: `/#spaces`.
+- Each advertised space shows type (Storefront, Restaurant-ready, Office / upper floor, Lot), size, asking rent, public contact, and a "View full listing" link to the broker's page.
+- "I'm interested": prospective tenants leave name, contact and what they'd open. Leads show under that space on the Report Desk (never public).

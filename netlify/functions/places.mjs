@@ -4,6 +4,7 @@ import { getStore } from "@netlify/blobs";
 const CATEGORIES = ["Food", "Café & bakery", "Bar & nightlife", "Shopping", "Grocery & market", "Services", "Health & beauty", "Fitness", "Community", "Other"];
 const VAC_STATUS = ["vacant", "outreach", "leasing", "filled"];
 const USES = ["Retail", "Restaurant", "Office", "Mixed", "Other"];
+const PTYPES = ["Storefront", "Restaurant-ready", "Office / upper floor", "Lot / development", "Other"];
 
 const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json" } });
 const clip = (v, n) => (typeof v === "string" ? v.trim().slice(0, n) : "");
@@ -37,11 +38,13 @@ function build(b, existing = {}) {
   } else {
     set("sqft", clip(String(b.sqft ?? ""), 20));
     set("use", USES.includes(b.use) ? b.use : "Retail");
+    set("ptype", PTYPES.includes(b.ptype) ? b.ptype : "Storefront");
     set("asking", clip(b.asking, 60));
     set("contact", clip(b.contact, 160));        // public leasing contact (broker / phone)
     set("landlord", clip(b.landlord, 200));      // private: owner name + how to reach them
     set("outreach", clip(b.outreach, 2000));     // private: SID outreach log
     set("headline", clip(b.headline, 120));      // public pitch line
+    set("link", url(b.link));                    // the broker's own listing page
     if (b.listed !== undefined) p.listed = !!b.listed;
     if (VAC_STATUS.includes(b.status)) p.status = b.status;
   }
@@ -53,11 +56,28 @@ export default async (req, context) => {
   const photos = getStore("photos");
   const id = context.params?.id;
   const admin = isAdmin(req);
+  const leads = getStore("leads");
+
+  // Prospective tenant says "I'm interested" in a space. Stored privately for the SID.
+  if (req.method === "POST" && id && context.params?.action === "interest") {
+    const p = await store.get(id, { type: "json" });
+    if (!p || p.kind !== "vacancy") return json({ error: "Not found" }, 404);
+    const b = await req.json().catch(() => ({}));
+    if (b.website2) return json({ ok: true });
+    const lead = { id: id + "-" + Date.now().toString(36), placeId: id, name: clip(b.name, 80), contact: clip(b.contact, 120), business: clip(b.business, 200), message: clip(b.message, 1000), createdAt: new Date().toISOString() };
+    if (!lead.name || !lead.contact) return json({ error: "Add your name and a phone or email" }, 400);
+    await leads.setJSON(lead.id, lead);
+    return json({ ok: true }, 201);
+  }
 
   if (req.method === "GET") {
     const { blobs } = await store.list();
     const all = (await Promise.all(blobs.map((b) => store.get(b.key, { type: "json" })))).filter(Boolean);
-    return json(admin ? all : all.map(publicView).filter(Boolean));
+    if (!admin) return json(all.map(publicView).filter(Boolean));
+    const { blobs: lb } = await leads.list();
+    const ls = (await Promise.all(lb.map((b) => leads.get(b.key, { type: "json" })))).filter(Boolean);
+    for (const p of all) p.leads = ls.filter((l) => l.placeId === p.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    return json(all);
   }
 
   if (req.method === "POST" && !id) {
@@ -93,7 +113,7 @@ export default async (req, context) => {
     const p = await store.get(id, { type: "json" });
     if (!p) return json({ error: "Not found" }, 404);
     const b = await req.json().catch(() => ({}));
-    const next = build(b, p);
+    delete b.leads; const next = build(b, p); delete next.leads;
     if (p.kind === "business" && ["active", "pending", "closed"].includes(b.status)) next.status = b.status;
     if (typeof b.photo === "string" && b.photo.startsWith("data:image/jpeg;base64,")) {
       const buf = Buffer.from(b.photo.split(",")[1], "base64");
@@ -111,4 +131,4 @@ export default async (req, context) => {
   return json({ error: "Method not allowed" }, 405);
 };
 
-export const config = { path: ["/api/places", "/api/places/:id"] };
+export const config = { path: ["/api/places", "/api/places/:id", "/api/places/:id/:action"] };
