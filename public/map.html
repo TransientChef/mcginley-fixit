@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>McGinley Square Fix-It Map</title>
-<meta name="description" content="Report trash, broken lights, illegal dumping and streetscape problems to the McGinley Square SID.">
+<title>McGinley Square Map: report problems, find businesses</title>
+<meta name="description" content="Report trash, broken lights, illegal dumping and other street problems in McGinley Square, Jersey City.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -58,7 +58,7 @@ textarea{min-height:90px;resize:vertical}
 </head>
 <body>
 <header>
-  <h1>McGinley Square Fix-It Map<small>Report it. The SID fixes it.</small></h1>
+  <h1><a href="/" style="color:inherit;text-decoration:none">McGinley Square</a><small>Report it. We get it to the people who fix it.</small></h1>
   <button class="btn hot" id="reportBtn">Report a problem</button>
 </header>
 <div id="bar" role="toolbar" aria-label="Map layers">
@@ -81,7 +81,7 @@ textarea{min-height:90px;resize:vertical}
     <label for="photo">Photo</label>
     <input type="file" id="photo" accept="image/*" capture="environment">
     <img id="preview" alt="Photo preview">
-    <details style="margin-top:12px"><summary class="muted">Want an update? Leave contact info (only the SID sees it)</summary>
+    <details style="margin-top:12px"><summary class="muted">Want an update? Leave contact info (kept private)</summary>
       <label for="name">Name</label><input id="name" maxlength="80" autocomplete="name">
       <label for="email">Email</label><input id="email" type="email" maxlength="120" autocomplete="email">
       <label for="phone">Phone</label><input id="phone" type="tel" maxlength="40" autocomplete="tel">
@@ -107,6 +107,10 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const $ = id => document.getElementById(id);
 
 const map = L.map("map", { zoomControl: true }).setView([40.7258, -74.0668], 16);
+// /map#at-LAT_LNG (from a business or space page) opens on that spot.
+const atHash = /^#at-(-?\d+\.\d+)_(-?\d+\.\d+)$/.exec(location.hash);
+const atSpot = atHash ? L.latLng(+atHash[1], +atHash[2]) : null;
+if (atSpot) { map.setView(atSpot, 19); L.circleMarker(atSpot, { radius: 22, color: "#ffcd2e", weight: 4, fill: false }).addTo(map); }
 const streets = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
   maxZoom: 20, maxNativeZoom: 19,
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -123,7 +127,7 @@ const hybrid = L.layerGroup([
 ]);
 L.control.layers({ "Street": streets, "Clean": clean, "Satellite": satellite, "Satellite + names": hybrid }, null, { position: "topright", collapsed: window.innerWidth < 600 }).addTo(map);
 
-// ---------- Asset layers from the SID's My Maps export ----------
+// ---------- Asset layers from Tory's My Maps export ----------
 const bar = $("bar");
 const kmlLayers = {};
 const hideKml = (name) => { const k = kmlLayers[name]; if (k) { map.removeLayer(k.group); k.chip.remove(); delete kmlLayers[name]; } };
@@ -180,7 +184,7 @@ const kmlPromise = loadSidKml("data/sid.kml").then(layers => {
     group.addTo(map);
     kmlLayers[name] = { group, chip: addChip(`${name} (${items.length})`, st.color, group, chipIcon) };
   });
-  if (bounds) map.fitBounds(bounds.pad(0.05));
+  if (bounds && !atSpot) map.fitBounds(bounds.pad(0.05));
 }).catch(e => console.warn(e.message));
 
 // ---------- Reports ----------
@@ -203,7 +207,7 @@ async function loadReports() {
 function popupFor(r) {
   return `<div class="pop">${r.photoId ? `<img src="/api/photo/${encodeURIComponent(r.photoId)}" alt="">` : ""}<h3>${esc(r.category)}</h3>
   <p><span class="tag" style="background:${STATUS[r.status] || "#999"}">${esc(r.status)}</span> <span class="muted">${new Date(r.createdAt).toLocaleDateString()}</span></p>
-  ${r.description ? `<p>${esc(r.description)}</p>` : ""}${r.address ? `<p class="muted">${esc(r.address)}</p>` : ""}${r.note ? `<p><b>SID:</b> ${esc(r.note)}</p>` : ""}</div>`;
+  ${r.description ? `<p>${esc(r.description)}</p>` : ""}${r.address ? `<p class="muted">${esc(r.address)}</p>` : ""}${r.note ? `<p><b>Update:</b> ${esc(r.note)}</p>` : ""}</div>`;
 }
 function renderList() {
   $("list").innerHTML = reports.length ? reports.slice(0, 100).map((r, i) => `<li data-i="${i}">${r.photoId ? `<img src="/api/photo/${encodeURIComponent(r.photoId)}" alt="" loading="lazy">` : ""}<div><b>${esc(r.category)}</b><br><span class="tag" style="background:${STATUS[r.status] || "#999"}">${esc(r.status)}</span> <span class="muted">${new Date(r.createdAt).toLocaleDateString()}</span><br><span class="muted">${esc((r.address || r.description).slice(0, 90))}</span></div></li>`).join("") : `<li class="muted">No reports yet. Be the first.</li>`;
@@ -288,7 +292,7 @@ $("form").onsubmit = async e => {
     if (!r.ok) throw new Error(d.error || "Something went wrong");
     $("formSheet").classList.remove("open"); map.removeLayer(pickMarker);
     await loadReports();
-    L.popup().setLatLng(pick).setContent(`<div class="pop"><h3>Thanks, report sent.</h3><p>The SID team has it. Track it under Reports.</p></div>`).openOn(map);
+    L.popup().setLatLng(pick).setContent(`<div class="pop"><h3>Thanks, report sent.</h3><p>We have it and will get it to whoever fixes it. Track it under Reports.</p></div>`).openOn(map);
   } catch (err) { $("err").textContent = err.message; }
   finally { $("sendBtn").disabled = false; $("sendBtn").textContent = "Send report"; }
 };

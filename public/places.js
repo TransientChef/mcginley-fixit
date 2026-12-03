@@ -74,10 +74,10 @@ function init({ map, addChip, esc, nearestAddress }) {
     <p class="muted">Own a business here and don't see it? <a href="#" id="suggestLink">Add your business</a></p>
     <p class="muted" style="font-size:12px">Some listings come from OpenStreetMap contributors.</p>`);
   const spaces = mk("spaceSheet", `<div style="display:flex;gap:8px;align-items:center"><h2 style="flex:1;margin:0">Spaces for lease</h2><button class="btn alt" data-x>Close</button></div>
-    <p class="muted">Commercial space available in McGinley Square. Tap one, then "I'm interested": the SID will connect you with the owner or broker.</p>
+    <p class="muted">Commercial space available in McGinley Square. Tap one, then "I'm interested" and we'll connect you with the owner or broker.</p>
     <ul class="list pl" id="vacList"></ul>
     <h3 style="font:800 18px Archivo,sans-serif;margin:18px 0 4px">What McGinley Square needs</h3>
-    <p class="muted">The SID is recruiting these. Open one here and the SID will help you find the space and get started.</p>
+    <p class="muted">The neighborhood wants these. Open one here and we'll help you find the space and get started.</p>
     <ul class="list" id="needList"></ul>`);
   const ed = mk("placeSheet", `<h2 id="peTitle">Add a storefront</h2><form id="pe" novalidate>
     <div class="seg" id="peKind"><button type="button" data-k="business" aria-pressed="true">Business</button><button type="button" data-k="vacancy" aria-pressed="false">Vacant storefront</button></div>
@@ -91,7 +91,7 @@ function init({ map, addChip, esc, nearestAddress }) {
       <label for="peHours">Hours</label><input id="peHours" maxlength="160" placeholder="Mon–Sat 8am–8pm">
       <div class="grid2"><div><label for="pePhone">Phone</label><input id="pePhone" type="tel" maxlength="30"></div><div><label for="peIg">Instagram</label><input id="peIg" maxlength="40" placeholder="@handle"></div></div>
       <label for="peWeb">Website</label><input id="peWeb" maxlength="200" inputmode="url">
-      <div id="peSubmitter"><label for="peWho">Your name and phone (only the SID sees this)</label><input id="peWho" maxlength="160"></div>
+      <div id="peSubmitter"><label for="peWho">Your name and phone (kept private)</label><input id="peWho" maxlength="160"></div>
       <div id="peBizStatus" style="display:none"><label for="peBs">Listing status</label><select id="peBs"><option value="active">Active (shown)</option><option value="pending">Pending review</option><option value="closed">Closed</option></select></div>
     </div>
     <div data-for="vacancy" style="display:none">
@@ -104,7 +104,7 @@ function init({ map, addChip, esc, nearestAddress }) {
       <label for="peCon">Public leasing contact</label><input id="peCon" maxlength="160" placeholder="Broker name, phone or email">
       <label for="peVs">Status</label><select id="peVs">${Object.entries(VSTAT).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join("")}</select>
       <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="peList" style="width:auto"> Advertise publicly under "Spaces for lease"</label>
-      <div class="private"><p style="font-weight:700;margin:10px 0 0">SID only (never shown publicly)</p>
+      <div class="private"><p style="font-weight:700;margin:10px 0 0">Staff only (never shown publicly)</p>
         <label for="peLl">Owner / landlord and how to reach them</label><input id="peLl" maxlength="200">
         <label for="peOut">Outreach log</label><textarea id="peOut" maxlength="2000" placeholder="12/3: Left message with owner. Interested in a pop-up."></textarea></div>
     </div>
@@ -114,14 +114,14 @@ function init({ map, addChip, esc, nearestAddress }) {
     <div class="row"><button type="button" class="btn alt" id="peCancel">Cancel</button><button type="button" class="btn alt" id="peDel" style="display:none;color:#d62d20">Delete</button><button class="btn" id="peSave">Save</button></div>
   </form>`);
   const intr = mk("interestSheet", `<h2>I'm interested</h2><p class="muted" id="inWhat"></p>
-    <p class="muted">The SID will introduce you to the owner or broker and can help with what it takes to open here.</p>
+    <p class="muted">We'll introduce you to the owner or broker and help with what it takes to open here.</p>
     <label for="inName">Your name</label><input id="inName" maxlength="80" autocomplete="name">
     <label for="inCon">Phone or email</label><input id="inCon" maxlength="120" autocomplete="email">
     <label for="inBiz">What would you open?</label><input id="inBiz" maxlength="200" placeholder="e.g. Coffee shop, barbershop, yoga studio">
     <label for="inMsg">Anything else (optional)</label><textarea id="inMsg" maxlength="1000"></textarea>
     <input class="hp" id="inHp" tabindex="-1" autocomplete="off" aria-hidden="true">
     <div class="err" id="inErr" role="alert"></div>
-    <div class="row"><button type="button" class="btn alt" data-x>Cancel</button><button type="button" class="btn" id="inSend">Send to the SID</button></div>`);
+    <div class="row"><button type="button" class="btn alt" data-x>Cancel</button><button type="button" class="btn" id="inSend">Send</button></div>`);
   let intFor = null;
   function openInterest(p) { intFor = p; $("inWhat").textContent = (p.headline || "Storefront") + (p.address ? " · " + p.address : ""); $("inErr").textContent = ""; open(intr); }
   $("inSend").onclick = async () => {
@@ -130,7 +130,7 @@ function init({ map, addChip, esc, nearestAddress }) {
       const r = await fetch("/api/places/" + encodeURIComponent(intFor.id) + "/interest", { method: "POST", headers: { "content-type": "application/json" },
         body: JSON.stringify({ name: $("inName").value, contact: $("inCon").value, business: $("inBiz").value, message: $("inMsg").value, website2: $("inHp").value }) });
       const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || "Couldn't send. Try again.");
-      closeAll(); L.popup().setLatLng([intFor.lat, intFor.lng]).setContent('<div class="pop"><h3>Sent.</h3><p>The SID will reach out within a couple of business days.</p></div>').openOn(map);
+      closeAll(); L.popup().setLatLng([intFor.lat, intFor.lng]).setContent('<div class="pop"><h3>Sent.</h3><p>We'll reach out within a couple of business days.</p></div>').openOn(map);
       ["inName", "inCon", "inBiz", "inMsg"].forEach((k) => ($(k).value = ""));
     } catch (e) { $("inErr").textContent = e.message; } finally { $("inSend").disabled = false; }
   };
@@ -275,7 +275,7 @@ function init({ map, addChip, esc, nearestAddress }) {
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(r.status === 401 ? "Staff key not accepted. Re-enter it on the Report Desk." : d.error || "Save failed");
       closeAll(); map.removeLayer(pin);
-      if (d.pending) L.popup().setLatLng(pos).setContent('<div class="pop"><h3>Thanks!</h3><p>The SID will review your listing and publish it shortly.</p></div>').openOn(map);
+      if (d.pending) L.popup().setLatLng(pos).setContent('<div class="pop"><h3>Thanks!</h3><p>We'll review your listing and publish it shortly.</p></div>').openOn(map);
       loadPlaces();
     } catch (err) { $("peErr").textContent = err.message; }
     finally { $("peSave").disabled = false; $("peSave").textContent = "Save"; }

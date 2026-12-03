@@ -32,7 +32,7 @@ async function ownConceptsOnce(store) {
   const alyce = all.find((p) => p.kind === "business" && /alyce/i.test(p.name || ""));
   const lat = alyce ? alyce.lat : 40.72375, lng = alyce ? alyce.lng : -74.06435;
   const now = new Date().toISOString();
-  const base = { kind: "business", status: "active", address: "641 Montgomery St", source: "SID", createdAt: now };
+  const base = { kind: "business", status: "active", address: "641 Montgomery St", source: "Staff", createdAt: now };
   if (alyce) {
     Object.assign(alyce, { name: "Café Alyce", category: "Food", address: "641 Montgomery St", blurb: "Global comfort food, brunch through dinner.", hours: "Closed Tuesdays", updatedAt: now });
     await store.setJSON(alyce.id, alyce);
@@ -61,7 +61,7 @@ async function listingsOnce(store) {
     looked++;
     try {
       const r = await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=" + encodeURIComponent(x.address + ", Jersey City, NJ 07306"),
-        { headers: { "User-Agent": "McGinley Square SID map (mcginley-fixit-live.netlify.app)" } });
+        { headers: { "User-Agent": "McGinley Square neighborhood map (mcginley-fixit-live.netlify.app)" } });
       const g = (await r.json())[0];
       const p = build({ ...x, kind: "vacancy", lat: g ? +g.lat : 40.7255, lng: g ? +g.lon : -74.0668 });
       if (!g) p.outreach = (p.outreach || "") + " Address lookup failed: drag the pin to the right spot.";
@@ -168,7 +168,7 @@ export default async (req, context) => {
     if (Math.abs(p.lat - 40.725) > 0.03 || Math.abs(p.lng + 74.066) > 0.03) return json({ error: "That spot is outside McGinley Square" }, 400);
     if (p.kind === "business" && !p.name) return json({ error: "Business name is required" }, 400);
     p.id = importKey || (p.kind === "business" ? "b-" : "v-") + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    p.source = admin ? clip(b.source, 40) || "SID" : "Owner submitted";
+    p.source = admin ? clip(b.source, 40) || "Staff" : "Owner submitted";
     if (p.kind === "business") p.status = admin ? (b.status === "pending" ? "pending" : "active") : "pending";
     else { p.status = p.status || "vacant"; p.listed = !!p.listed; }
     if (!admin) p.submitter = clip(b.submitter, 160); // who to call back; private

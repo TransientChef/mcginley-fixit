@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>SID Report Desk</title>
+<title>Report Desk</title>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;min-width:0}
@@ -30,7 +30,7 @@ textarea{min-height:60px}
 </style>
 </head>
 <body>
-<header><h1>SID Report Desk</h1>
+<header><h1>Report Desk</h1>
   <span id="authStat" style="font-weight:700"></span>
   <input id="key" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Admin key" aria-label="Admin key"><button id="go">Load</button>
   <button id="jumpSF" style="background:#fff;color:#1d1a17">Storefronts ↓</button>
@@ -83,7 +83,7 @@ function render() {
   $("out").innerHTML = rows.length ? rows.map(r => `<div class="card" data-id="${esc(r.id)}">
     ${r.photoId ? `<a href="/api/photo/${encodeURIComponent(r.photoId)}" target="_blank" rel="noopener"><img src="/api/photo/${encodeURIComponent(r.photoId)}" alt=""></a>` : `<div class="noimg">No photo</div>`}
     <div><h3>${esc(r.category)}</h3>
-      <div class="muted">${r.source ? `<b>${esc(r.source)}</b> · ` : ""}${new Date(r.createdAt).toLocaleString()}${r.asset ? " · " + esc(r.asset) : ""}</div>
+      <div class="muted">${r.source ? `<b>${esc(r.source.replace("SID ", ""))}</b> · ` : ""}${new Date(r.createdAt).toLocaleString()}${r.asset ? " · " + esc(r.asset) : ""}</div>
       <p>${esc(r.description)}</p>
       <div class="muted">${esc(r.address)} <a href="https://www.google.com/maps?q=${r.lat},${r.lng}" target="_blank" rel="noopener">Open in Google Maps</a></div>
       ${r.contact && (r.contact.name || r.contact.email || r.contact.phone) ? `<div class="muted">Reporter: ${esc([r.contact.name, r.contact.email, r.contact.phone].filter(Boolean).join(" · "))}</div>` : ""}

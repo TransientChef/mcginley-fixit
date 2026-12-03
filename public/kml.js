@@ -30,7 +30,8 @@ window.loadSidKml = async function (url) {
 
   const layers = [];
   [...doc.getElementsByTagName("Folder")].forEach((f, i) => {
-    const name = (kid(f, "name")?.textContent || `Layer ${i + 1}`).trim();
+    const raw = (kid(f, "name")?.textContent || `Layer ${i + 1}`).trim();
+    const name = /^sid boundary$/i.test(raw) ? "Boundary" : raw;
     const items = [...f.getElementsByTagName("Placemark")].map((p) => {
       const point = p.getElementsByTagName("Point")[0];
       const line = p.getElementsByTagName("LineString")[0];

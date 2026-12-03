@@ -1,4 +1,4 @@
-# McGinley Square Fix-It Map
+# McGinley Square, Jersey City (independent neighborhood site)
 
 A SeeClickFix-style map for the McGinley Square SID only. Anyone can report trash, dumping, lights out, damaged lamp posts, cameras, graffiti, planters and neglected property, with a photo and a pin. The SID works the reports from an admin page.
 
@@ -45,3 +45,8 @@ New items: **+ Map an asset** in staff mode.
 - Yellow banner on the map: "N commercial spaces available" → opens the list and zooms to them. Direct link for flyers and brokers: `/#spaces`.
 - Each advertised space shows type (Storefront, Restaurant-ready, Office / upper floor, Lot), size, asking rent, public contact, and a "View full listing" link to the broker's page.
 - "I'm interested": prospective tenants leave name, contact and what they'd open. Leads show under that space on the Report Desk (never public).
+
+## Public site (server-rendered for search)
+`netlify/functions/site.mjs` renders real HTML from live data: `/` (home), `/directory`, `/business/:slug`, `/open-a-business`, `/space/:slug`, `/sitemap.xml`, `/robots.txt`. Structured data (Place, LocalBusiness, BarOrPub, FoodEstablishment, ItemList) on each page. The interactive map lives at `/map` (staff: `/map#staff`). Pages update automatically as listings change (cached up to 10 minutes).
+Independent: not affiliated with the McGinley Square SID or the City of Jersey City (stated in every page footer).
+After connecting a custom domain: submit `https://<domain>/sitemap.xml` in Google Search Console.
