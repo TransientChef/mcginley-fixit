@@ -2,6 +2,27 @@ import { getStore } from "@netlify/blobs";
 import FOUND from "../seed/listings.json";
 
 // Lease listings found online: look up each address once (max ~5 per visit, 1 per second) and add it.
+// One-time cleanup: the OpenStreetMap import ran twice (once before the staff key worked), leaving
+// duplicate pending copies. Keep the osm-* copy, drop the twin, and publish the OSM listings.
+async function osmCleanupOnce(store) {
+  const meta = getStore("meta");
+  if (await meta.get("cleanup-osm-v1")) return;
+  const { blobs } = await store.list();
+  const all = (await Promise.all(blobs.map((b) => store.get(b.key, { type: "json" })))).filter(Boolean);
+  const osm = all.filter((p) => p.kind === "business" && p.id.startsWith("osm-"));
+  const near = (a, b) => Math.abs(a.lat - b.lat) < 2e-5 && Math.abs(a.lng - b.lng) < 2e-5;
+  for (const p of all) {
+    if (p.kind !== "business" || p.id.startsWith("osm-") || p.status !== "pending") continue;
+    const twin = osm.find((o) => o.name === p.name && near(o, p));
+    if (twin) await store.delete(p.id);
+    else if (p.source === "Owner submitted" && !p.submitter) { // came from the first OSM run, no twin: adopt it
+      p.source = "OpenStreetMap"; p.status = "active"; await store.setJSON(p.id, p);
+    }
+  }
+  for (const o of osm) if (o.status === "pending") { o.status = "active"; await store.setJSON(o.id, o); }
+  await meta.set("cleanup-osm-v1", new Date().toISOString());
+}
+
 async function listingsOnce(store) {
   const meta = getStore("meta");
   if (await meta.get("seed-listings-v1")) return;
@@ -96,6 +117,7 @@ export default async (req, context) => {
   }
 
   if (req.method === "GET") {
+    await osmCleanupOnce(store);
     await listingsOnce(store);
     const { blobs } = await store.list();
     const all = (await Promise.all(blobs.map((b) => store.get(b.key, { type: "json" })))).filter(Boolean);
