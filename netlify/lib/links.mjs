@@ -199,7 +199,7 @@ const ADD2 = [
 
 export async function linksOnce() {
   const meta = getStore("meta");
-  if (await meta.get("seed-links-v17")) return;
+  if (await meta.get("seed-links-v18")) return;
   const store = getStore("places");
   const { blobs } = await store.list();
   const now = new Date().toISOString();
@@ -221,7 +221,7 @@ export async function linksOnce() {
       await store.setJSON(key, p); continue;
     }
     const f3 = p && p.kind === "vacancy" && FOUND3.find((x) => x.address.toLowerCase() === (p.address || "").toLowerCase());
-    if (f3 && (!p.listed || p.link !== f3.link)) {
+    if (f3 && (!p.listed || p.link !== f3.link || p.headline !== f3.headline)) {
       const { outreach, ...rest } = f3;
       Object.assign(p, rest, { status: "leasing", updatedAt: now, outreach: ((p.outreach ? p.outreach + "\n" : "") + outreach).slice(0, 2000) });
       await store.setJSON(key, p); continue;
@@ -255,5 +255,5 @@ export async function linksOnce() {
     await store.setJSON("add-wang-wang", { id: "add-wang-wang", kind: "business", status: "active", name: "Wang Wang", category: "Food", address: "715A Bergen Ave",
       blurb: "Chinese takeout: lo mein, dumplings, orange chicken.", website: "https://wangwangnj.com", phone: "(201) 333-1688", lat, lng, source: "Staff", createdAt: now }, { onlyIfNew: true });
   }
-  await meta.set("seed-links-v17", now);
+  await meta.set("seed-links-v18", now);
 }
