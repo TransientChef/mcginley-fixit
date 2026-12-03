@@ -95,6 +95,7 @@ const ADD2 = [
   ["La Perfecta Supermarket", "Grocery & market", "195 Monticello Ave", 40.7213663, -74.070299],
   ["Luchi's Mini Mart", "Grocery & market", "370 Summit Ave", 40.7281804, -74.062869],
   ["Convenient Shop", "Grocery & market", "", 40.723603, -74.070218],
+  ["Crema", "Café & bakery", "695 Bergen Ave", 40.72395, -74.0703],
   ["Honeybees Sweets JC", "Café & bakery", "682 Bergen Ave", 40.7233978, -74.0702653],
   ["Joeycakes", "Café & bakery", "100 Clifton Pl", 40.7211605, -74.0643051],
   ["Plate of Cake", "Café & bakery", "364 Summit Ave", 40.7279404, -74.0631225],
@@ -144,7 +145,7 @@ const ADD2 = [
 
 export async function linksOnce() {
   const meta = getStore("meta");
-  if (await meta.get("seed-links-v10")) return;
+  if (await meta.get("seed-links-v11")) return;
   const store = getStore("places");
   const { blobs } = await store.list();
   const now = new Date().toISOString();
@@ -185,5 +186,5 @@ export async function linksOnce() {
     await store.setJSON("add-wang-wang", { id: "add-wang-wang", kind: "business", status: "active", name: "Wang Wang", category: "Food", address: "715A Bergen Ave",
       blurb: "Chinese takeout: lo mein, dumplings, orange chicken.", website: "https://wangwangnj.com", phone: "(201) 333-1688", lat, lng, source: "Staff", createdAt: now }, { onlyIfNew: true });
   }
-  await meta.set("seed-links-v10", now);
+  await meta.set("seed-links-v11", now);
 }
