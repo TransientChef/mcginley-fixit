@@ -143,6 +143,8 @@ const ADD2 = [
   ["Yam Smoke Shop", "Shopping", "687 Montgomery St", 40.7244245, -74.0665339],
   ["Storms Smoke", "Shopping", "124 Storms Ave", 40.7245401, -74.0683536],
   // Schools, childcare, churches, doctors, tax and insurance: Google Maps sweep Dec 3 2026
+  ["Metropolitan AME Zion Church", "Community", "140 Belmont Ave", 40.7211882, -74.0728887, "AME Zion church."],
+  ["Love of Jesus Church", "Community", "68 Storms Ave", 40.7227206, -74.0674901, "Church."],
   ["Bergen Bark & Bath", "Services", "729 Bergen Ave", 40.7248708, -74.0694431, "Dog grooming and pet supplies."],
   ["Paws & Tales Doggy Playgroup", "Services", "763 Montgomery St", 40.7255212, -74.0689802, "Dog day care."],
   ["Rimini Gelato", "Café & bakery", "725 Bergen Ave", 40.724678, -74.069691, "Gelato."],
@@ -196,7 +198,7 @@ const ADD2 = [
 
 export async function linksOnce() {
   const meta = getStore("meta");
-  if (await meta.get("seed-links-v15")) return;
+  if (await meta.get("seed-links-v16")) return;
   const store = getStore("places");
   const { blobs } = await store.list();
   const now = new Date().toISOString();
@@ -252,5 +254,5 @@ export async function linksOnce() {
     await store.setJSON("add-wang-wang", { id: "add-wang-wang", kind: "business", status: "active", name: "Wang Wang", category: "Food", address: "715A Bergen Ave",
       blurb: "Chinese takeout: lo mein, dumplings, orange chicken.", website: "https://wangwangnj.com", phone: "(201) 333-1688", lat, lng, source: "Staff", createdAt: now }, { onlyIfNew: true });
   }
-  await meta.set("seed-links-v15", now);
+  await meta.set("seed-links-v16", now);
 }
