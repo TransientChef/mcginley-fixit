@@ -1,6 +1,7 @@
 import { getStore } from "@netlify/blobs";
 import { linksOnce } from "../lib/links.mjs";
 import FOUND from "../seed/listings.json";
+import FOUND2 from "../seed/listings-2.json";
 
 // Lease listings found online: look up each address once (max ~5 per visit, 1 per second) and add it.
 // One-time cleanup: the OpenStreetMap import ran twice (once before the staff key worked), leaving
@@ -50,11 +51,11 @@ async function ownConceptsOnce(store) {
   await meta.set("seed-own-v1", now);
 }
 
-async function listingsOnce(store) {
+async function listingsOnce(store, list = FOUND, key = "seed-listings-v1") {
   const meta = getStore("meta");
-  if (await meta.get("seed-listings-v1")) return;
+  if (await meta.get(key)) return;
   let looked = 0;
-  for (const x of FOUND) {
+  for (const x of list) {
     const id = "found-" + x.address.toLowerCase().replace(/[^a-z0-9]/g, "");
     if (await store.get(id)) continue;
     if (looked >= 5) return; // finish on a later visit
@@ -70,7 +71,7 @@ async function listingsOnce(store) {
       await store.setJSON(id, p, { onlyIfNew: true });
     } catch { return; }
   }
-  await meta.set("seed-listings-v1", new Date().toISOString());
+  await meta.set(key, new Date().toISOString());
 }
 
 // Storefront businesses (Shop Local directory) and vacant storefronts (leasing tracker).
@@ -148,6 +149,7 @@ export default async (req, context) => {
     await osmCleanupOnce(store);
     await ownConceptsOnce(store);
     await listingsOnce(store);
+    await listingsOnce(store, FOUND2, "seed-listings-v2");
     await linksOnce();
     const { blobs } = await store.list();
     const all = (await Promise.all(blobs.map((b) => store.get(b.key, { type: "json" })))).filter(Boolean);
