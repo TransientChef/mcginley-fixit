@@ -1,0 +1,228 @@
+// Shop Local directory + Available Spaces (vacant storefronts) + staff editor.
+{
+const wait = setInterval(() => { if (window.SID) { clearInterval(wait); init(window.SID); } }, 50);
+
+function init({ map, addChip, esc, nearestAddress }) {
+  const CATS = ["Food", "Café & bakery", "Bar & nightlife", "Shopping", "Grocery & market", "Services", "Health & beauty", "Fitness", "Community", "Other"];
+  const CAT_COLOR = { "Food": "#c2410c", "Café & bakery": "#92400e", "Bar & nightlife": "#6d28d9", "Shopping": "#be185d", "Grocery & market": "#15803d", "Services": "#0369a1", "Health & beauty": "#db2777", "Fitness": "#0f766e", "Community": "#4d7c0f", "Other": "#475569" };
+  const CAT_GLYPH = { "Food": "F", "Café & bakery": "C", "Bar & nightlife": "B", "Shopping": "S", "Grocery & market": "G", "Services": "Sv", "Health & beauty": "H", "Fitness": "Fi", "Community": "Co", "Other": "•" };
+  const VSTAT = { vacant: ["Vacant", "#d62d20"], outreach: ["Owner outreach", "#e07b00"], leasing: ["Leasing", "#2b6cff"], filled: ["Filled", "#1f9d55"] };
+  const USES = ["Retail", "Restaurant", "Office", "Mixed", "Other"];
+  let key = ""; try { key = sessionStorage.getItem("sidKey") || ""; } catch {}
+  const staff = location.hash === "#staff" || !!key;
+  const $ = (id) => document.getElementById(id);
+  const safeUrl = (u) => (/^https:\/\//i.test(u || "") ? u : "");
+
+  const bizIcon = (p) => L.divIcon({ className: "", iconSize: [30, 30], iconAnchor: [15, 30], popupAnchor: [0, -28],
+    html: `<div class="bpin" style="background:${CAT_COLOR[p.category] || "#475569"}">${esc(CAT_GLYPH[p.category] || "•")}</div>` });
+  const vacIcon = (p) => L.divIcon({ className: "", iconSize: [46, 26], iconAnchor: [23, 26], popupAnchor: [0, -24],
+    html: `<div class="vpin" style="border-color:${(VSTAT[p.status] || VSTAT.vacant)[1]}">FOR<br>LEASE</div>` });
+
+  const css = document.createElement("style");
+  css.textContent = `.bpin{width:30px;height:30px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);display:grid;place-items:center;color:#fff;font:800 12px Archivo,sans-serif;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.45)}
+  .bpin{transform:none;border-radius:50%}
+  .vpin{background:#ffcf33;color:#1d1a17;border:3px solid;border-radius:6px;font:800 9px/1 Archivo,sans-serif;text-align:center;padding:3px 2px;box-shadow:0 1px 5px rgba(0,0,0,.45)}
+  .navb{flex:none;min-height:36px;border-radius:999px;border:0;padding:0 14px;font:700 14px Inter;cursor:pointer;background:#1d1a17;color:#fff}
+  .navb.v{background:#ffcf33;color:#1d1a17}
+  .catrow{display:flex;gap:6px;overflow-x:auto;padding:6px 0 10px}
+  .catrow button{flex:none;min-height:34px;border:1px solid var(--line);border-radius:999px;background:#fff;padding:0 12px;font:500 13px Inter;cursor:pointer}
+  .catrow button[aria-pressed=true]{background:#1d1a17;color:#fff;border-color:#1d1a17}
+  .pl li{cursor:pointer}.pl .meta{font-size:13px;color:var(--muted)}
+  .links a{display:inline-block;margin-right:10px;font-weight:600}
+  .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  .seg{display:flex;gap:6px}.seg button{flex:1;min-height:44px;border:1px solid var(--line);border-radius:10px;background:#fff;font:600 14px Inter;cursor:pointer}
+  .seg button[aria-pressed=true]{background:#1d1a17;color:#fff}
+  .private{background:#fff7e0;border:1px dashed #e0b400;border-radius:10px;padding:2px 12px 12px;margin-top:12px}`;
+  document.head.appendChild(css);
+
+  // ---------- Header buttons ----------
+  const bar = document.getElementById("bar");
+  const shopBtn = document.createElement("button"); shopBtn.className = "navb"; shopBtn.textContent = "Shop local";
+  const spaceBtn = document.createElement("button"); spaceBtn.className = "navb v"; spaceBtn.textContent = "Spaces for lease";
+  bar.prepend(spaceBtn); bar.prepend(shopBtn);
+
+  // ---------- Sheets ----------
+  const mk = (id, html) => { const s = document.createElement("section"); s.className = "sheet"; s.id = id; s.innerHTML = html; document.body.appendChild(s); return s; };
+  const closeAll = () => document.querySelectorAll(".sheet.open").forEach((s) => s.classList.remove("open"));
+  const open = (s) => { closeAll(); s.classList.add("open"); };
+
+  const shop = mk("shopSheet", `<div style="display:flex;gap:8px;align-items:center"><h2 style="flex:1;margin:0">Shop local</h2><button class="btn alt" data-x>Close</button></div>
+    <input id="q" type="search" placeholder="Search pizza, coffee, barber…" style="margin-top:10px" aria-label="Search businesses">
+    <div class="catrow" id="cats2"><button aria-pressed="true" data-c="">All</button>${CATS.map((c) => `<button aria-pressed="false" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div>
+    <ul class="list pl" id="bizList"></ul>
+    <p class="muted">Own a business here and don't see it? <a href="#" id="suggestLink">Add your business</a></p>
+    <p class="muted" style="font-size:12px">Some listings come from OpenStreetMap contributors.</p>`);
+  const spaces = mk("spaceSheet", `<div style="display:flex;gap:8px;align-items:center"><h2 style="flex:1;margin:0">Spaces for lease</h2><button class="btn alt" data-x>Close</button></div>
+    <p class="muted">Storefronts available in McGinley Square. Open a business here: the SID will help connect you with the owner.</p>
+    <ul class="list pl" id="vacList"></ul>`);
+  const ed = mk("placeSheet", `<h2 id="peTitle">Add a storefront</h2><form id="pe" novalidate>
+    <div class="seg" id="peKind"><button type="button" data-k="business" aria-pressed="true">Business</button><button type="button" data-k="vacancy" aria-pressed="false">Vacant storefront</button></div>
+    <p class="muted" id="peWhere" style="margin-top:10px">Tap the map or use GPS to set the spot.</p>
+    <div class="row" style="margin-top:0"><button type="button" class="btn alt" id="pePick">Pick on map</button><button type="button" class="btn alt" id="peGps">Use my location</button></div>
+    <label for="peAddr">Address</label><input id="peAddr" maxlength="120">
+    <div data-for="business">
+      <label for="peName">Business name</label><input id="peName" maxlength="80">
+      <label for="peCat">Category</label><select id="peCat">${CATS.map((c) => `<option>${esc(c)}</option>`).join("")}</select>
+      <label for="peBlurb">What's good here (one line)</label><input id="peBlurb" maxlength="300" placeholder="e.g. Best breakfast sandwich on Bergen">
+      <label for="peHours">Hours</label><input id="peHours" maxlength="160" placeholder="Mon–Sat 8am–8pm">
+      <div class="grid2"><div><label for="pePhone">Phone</label><input id="pePhone" type="tel" maxlength="30"></div><div><label for="peIg">Instagram</label><input id="peIg" maxlength="40" placeholder="@handle"></div></div>
+      <label for="peWeb">Website</label><input id="peWeb" maxlength="200" inputmode="url">
+      <div id="peSubmitter"><label for="peWho">Your name and phone (only the SID sees this)</label><input id="peWho" maxlength="160"></div>
+      <div id="peBizStatus" style="display:none"><label for="peBs">Listing status</label><select id="peBs"><option value="active">Active (shown)</option><option value="pending">Pending review</option><option value="closed">Closed</option></select></div>
+    </div>
+    <div data-for="vacancy" style="display:none">
+      <label for="peHead">Public headline</label><input id="peHead" maxlength="120" placeholder="Corner retail with big windows on Montgomery">
+      <div class="grid2"><div><label for="peSq">Size (sq ft)</label><input id="peSq" maxlength="20" inputmode="numeric"></div>
+      <div><label for="peUse">Best use</label><select id="peUse">${USES.map((u) => `<option>${u}</option>`).join("")}</select></div></div>
+      <label for="peAsk">Asking rent (optional)</label><input id="peAsk" maxlength="60" placeholder="$35/sq ft or 'Call'">
+      <label for="peCon">Public leasing contact</label><input id="peCon" maxlength="160" placeholder="Broker name, phone or email">
+      <label for="peVs">Status</label><select id="peVs">${Object.entries(VSTAT).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join("")}</select>
+      <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="peList" style="width:auto"> Advertise publicly under "Spaces for lease"</label>
+      <div class="private"><p style="font-weight:700;margin:10px 0 0">SID only (never shown publicly)</p>
+        <label for="peLl">Owner / landlord and how to reach them</label><input id="peLl" maxlength="200">
+        <label for="peOut">Outreach log</label><textarea id="peOut" maxlength="2000" placeholder="12/3: Left message with owner. Interested in a pop-up."></textarea></div>
+    </div>
+    <label for="pePhoto">Storefront photo</label><input type="file" id="pePhoto" accept="image/*" capture="environment">
+    <input class="hp" id="peHp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="err" id="peErr" role="alert"></div>
+    <div class="row"><button type="button" class="btn alt" id="peCancel">Cancel</button><button type="button" class="btn alt" id="peDel" style="display:none;color:#d62d20">Delete</button><button class="btn" id="peSave">Save</button></div>
+  </form>`);
+  document.querySelectorAll("[data-x]").forEach((b) => (b.onclick = closeAll));
+  shopBtn.onclick = () => { renderBiz(); open(shop); };
+  spaceBtn.onclick = () => { renderVac(); open(spaces); };
+
+  // ---------- Data + map layers ----------
+  const bizLayer = L.layerGroup().addTo(map), vacLayer = L.layerGroup().addTo(map);
+  addChip("Businesses", "#c2410c", bizLayer);
+  addChip("Spaces for lease", "#ffcf33", vacLayer);
+  let places = [], cat = "", q = "";
+
+  const bizCard = (p) => `${p.photoId ? `<img src="/api/photo/${encodeURIComponent(p.photoId)}" alt="">` : ""}<h3>${esc(p.name)}</h3>
+    <p class="muted">${esc(p.category)}${p.address ? " · " + esc(p.address) : ""}</p>${p.blurb ? `<p>${esc(p.blurb)}</p>` : ""}${p.hours ? `<p class="muted">${esc(p.hours)}</p>` : ""}
+    <p class="links">${p.phone ? `<a href="tel:${esc(p.phone.replace(/[^\d+]/g, ""))}">${esc(p.phone)}</a>` : ""}${safeUrl(p.website) ? `<a href="${esc(p.website)}" target="_blank" rel="noopener">Website</a>` : ""}${p.instagram ? `<a href="https://instagram.com/${encodeURIComponent(p.instagram)}" target="_blank" rel="noopener">@${esc(p.instagram)}</a>` : ""}</p>`;
+  const vacCard = (p) => `${p.photoId ? `<img src="/api/photo/${encodeURIComponent(p.photoId)}" alt="">` : ""}<h3>${esc(p.headline || "Storefront for lease")}</h3>
+    <p class="muted">${esc(p.address || "")}</p><p>${[p.sqft ? esc(p.sqft) + " sq ft" : "", esc(p.use || ""), p.asking ? esc(p.asking) : ""].filter(Boolean).join(" · ")}</p>
+    ${p.contact ? `<p><b>Contact:</b> ${esc(p.contact)}</p>` : ""}${staff ? `<p><span class="tag" style="background:${(VSTAT[p.status] || VSTAT.vacant)[1]}">${esc((VSTAT[p.status] || VSTAT.vacant)[0])}</span>${p.listed ? "" : ' <span class="muted">Not advertised</span>'}</p>${p.landlord ? `<p class="muted"><b>Owner:</b> ${esc(p.landlord)}</p>` : ""}` : ""}`;
+  const popFor = (p) => () => {
+    const d = document.createElement("div"); d.className = "pop";
+    d.innerHTML = p.kind === "business" ? bizCard(p) : vacCard(p);
+    if (staff) { const b = document.createElement("button"); b.className = "btn alt"; b.style.width = "100%"; b.textContent = "Edit"; b.onclick = () => { map.closePopup(); openEditor(p); }; d.appendChild(b); }
+    return d;
+  };
+
+  async function loadPlaces() {
+    try { const r = await fetch("/api/places", { headers: staff && key ? { "x-admin-key": key } : {} }); if (!r.ok) return; places = await r.json(); } catch { return; }
+    bizLayer.clearLayers(); vacLayer.clearLayers();
+    for (const p of places) {
+      if (p.kind === "business" && p.status !== "active" && !staff) continue;
+      if (p.kind === "business" && p.status === "closed") continue;
+      p._m = L.marker([p.lat, p.lng], { icon: p.kind === "business" ? bizIcon(p) : vacIcon(p), title: p.name || p.address || "Storefront", opacity: p.status === "pending" ? .55 : 1 })
+        .bindPopup(popFor(p)).addTo(p.kind === "business" ? bizLayer : vacLayer);
+    }
+    spaceBtn.textContent = `Spaces for lease (${places.filter((p) => p.kind === "vacancy" && p.listed && p.status !== "filled").length})`;
+    if (shop.classList.contains("open")) renderBiz();
+    if (spaces.classList.contains("open")) renderVac();
+  }
+  const goTo = (p) => { closeAll(); map.setView([p.lat, p.lng], 19); setTimeout(() => p._m && p._m.openPopup(), 300); };
+
+  function renderBiz() {
+    const ql = q.toLowerCase();
+    const list = places.filter((p) => p.kind === "business" && p.status === "active" && (!cat || p.category === cat) &&
+      (!ql || [p.name, p.category, p.blurb, p.address].join(" ").toLowerCase().includes(ql))).sort((a, b) => a.name.localeCompare(b.name));
+    $("bizList").innerHTML = list.length ? list.map((p) => `<li data-id="${esc(p.id)}">${p.photoId ? `<img src="/api/photo/${encodeURIComponent(p.photoId)}" alt="" loading="lazy">` : `<div class="bpin" style="background:${CAT_COLOR[p.category]};flex:none">${esc(CAT_GLYPH[p.category] || "•")}</div>`}
+      <div><b>${esc(p.name)}</b><div class="meta">${esc(p.category)}${p.address ? " · " + esc(p.address) : ""}</div>${p.blurb ? `<div>${esc(p.blurb)}</div>` : ""}</div></li>`).join("")
+      : `<li class="muted">${places.some((p) => p.kind === "business") ? "Nothing matches. Try another search." : "The directory is being built. Check back soon."}</li>`;
+  }
+  function renderVac() {
+    const list = places.filter((p) => p.kind === "vacancy" && (staff || p.listed) && p.status !== "filled");
+    $("vacList").innerHTML = list.length ? list.map((p) => `<li data-id="${esc(p.id)}">${p.photoId ? `<img src="/api/photo/${encodeURIComponent(p.photoId)}" alt="" loading="lazy">` : ""}
+      <div><b>${esc(p.headline || p.address || "Storefront")}</b><div class="meta">${esc(p.address || "")}${p.sqft ? " · " + esc(p.sqft) + " sq ft" : ""}${p.use ? " · " + esc(p.use) : ""}</div>
+      ${p.contact ? `<div>${esc(p.contact)}</div>` : ""}${staff ? `<div><span class="tag" style="background:${(VSTAT[p.status] || VSTAT.vacant)[1]}">${esc((VSTAT[p.status] || VSTAT.vacant)[0])}</span>${p.listed ? "" : ' <span class="meta">not advertised</span>'}</div>` : ""}</div></li>`).join("")
+      : `<li class="muted">No spaces listed right now.</li>`;
+  }
+  $("bizList").onclick = $("vacList").onclick = (e) => { const li = e.target.closest("li[data-id]"); if (li) goTo(places.find((p) => p.id === li.dataset.id)); };
+  $("q").oninput = (e) => { q = e.target.value; renderBiz(); };
+  $("cats2").onclick = (e) => { const b = e.target.closest("[data-c]"); if (!b) return; cat = b.dataset.c; $("cats2").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); renderBiz(); };
+
+  // ---------- Editor (staff add/edit, public "add your business") ----------
+  let editing = null, kind = "business", pos = null, photo = null, picking = false;
+  const pin = L.marker([0, 0], { draggable: true, icon: L.divIcon({ className: "", html: '<div style="width:22px;height:22px;border-radius:50%;background:#c2410c;border:3px solid #fff;box-shadow:0 0 0 3px #c2410c"></div>', iconSize: [22, 22] }) });
+  const setPos = (ll, auto = true) => {
+    pos = ll; pin.setLatLng(ll).addTo(map); $("peWhere").textContent = "Spot set. Drag the orange pin to adjust.";
+    if (auto && !$("peAddr").value) nearestAddress(ll).then((a) => { if (a && !$("peAddr").value) $("peAddr").value = a; });
+  };
+  pin.on("dragend", () => setPos(pin.getLatLng(), false));
+  const setKind = (k) => {
+    kind = k; $("peKind").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.k === k)));
+    ed.querySelector('[data-for="business"]').style.display = k === "business" ? "" : "none";
+    ed.querySelector('[data-for="vacancy"]').style.display = k === "vacancy" ? "" : "none";
+  };
+  $("peKind").onclick = (e) => { const b = e.target.closest("[data-k]"); if (b && !editing) setKind(b.dataset.k); };
+  const F = { address: "peAddr", name: "peName", category: "peCat", blurb: "peBlurb", hours: "peHours", phone: "pePhone", instagram: "peIg", website: "peWeb",
+    headline: "peHead", sqft: "peSq", use: "peUse", asking: "peAsk", contact: "peCon", landlord: "peLl", outreach: "peOut" };
+
+  function openEditor(p, publicSuggest = false) {
+    editing = p || null; photo = null; $("pe").reset(); $("peErr").textContent = "";
+    $("peTitle").textContent = p ? "Edit " + (p.name || p.address || "storefront") : publicSuggest ? "Add your business" : "Add a storefront";
+    $("peKind").style.display = publicSuggest || p ? "none" : "flex";
+    $("peSubmitter").style.display = publicSuggest ? "" : "none";
+    $("peBizStatus").style.display = staff && p && p.kind === "business" ? "" : "none";
+    $("peDel").style.display = p ? "" : "none";
+    setKind(p ? p.kind : "business");
+    if (p) {
+      for (const [k, id] of Object.entries(F)) if (p[k] !== undefined) $(id).value = k === "instagram" && p[k] ? "@" + p[k] : p[k];
+      if (p.kind === "vacancy") { $("peVs").value = p.status || "vacant"; $("peList").checked = !!p.listed; }
+      else $("peBs").value = p.status || "active";
+      setPos(L.latLng(p.lat, p.lng), false);
+    } else { pos = null; map.removeLayer(pin); }
+    open(ed);
+  }
+  $("suggestLink").onclick = (e) => { e.preventDefault(); openEditor(null, !staff); };
+  $("pePick").onclick = () => { picking = true; closeAll(); const h = document.getElementById("hint"); h.textContent = "Tap the storefront on the map"; h.style.display = "block"; };
+  map.on("click", (e) => { if (!picking) return; picking = false; document.getElementById("hint").style.display = "none"; setPos(e.latlng); open(ed); });
+  $("peGps").onclick = () => navigator.geolocation ? navigator.geolocation.getCurrentPosition((p) => { const ll = L.latLng(p.coords.latitude, p.coords.longitude); setPos(ll); map.setView(ll, 19); },
+    () => { $("peErr").textContent = "Couldn't get your location. Pick on the map."; }, { enableHighAccuracy: true, timeout: 12000 }) : ($("peErr").textContent = "No GPS here. Pick on the map.");
+  $("peCancel").onclick = () => { closeAll(); map.removeLayer(pin); };
+  $("pePhoto").onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    try { const img = await createImageBitmap(f); const s = Math.min(1, 1400 / Math.max(img.width, img.height)); const c = document.createElement("canvas");
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); photo = c.toDataURL("image/jpeg", .78);
+    } catch { $("peErr").textContent = "Couldn't read that photo."; }
+  };
+  $("peDel").onclick = async (e) => {
+    try { key = sessionStorage.getItem("sidKey") || key; } catch {}
+    if (e.target.dataset.armed !== "1") { e.target.dataset.armed = "1"; e.target.textContent = "Tap again"; return; }
+    const r = await fetch("/api/places/" + encodeURIComponent(editing.id), { method: "DELETE", headers: { "x-admin-key": key } });
+    if (r.ok) { closeAll(); map.removeLayer(pin); loadPlaces(); } else $("peErr").textContent = "Couldn't delete. Check the staff key.";
+  };
+  $("pe").onsubmit = async (e) => {
+    e.preventDefault(); $("peErr").textContent = "";
+    try { key = sessionStorage.getItem("sidKey") || key; } catch {}
+    if (!pos) return void ($("peErr").textContent = "Set the spot on the map first.");
+    if (kind === "business" && !$("peName").value.trim()) return void ($("peErr").textContent = "Add the business name.");
+    const body = { kind, lat: pos.lat, lng: pos.lng, photo, website2: $("peHp").value };
+    for (const [k, id] of Object.entries(F)) body[k] = $(id).value;
+    if (kind === "vacancy") { body.status = $("peVs").value; body.listed = $("peList").checked; }
+    else if (editing) body.status = $("peBs").value;
+    if (!staff) body.submitter = $("peWho").value;
+    $("peSave").disabled = true; $("peSave").textContent = "Saving…";
+    try {
+      const r = await fetch(editing ? "/api/places/" + encodeURIComponent(editing.id) : "/api/places", { method: editing ? "PATCH" : "POST",
+        headers: { "content-type": "application/json", ...(key ? { "x-admin-key": key } : {}) }, body: JSON.stringify(body) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(r.status === 401 ? "Staff key not accepted. Re-enter it on the Report Desk." : d.error || "Save failed");
+      closeAll(); map.removeLayer(pin);
+      if (d.pending) L.popup().setLatLng(pos).setContent('<div class="pop"><h3>Thanks!</h3><p>The SID will review your listing and publish it shortly.</p></div>').openOn(map);
+      loadPlaces();
+    } catch (err) { $("peErr").textContent = err.message; }
+    finally { $("peSave").disabled = false; $("peSave").textContent = "Save"; }
+  };
+
+  if (staff) {
+    const add = document.createElement("button"); add.className = "btn"; add.textContent = "+ Storefront";
+    add.style.cssText = "position:fixed;z-index:950;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));background:#c2410c;color:#fff;min-height:48px;box-shadow:0 4px 14px rgba(0,0,0,.3)";
+    add.onclick = () => openEditor(null); document.body.appendChild(add);
+  }
+  loadPlaces();
+}
+}

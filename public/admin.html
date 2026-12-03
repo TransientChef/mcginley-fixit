@@ -35,10 +35,15 @@ textarea{min-height:60px}
   <button id="csv">Copy CSV</button>
   <button id="imp" style="background:#ffcf33;color:#1d1a17">Import 2026 audit</button>
   <button id="impA" style="background:#1f6f43">Make map items editable</button>
+  <button id="impO" style="background:#c2410c">Import storefronts (OpenStreetMap)</button>
 </header>
 <main>
   <div class="stats" id="stats"></div>
   <div id="out" class="muted">Enter the admin key to load reports.</div>
+  <h2 style="font:800 22px Archivo,sans-serif;margin:28px 0 6px">Storefronts</h2>
+  <p class="muted">Business listings waiting for approval, and every vacant storefront you're tracking. Owner and outreach notes never show publicly.</p>
+  <div id="pend"></div>
+  <div id="vac"></div>
 </main>
 <script src="kml.js"></script>
 <script>
@@ -89,7 +94,99 @@ $("out").onclick = async e => {
     if (r.ok) { all = all.filter(x => x.id !== id); render(); }
   }
 };
-$("go").onclick = load;
+$("go").onclick = () => { load(); loadPlaces(); };
+// ---------- Storefronts: approvals + vacancy tracker ----------
+const VS = { vacant: "Vacant", outreach: "Owner outreach", leasing: "Leasing", filled: "Filled" };
+let places = [];
+async function loadPlaces() {
+  const r = await fetch("/api/places", { headers: hdr() }); if (!r.ok) return; places = await r.json(); renderPlaces();
+}
+function renderPlaces() {
+  const pend = places.filter(p => p.kind === "business" && p.status === "pending");
+  const active = places.filter(p => p.kind === "business" && p.status === "active").length;
+  $("pend").innerHTML = `<h3>Business listings: ${active} live, ${pend.length} waiting</h3>` + (pend.length ? `<button id="apAll" style="margin-bottom:10px">Approve all ${pend.length}</button>` +
+    pend.map(p => `<div class="card" data-pid="${esc(p.id)}" style="grid-template-columns:minmax(0,1fr) 260px"><div><h3>${esc(p.name)}</h3><div class="muted">${esc(p.category)} · ${esc(p.address || "")} · ${esc(p.source || "")}</div>
+      ${p.blurb ? `<p>${esc(p.blurb)}</p>` : ""}${p.submitter ? `<div class="muted">Submitted by: ${esc(p.submitter)}</div>` : ""}<a href="https://www.google.com/maps?q=${p.lat},${p.lng}" target="_blank" rel="noopener">Check on Google Maps</a></div>
+      <div class="side"><button class="ap">Approve</button><button class="del rj">Reject</button></div></div>`).join("") : "");
+  const vac = places.filter(p => p.kind === "vacancy");
+  $("vac").innerHTML = `<h3>Vacant storefronts: ${vac.filter(v => v.status !== "filled").length} open, ${vac.filter(v => v.status === "filled").length} filled, ${vac.filter(v => v.listed && v.status !== "filled").length} advertised</h3>
+    <button id="vcsv" style="margin-bottom:10px">Copy vacancy list (CSV)</button>` +
+    (vac.length ? vac.map(v => `<div class="card" data-pid="${esc(v.id)}" style="grid-template-columns:minmax(0,1fr) 300px"><div><h3>${esc(v.address || "Storefront")}</h3>
+      <div class="muted">${[v.sqft ? esc(v.sqft) + " sq ft" : "", esc(v.use || ""), esc(v.asking || "")].filter(Boolean).join(" · ")}${v.contact ? " · Public contact: " + esc(v.contact) : ""}</div>
+      <label>Owner / landlord</label><input class="ll" value="${esc(v.landlord || "")}" maxlength="200">
+      <label>Outreach log</label><textarea class="out" maxlength="2000">${esc(v.outreach || "")}</textarea></div>
+      <div class="side"><select class="vs">${Object.entries(VS).map(([k, l]) => `<option value="${k}"${k === v.status ? " selected" : ""}>${l}</option>`).join("")}</select>
+      <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" class="ls" style="min-height:auto"${v.listed ? " checked" : ""}> Advertise publicly</label>
+      <button class="sv">Save</button><a href="https://www.google.com/maps?q=${v.lat},${v.lng}" target="_blank" rel="noopener">Open in Google Maps</a></div></div>`).join("")
+      : `<p class="muted">None yet. Add them on the map in staff mode with + Storefront, or import from OpenStreetMap.</p>`);
+}
+const patchPlace = (id, body) => fetch("/api/places/" + encodeURIComponent(id), { method: "PATCH", headers: hdr(), body: JSON.stringify(body) });
+document.querySelector("main").addEventListener("click", async (e) => {
+  const card = e.target.closest("[data-pid]"); const id = card?.dataset.pid;
+  if (e.target.id === "apAll") { e.target.textContent = "Approving…"; for (const p of places.filter(p => p.kind === "business" && p.status === "pending")) { await patchPlace(p.id, { status: "active" }); } return loadPlaces(); }
+  if (e.target.id === "vcsv") {
+    const cols = ["address", "status", "listed", "sqft", "use", "asking", "contact", "landlord", "outreach", "lat", "lng"];
+    const qq = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    try { await navigator.clipboard.writeText([cols.join(","), ...places.filter(p => p.kind === "vacancy").map(v => cols.map(c => qq(v[c])).join(","))].join("\n")); e.target.textContent = "Copied"; } catch { e.target.textContent = "Copy failed"; }
+    return;
+  }
+  if (!id) return;
+  if (e.target.classList.contains("ap")) { await patchPlace(id, { status: "active" }); return loadPlaces(); }
+  if (e.target.classList.contains("rj")) {
+    if (e.target.dataset.armed !== "1") { e.target.dataset.armed = "1"; e.target.textContent = "Tap again to reject"; return; }
+    await fetch("/api/places/" + encodeURIComponent(id), { method: "DELETE", headers: hdr() }); return loadPlaces();
+  }
+  if (e.target.classList.contains("sv")) {
+    e.target.textContent = "Saving…";
+    const r = await patchPlace(id, { kind: "vacancy", status: card.querySelector(".vs").value, listed: card.querySelector(".ls").checked, landlord: card.querySelector(".ll").value, outreach: card.querySelector(".out").value });
+    e.target.textContent = r.ok ? "Saved" : "Failed";
+  }
+});
+
+// ---------- One-time import of storefronts already in OpenStreetMap ----------
+function osmCategory(t) {
+  const a = t.amenity, sh = t.shop;
+  if (sh === "vacant") return "VACANT";
+  if (["restaurant", "fast_food", "food_court", "ice_cream"].includes(a)) return "Food";
+  if (a === "cafe" || sh === "bakery" || sh === "pastry" || sh === "coffee") return "Café & bakery";
+  if (["bar", "pub", "nightclub"].includes(a)) return "Bar & nightlife";
+  if (["supermarket", "convenience", "greengrocer", "butcher", "deli", "alcohol", "wine", "beverages", "seafood"].includes(sh)) return "Grocery & market";
+  if (["hairdresser", "beauty", "cosmetics", "nails", "massage", "tattoo", "optician", "chemist"].includes(sh) || ["pharmacy", "dentist", "doctors", "clinic"].includes(a)) return "Health & beauty";
+  if (t.leisure === "fitness_centre" || t.sport) return "Fitness";
+  if (["place_of_worship", "community_centre", "library", "social_facility"].includes(a)) return "Community";
+  if (sh) return ["laundry", "dry_cleaning", "mobile_phone", "copyshop", "travel_agency", "pawnbroker", "money_lender", "car_repair"].includes(sh) ? "Services" : "Shopping";
+  if (["bank", "laundry", "post_office", "car_wash", "fuel", "veterinary", "bureau_de_change", "money_transfer"].includes(a) || t.office || t.craft) return "Services";
+  return "Other";
+}
+$("impO").onclick = async () => {
+  const b = $("impO"); if (!$("key").value) { b.textContent = "Enter key first"; return; }
+  if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Tap again: pull storefronts in the district"; return; }
+  b.disabled = true; b.textContent = "Asking OpenStreetMap…";
+  const layers = await loadSidKml("data/sid.kml");
+  const pts = layers.flatMap(l => l.items.flatMap(i => i.latlng ? [i.latlng] : i.latlngs || []));
+  const lat = pts.map(p => p[0]), lng = pts.map(p => p[1]);
+  const bb = [Math.min(...lat) - .0004, Math.min(...lng) - .0005, Math.max(...lat) + .0004, Math.max(...lng) + .0005].map(n => n.toFixed(5)).join(",");
+  const q = `[out:json][timeout:30];(nwr["shop"](${bb});nwr["amenity"~"^(restaurant|cafe|bar|pub|fast_food|ice_cream|bank|pharmacy|dentist|doctors|clinic|veterinary|laundry|post_office|car_wash|fuel|money_transfer)$"](${bb});nwr["leisure"="fitness_centre"](${bb});nwr["craft"](${bb});nwr["office"]["name"](${bb}););out center tags;`;
+  let els = [];
+  try { const r = await fetch("https://overpass-api.de/api/interpreter", { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "content-type": "application/x-www-form-urlencoded" } }); els = (await r.json()).elements || []; }
+  catch { b.textContent = "OpenStreetMap didn't answer. Try again in a minute."; b.disabled = false; b.dataset.armed = ""; return; }
+  let added = 0, vacant = 0, skipped = 0, done = 0;
+  for (const el of els) {
+    const t = el.tags || {}; const c = osmCategory(t); const la = el.lat ?? el.center?.lat, lo = el.lon ?? el.center?.lon;
+    if (la == null || (!t.name && c !== "VACANT")) { done++; continue; }
+    const addr = [t["addr:housenumber"], t["addr:street"]].filter(Boolean).join(" ");
+    const body = c === "VACANT"
+      ? { kind: "vacancy", status: "vacant", listed: false, address: addr, lat: la, lng: lo, source: "OpenStreetMap", importKey: "osm-" + el.type[0] + el.id, outreach: "Marked vacant in OpenStreetMap. Confirm on the street." }
+      : { kind: "business", status: "pending", name: t.name, category: c, address: addr, lat: la, lng: lo, hours: t.opening_hours || "", phone: t.phone || t["contact:phone"] || "",
+          website: t.website || t["contact:website"] || "", instagram: t["contact:instagram"] || "", source: "OpenStreetMap", importKey: "osm-" + el.type[0] + el.id };
+    try { const r = await fetch("/api/places", { method: "POST", headers: hdr(), body: JSON.stringify(body) }); const d = await r.json();
+      if (!r.ok || d.skipped) skipped++; else if (c === "VACANT") vacant++; else added++; } catch { skipped++; }
+    b.textContent = `Importing ${++done}/${els.length}…`;
+  }
+  b.textContent = `Found ${els.length}: ${added} businesses to review, ${vacant} vacancies${skipped ? `, ${skipped} skipped` : ""}`;
+  loadPlaces();
+};
+
 $("impA").onclick = async () => {
   const b = $("impA"); if (!$("key").value) { b.textContent = "Enter key first"; return; }
   if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Tap again: copy lights, banners, planters"; return; }
@@ -130,14 +227,14 @@ $("imp").onclick = async () => {
   b.textContent = `Imported ${added} new` + (failed ? `, ${failed} failed` : "") + (added < notes.length - failed ? " (rest already in)" : "");
   load();
 };
-$("key").onkeydown = e => { if (e.key === "Enter") load(); };
+$("key").onkeydown = e => { if (e.key === "Enter") { load(); loadPlaces(); } };
 $("csv").onclick = async () => {
   const cols = ["id","createdAt","status","category","description","address","asset","lat","lng","note"];
   const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
   const text = [cols.join(","), ...all.map(r => cols.map(c => q(r[c])).join(","))].join("\n");
   try { await navigator.clipboard.writeText(text); $("csv").textContent = "Copied"; } catch { $("csv").textContent = "Copy failed"; }
 };
-if ($("key").value) load();
+if ($("key").value) { load(); loadPlaces(); }
 }
 </script>
 </body>

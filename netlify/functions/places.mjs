@@ -1,0 +1,114 @@
+import { getStore } from "@netlify/blobs";
+
+// Storefront businesses (Shop Local directory) and vacant storefronts (leasing tracker).
+const CATEGORIES = ["Food", "Café & bakery", "Bar & nightlife", "Shopping", "Grocery & market", "Services", "Health & beauty", "Fitness", "Community", "Other"];
+const VAC_STATUS = ["vacant", "outreach", "leasing", "filled"];
+const USES = ["Retail", "Restaurant", "Office", "Mixed", "Other"];
+
+const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json" } });
+const clip = (v, n) => (typeof v === "string" ? v.trim().slice(0, n) : "");
+const url = (v) => { const s = clip(v, 200); return /^https:\/\//i.test(s) ? s : s && !/\s/.test(s) && s.includes(".") ? "https://" + s.replace(/^http:\/\//i, "") : ""; };
+const isAdmin = (req) => !!process.env.ADMIN_KEY && req.headers.get("x-admin-key") === process.env.ADMIN_KEY;
+
+// What the public sees: active businesses, and only the vacancies the SID chose to advertise.
+function publicView(p) {
+  if (p.kind === "business") return p.status === "active" ? p : null;
+  if (!p.listed || p.status === "filled") return null;
+  const { landlord, outreach, ...rest } = p;
+  return rest;
+}
+
+function build(b, existing = {}) {
+  const kind = b.kind === "vacancy" ? "vacancy" : existing.kind || "business";
+  const p = { ...existing, kind };
+  const lat = Number(b.lat), lng = Number(b.lng);
+  if (Number.isFinite(lat) && Number.isFinite(lng)) { p.lat = Math.round(lat * 1e6) / 1e6; p.lng = Math.round(lng * 1e6) / 1e6; }
+  const set = (k, v) => { if (b[k] !== undefined) p[k] = v; };
+  set("address", clip(b.address, 120));
+  set("note", clip(b.note, 500));
+  if (kind === "business") {
+    set("name", clip(b.name, 80));
+    set("category", CATEGORIES.includes(b.category) ? b.category : "Other");
+    set("blurb", clip(b.blurb, 300));
+    set("hours", clip(b.hours, 160));
+    set("phone", clip(b.phone, 30));
+    set("website", url(b.website));
+    set("instagram", clip(b.instagram, 40).replace(/^@/, "").replace(/[^a-z0-9._]/gi, ""));
+  } else {
+    set("sqft", clip(String(b.sqft ?? ""), 20));
+    set("use", USES.includes(b.use) ? b.use : "Retail");
+    set("asking", clip(b.asking, 60));
+    set("contact", clip(b.contact, 160));        // public leasing contact (broker / phone)
+    set("landlord", clip(b.landlord, 200));      // private: owner name + how to reach them
+    set("outreach", clip(b.outreach, 2000));     // private: SID outreach log
+    set("headline", clip(b.headline, 120));      // public pitch line
+    if (b.listed !== undefined) p.listed = !!b.listed;
+    if (VAC_STATUS.includes(b.status)) p.status = b.status;
+  }
+  return p;
+}
+
+export default async (req, context) => {
+  const store = getStore("places");
+  const photos = getStore("photos");
+  const id = context.params?.id;
+  const admin = isAdmin(req);
+
+  if (req.method === "GET") {
+    const { blobs } = await store.list();
+    const all = (await Promise.all(blobs.map((b) => store.get(b.key, { type: "json" })))).filter(Boolean);
+    return json(admin ? all : all.map(publicView).filter(Boolean));
+  }
+
+  if (req.method === "POST" && !id) {
+    const b = await req.json().catch(() => null);
+    if (!b) return json({ error: "Bad request" }, 400);
+    if (b.website2) return json({ ok: true }); // honeypot
+    // The public may only suggest a business; it waits for SID approval.
+    if (!admin && b.kind !== "business") return json({ error: "Staff key required" }, 401);
+    const importKey = admin && typeof b.importKey === "string" ? b.importKey.replace(/[^a-z0-9-]/gi, "").slice(0, 60) : "";
+    if (importKey && (await store.get(importKey))) return json({ ok: true, skipped: true });
+    const p = build(b);
+    if (!Number.isFinite(p.lat)) return json({ error: "Pick the spot on the map" }, 400);
+    if (Math.abs(p.lat - 40.725) > 0.03 || Math.abs(p.lng + 74.066) > 0.03) return json({ error: "That spot is outside McGinley Square" }, 400);
+    if (p.kind === "business" && !p.name) return json({ error: "Business name is required" }, 400);
+    p.id = importKey || (p.kind === "business" ? "b-" : "v-") + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    p.source = admin ? clip(b.source, 40) || "SID" : "Owner submitted";
+    if (p.kind === "business") p.status = admin ? (b.status === "pending" ? "pending" : "active") : "pending";
+    else { p.status = p.status || "vacant"; p.listed = !!p.listed; }
+    if (!admin) p.submitter = clip(b.submitter, 160); // who to call back; private
+    if (typeof b.photo === "string" && b.photo.startsWith("data:image/jpeg;base64,")) {
+      const buf = Buffer.from(b.photo.split(",")[1], "base64");
+      if (buf.length > 2_500_000) return json({ error: "Photo too large" }, 413);
+      p.photoId = p.id; await photos.set(p.id, buf);
+    }
+    p.createdAt = new Date().toISOString();
+    await store.setJSON(p.id, p);
+    return json(admin ? p : { ok: true, pending: true }, 201);
+  }
+
+  if (!admin) return json({ error: "Staff key required" }, 401);
+
+  if (req.method === "PATCH" && id) {
+    const p = await store.get(id, { type: "json" });
+    if (!p) return json({ error: "Not found" }, 404);
+    const b = await req.json().catch(() => ({}));
+    const next = build(b, p);
+    if (p.kind === "business" && ["active", "pending", "closed"].includes(b.status)) next.status = b.status;
+    if (typeof b.photo === "string" && b.photo.startsWith("data:image/jpeg;base64,")) {
+      const buf = Buffer.from(b.photo.split(",")[1], "base64");
+      if (buf.length <= 2_500_000) { next.photoId = id; await photos.set(id, buf); }
+    }
+    next.updatedAt = new Date().toISOString();
+    await store.setJSON(id, next);
+    return json(next);
+  }
+
+  if (req.method === "DELETE" && id) {
+    await store.delete(id); await photos.delete(id);
+    return json({ ok: true });
+  }
+  return json({ error: "Method not allowed" }, 405);
+};
+
+export const config = { path: ["/api/places", "/api/places/:id"] };

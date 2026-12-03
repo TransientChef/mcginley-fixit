@@ -33,3 +33,10 @@ The last item type is remembered, so a run of trash cans is one tap each. Needs 
 One time: Report Desk → enter key → **Make map items editable** (tap twice). Copies the 74 lights, 9 banners and 5 planters from the My Maps file into the site database with the same icons. Safe to run again; it skips what's already copied.
 After that, open the map in staff mode (`/#staff`), tap any item: change its condition, **Move** (drag it, saves on release), or **Remove**.
 New items: **+ Map an asset** in staff mode.
+
+## Shop Local directory and vacant storefronts
+- **Shop local** (public): every active business, searchable by name and category. "Add your business" lets owners submit a listing; it waits for SID approval on the Report Desk.
+- **Spaces for lease** (public): only vacancies marked "Advertise publicly", showing headline, size, use, asking rent and the public leasing contact.
+- **Staff**: in `/#staff`, tap **+ Storefront** to add a business or vacant storefront (GPS or tap the map; address fills in). Tap any storefront → **Edit**.
+- **Report Desk → Storefronts**: approve or reject listings ("Approve all"), and track each vacancy: status (Vacant, Owner outreach, Leasing, Filled), advertise on/off, owner/landlord contact and outreach log (never public). Copy the vacancy list as CSV.
+- **Import storefronts (OpenStreetMap)**: one-time pull of named shops, restaurants and services inside the district (as listings to review) plus anything OSM marks vacant. Safe to rerun. OSM data is © OpenStreetMap contributors (ODbL).
