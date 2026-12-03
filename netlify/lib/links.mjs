@@ -36,18 +36,21 @@ const FIXES = [
 
 export async function linksOnce() {
   const meta = getStore("meta");
-  if (await meta.get("seed-links-v3")) return;
+  if (await meta.get("seed-links-v4")) return;
   const store = getStore("places");
   const { blobs } = await store.list();
   const now = new Date().toISOString();
   for (const { key } of blobs) {
     const p = await store.get(key, { type: "json" });
     if (!p || p.kind !== "business") continue;
-    const fx = FIXES.find((f) => f.m.test(p.name || ""));
-    if (!fx) continue;
+    const name0 = p.name || "";
+    const fxs = FIXES.filter((f) => f.m.test(name0));
+    if (!fxs.length) continue;
     let changed = false;
-    for (const [k, v] of Object.entries(fx.fill || {})) if (!p[k] || (k === "address" && /^mcginley square$/i.test(p[k]))) { p[k] = v; changed = true; }
-    for (const [k, v] of Object.entries(fx.force || {})) if (p[k] !== v) { p[k] = v; changed = true; }
+    for (const fx of fxs) {
+      for (const [k, v] of Object.entries(fx.fill || {})) if (!p[k] || (k === "address" && /^mcginley square$/i.test(p[k]))) { p[k] = v; changed = true; }
+      for (const [k, v] of Object.entries(fx.force || {})) if (p[k] !== v) { p[k] = v; changed = true; }
+    }
     if (changed) { p.updatedAt = now; await store.setJSON(key, p); }
   }
   const all = (await Promise.all(blobs.map((b) => store.get(b.key, { type: "json" })))).filter(Boolean);
@@ -57,5 +60,5 @@ export async function linksOnce() {
     await store.setJSON("add-wang-wang", { id: "add-wang-wang", kind: "business", status: "active", name: "Wang Wang", category: "Food", address: "715A Bergen Ave",
       blurb: "Chinese takeout: lo mein, dumplings, orange chicken.", website: "https://wangwangnj.com", phone: "(201) 333-1688", lat, lng, source: "Staff", createdAt: now }, { onlyIfNew: true });
   }
-  await meta.set("seed-links-v3", now);
+  await meta.set("seed-links-v4", now);
 }
