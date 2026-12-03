@@ -1,0 +1,62 @@
+[
+ {
+  "address": "711 Montgomery St",
+  "headline": "Ground-floor retail in a new 17-story building, between Orchard and Bergen",
+  "ptype": "Storefront",
+  "sqft": "1,131-2,714",
+  "use": "Retail",
+  "asking": "Rent on request",
+  "contact": "See listing",
+  "link": "https://www.crexi.com/lease/properties/853036/new-jersey-711-montgomery-street-jersey-city-nj-07306",
+  "listed": true,
+  "status": "leasing",
+  "lat": 40.72434,
+  "lng": -74.06722,
+  "outreach": "Found online 12/3/2026 (Crexi, updated Nov 30 2026; also Grid CRE). 2 spaces, divisible."
+ },
+ {
+  "address": "99 Storms Ave",
+  "headline": "Ground-floor retail space off Bergen Ave, divisible",
+  "ptype": "Storefront",
+  "sqft": "1,000-6,150",
+  "use": "Retail",
+  "asking": "Rent on request",
+  "contact": "David Greenman, Silbert Realty",
+  "link": "https://www.loopnet.com/Listing/99-Storms-Ave-Jersey-City-NJ/34871683/",
+  "listed": true,
+  "status": "leasing",
+  "lat": 40.7237,
+  "lng": -74.0685,
+  "outreach": "Found online 12/3/2026 (LoopNet, active)."
+ },
+ {
+  "address": "872 Bergen Ave",
+  "headline": "5,400 sq ft open retail space with 16 ft ceilings, near Journal Square",
+  "ptype": "Storefront",
+  "sqft": "5,400 (divisible)",
+  "use": "Retail",
+  "asking": "Rent on request",
+  "contact": "See listing",
+  "link": "https://www.crexi.com/lease/properties/967141/new-jersey-872-bergen-avenue",
+  "listed": true,
+  "status": "leasing",
+  "lat": 40.72915,
+  "lng": -74.06595,
+  "outreach": "Found online 12/3/2026 (Crexi, updated Nov 2 2026). Just north of the SID line. Seeking retail, grocer, medical, restaurant or office."
+ },
+ {
+  "address": "664 Bergen Ave",
+  "headline": "FOR SALE: storefront building with a dry cleaner and two 3-bedroom apartments",
+  "ptype": "Storefront",
+  "sqft": "5,000 building",
+  "use": "Mixed",
+  "asking": "$2,300,000 (for sale)",
+  "contact": "Ken Choi, KNC Realty",
+  "link": "https://www.loopnet.com/Listing/664-Bergen-Ave-Jersey-City-NJ/40110712/",
+  "listed": true,
+  "status": "leasing",
+  "lat": 40.72271,
+  "lng": -74.07089,
+  "outreach": "Found online 12/3/2026 (LoopNet, active). For sale, not for lease. Just south of the SID line. Bergen Dry Cleaners operates here."
+ }
+]

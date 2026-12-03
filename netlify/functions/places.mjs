@@ -2,6 +2,7 @@ import { getStore } from "@netlify/blobs";
 import { linksOnce } from "../lib/links.mjs";
 import FOUND from "../seed/listings.json";
 import FOUND2 from "../seed/listings-2.json";
+import FOUND3 from "../seed/listings-3.json";
 
 // Lease listings found online: look up each address once (max ~5 per visit, 1 per second) and add it.
 // One-time cleanup: the OpenStreetMap import ran twice (once before the staff key worked), leaving
@@ -58,6 +59,11 @@ async function listingsOnce(store, list = FOUND, key = "seed-listings-v1") {
   for (const x of list) {
     const id = "found-" + x.address.toLowerCase().replace(/[^a-z0-9]/g, "");
     if (await store.get(id)) continue;
+    if (x.lat) {
+      const p = build({ ...x, kind: "vacancy" });
+      Object.assign(p, { id, source: "Found online", status: x.status || "leasing", listed: !!x.listed, createdAt: new Date().toISOString() });
+      await store.setJSON(id, p, { onlyIfNew: true }); continue;
+    }
     if (looked >= 5) return; // finish on a later visit
     if (looked) await new Promise((r) => setTimeout(r, 1100));
     looked++;
@@ -150,6 +156,7 @@ export default async (req, context) => {
     await ownConceptsOnce(store);
     await listingsOnce(store);
     await listingsOnce(store, FOUND2, "seed-listings-v2");
+    await listingsOnce(store, FOUND3, "seed-listings-v3");
     await linksOnce();
     const { blobs } = await store.list();
     const all = (await Promise.all(blobs.map((b) => store.get(b.key, { type: "json" })))).filter(Boolean);

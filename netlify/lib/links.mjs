@@ -195,7 +195,7 @@ const ADD2 = [
 
 export async function linksOnce() {
   const meta = getStore("meta");
-  if (await meta.get("seed-links-v13")) return;
+  if (await meta.get("seed-links-v14")) return;
   const store = getStore("places");
   const { blobs } = await store.list();
   const now = new Date().toISOString();
@@ -205,6 +205,15 @@ export async function linksOnce() {
     if (p && p.kind === "vacancy" && /^713 bergen/i.test(p.address || "") && (p.listed || p.status !== "filled")) {
       p.listed = false; p.status = "filled"; p.updatedAt = now;
       p.outreach = ((p.outreach ? p.outreach + "\n" : "") + "Dec 3 2026: filled. Marty's and Sabor de Mi Pueblo are open at 713 Bergen.").slice(0, 2000);
+      await store.setJSON(key, p); continue;
+    }
+    if (p && p.kind === "vacancy" && /^712-714 bergen/i.test(p.address || "") && p.listed) {
+      p.listed = false; p.updatedAt = now;
+      p.outreach = ((p.outreach ? p.outreach + "\n" : "") + "Dec 3 2026: LoopNet says no longer advertised. Hidden until confirmed.").slice(0, 2000);
+      await store.setJSON(key, p); continue;
+    }
+    if (p && p.kind === "vacancy" && /^55 jordan/i.test(p.address || "") && !/loopnet/.test(p.link || "")) {
+      p.link = "https://www.loopnet.com/Listing/55-Jordan-Ave-Jersey-City-NJ/41721479/"; p.contact = "Kevin Oliveira or Natalia Rawska, SERHANT NJ"; p.sqft = "1,836-3,701 (2 spaces)"; p.updatedAt = now;
       await store.setJSON(key, p); continue;
     }
     const PIN = { "712-714 bergen ave": [40.72452, -74.06962], "706-710 bergen ave": [40.72400, -74.06978] };
@@ -236,5 +245,5 @@ export async function linksOnce() {
     await store.setJSON("add-wang-wang", { id: "add-wang-wang", kind: "business", status: "active", name: "Wang Wang", category: "Food", address: "715A Bergen Ave",
       blurb: "Chinese takeout: lo mein, dumplings, orange chicken.", website: "https://wangwangnj.com", phone: "(201) 333-1688", lat, lng, source: "Staff", createdAt: now }, { onlyIfNew: true });
   }
-  await meta.set("seed-links-v13", now);
+  await meta.set("seed-links-v14", now);
 }
