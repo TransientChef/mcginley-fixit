@@ -142,6 +142,9 @@ const ADD2 = [
   ["Yam Smoke Shop", "Shopping", "687 Montgomery St", 40.7244245, -74.0665339],
   ["Storms Smoke", "Shopping", "124 Storms Ave", 40.7245401, -74.0683536],
   // Schools, childcare, churches, doctors, tax and insurance: Google Maps sweep Dec 3 2026
+  ["Bergen Bark & Bath", "Services", "729 Bergen Ave", 40.7248708, -74.0694431, "Dog grooming and pet supplies."],
+  ["Paws & Tales Doggy Playgroup", "Services", "763 Montgomery St", 40.7255212, -74.0689802, "Dog day care."],
+  ["Rimini Gelato", "Café & bakery", "725 Bergen Ave", 40.724678, -74.069691, "Gelato."],
   ["Sweet Dreams Academy", "Community", "661 Montgomery St", 40.7238069, -74.0650587, "Day care and pre-K at Evangelismos Greek Orthodox Church."],
   ["Hudson Sprouts Academy", "Community", "769 Montgomery St", 40.7255214, -74.0692121, "Day care center."],
   ["Little Bergen Academy", "Community", "203 Academy St", 40.7274652, -74.0635469, "Preschool."],
@@ -192,7 +195,7 @@ const ADD2 = [
 
 export async function linksOnce() {
   const meta = getStore("meta");
-  if (await meta.get("seed-links-v12")) return;
+  if (await meta.get("seed-links-v13")) return;
   const store = getStore("places");
   const { blobs } = await store.list();
   const now = new Date().toISOString();
@@ -233,5 +236,5 @@ export async function linksOnce() {
     await store.setJSON("add-wang-wang", { id: "add-wang-wang", kind: "business", status: "active", name: "Wang Wang", category: "Food", address: "715A Bergen Ave",
       blurb: "Chinese takeout: lo mein, dumplings, orange chicken.", website: "https://wangwangnj.com", phone: "(201) 333-1688", lat, lng, source: "Staff", createdAt: now }, { onlyIfNew: true });
   }
-  await meta.set("seed-links-v12", now);
+  await meta.set("seed-links-v13", now);
 }
