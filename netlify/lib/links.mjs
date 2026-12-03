@@ -16,6 +16,25 @@ const FIXES = [
   { m: /^the wanderer/i, force: { address: "53 Baldwin Ave", lat: 40.7236038, lng: -74.064489 } },
   { m: /^one world pizza/i, force: { address: "49 Baldwin Ave", lat: 40.7235207, lng: -74.0645296 } },
   { m: /^our hero/i, fill: { blurb: "Old-school sub shop. Cash only." }, force: { phone: "(862) 703-9841" } },
+  // Non-food categories checked against Google Maps, Dec 3 2026
+  { m: /^(kim'?s beauty|tony mini|pyramid food|better way|exclusiva|hudson florist|mario.?s shoes|k&k$|al armir|new mini market)/i, force: { status: "closed" } },
+  { m: /^alexey barber/i, force: { name: "Jersey Boys Barbershop", address: "729 Montgomery St" } },
+  { m: /^four fitness/i, force: { name: "C4 Fitness JC", address: "667 Montgomery St" } },
+  { m: /^franklin towing/i, force: { name: "Franklin Auto Service & Tire", address: "194 Fairmount Ave" } },
+  { m: /^food shop$/i, force: { name: "Montgomery Food Shop", address: "644 Montgomery St" } },
+  { m: /^bergen$/i, force: { name: "Bergen Supermarket", address: "692 Bergen Ave" } },
+  { m: /^montgomery food market/i, force: { name: "Montgomery Food Mart", address: "673 Montgomery St" } },
+  { m: /^royal$/i, force: { name: "Royal Liquor & Deli", address: "730 Bergen Ave" } },
+  { m: /^pastore$/i, force: { name: "Pastore Wines & Liquors", address: "665 Montgomery St" } },
+  { m: /^javier deli/i, force: { address: "508 Mercer St" } },
+  { m: /^t b liquors/i, force: { address: "368 Summit Ave" } },
+  { m: /^lucky farmers/i, force: { address: "716 Bergen Ave" } },
+  { m: /^d.mizael/i, force: { name: "D'Mizael Sensacion" } },
+  { m: /^new horizon$/i, force: { name: "New Horizon Pharmacy", address: "711 Bergen Ave" } },
+  { m: /^bergen fruit$/i, force: { name: "Bergen Fruits & Vegetables" } },
+  { m: /^tom.s tub$/i, force: { name: "Tom's Tub Laundromat" } },
+  { m: /^metro by t-mobile/i, force: { address: "759 Bergen Ave" } },
+  { m: /^toy & game land/i, force: { address: "757 Bergen Ave" } },
   // Checked against Google Maps, Dec 3 2026
   { m: /^anita/i, force: { status: "closed" } },
   { m: /^santa maria/i, force: { status: "closed" } },
@@ -59,9 +78,71 @@ const ADD = [
   ["Root & Nectar Café", "Café & bakery", "201 Monticello Ave", 40.721629, -74.0701428, "Plant-based café."],
 ];
 
+// Open businesses found on Google Maps around the square, Dec 3 2026 (non-food).
+const ADD2 = [
+  ["M S Grocery", "Grocery & market", "733 Montgomery St", 40.724937, -74.067908],
+  ["Elmalek Market", "Grocery & market", "711 Montgomery St", 40.7243384, -74.0672218],
+  ["Al Prince Market", "Grocery & market", "737 Bergen Ave", 40.7249684, -74.0690183],
+  ["Harmony Mini Market & Deli", "Grocery & market", "", 40.7238406, -74.0681333],
+  ["Sub Hub Market & Grill", "Grocery & market", "732 Bergen Ave", 40.7248343, -74.0687853],
+  ["Good Point Mini Market & Deli", "Grocery & market", "662 Bergen Ave", 40.722674, -74.070975],
+  ["Summit Food Market", "Grocery & market", "197 Summit Ave", 40.7218939, -74.0659558],
+  ["Summit Grocery Market", "Grocery & market", "327 Summit Ave", 40.7267219, -74.0639644],
+  ["Baldwin Fruit & Grocery", "Grocery & market", "110 Baldwin Ave", 40.7258348, -74.0624811],
+  ["Beacon Deli", "Grocery & market", "4 Beacon Way", 40.722502, -74.0637038],
+  ["La Perfecta Supermarket", "Grocery & market", "195 Monticello Ave", 40.7213663, -74.070299],
+  ["Luchi's Mini Mart", "Grocery & market", "370 Summit Ave", 40.7281804, -74.062869],
+  ["Convenient Shop", "Grocery & market", "", 40.723603, -74.070218],
+  ["Honeybees Sweets JC", "Café & bakery", "682 Bergen Ave", 40.7233978, -74.0702653],
+  ["Joeycakes", "Café & bakery", "100 Clifton Pl", 40.7211605, -74.0643051],
+  ["Plate of Cake", "Café & bakery", "364 Summit Ave", 40.7279404, -74.0631225],
+  ["Crumbly Cookies Co.", "Café & bakery", "364 Summit Ave", 40.72797, -74.06308],
+  ["Inner City Hair Studio", "Health & beauty", "779 Bergen Ave", 40.7260242, -74.0678642],
+  ["El Barber Cuts", "Health & beauty", "221 Monticello Ave", 40.7224379, -74.06973],
+  ["Biscott Styles Barbershop", "Health & beauty", "381 Summit Ave", 40.728734, -74.062681],
+  ["Dominican Prestige Barbershop", "Health & beauty", "176 Monticello Ave", 40.7206135, -74.0704437],
+  ["Salon Santo Domingo", "Health & beauty", "266 Fairmount Ave", 40.7238601, -74.0690872],
+  ["Lisa's Hairzone", "Health & beauty", "699 Bergen Ave", 40.7241013, -74.0702322],
+  ["Imago Beauty Group", "Health & beauty", "673 Bergen Ave", 40.7233225, -74.0707574],
+  ["Monique's Techniques", "Health & beauty", "124 Storms Ave", 40.7246393, -74.0682676],
+  ["Daurin's Hair Salon & Spa", "Health & beauty", "785 Bergen Ave", 40.72616, -74.06786],
+  ["Viva Hair Salon", "Health & beauty", "297 Monticello Ave", 40.7240265, -74.0669367],
+  ["Dorka Hair Salon", "Health & beauty", "297 Monticello Ave", 40.7240419, -74.0668172],
+  ["Yaport Beauty Lounge", "Health & beauty", "297 Monticello Ave", 40.7240201, -74.0668908],
+  ["Kenia Hair Studio & Barbershop", "Health & beauty", "10 Jordan Ave", 40.7241526, -74.066277],
+  ["Our Urban Rose Hair Salon", "Health & beauty", "325 Summit Ave", 40.726637, -74.0641886],
+  ["Justina Beauty Salon", "Health & beauty", "380 Summit Ave", 40.7284574, -74.0625722],
+  ["Biscott Styles Hair Braiding", "Health & beauty", "383 Summit Ave", 40.7288255, -74.0626948],
+  ["Ms Lee Nails & Spa", "Health & beauty", "264 Fairmount Ave", 40.7238239, -74.0689546],
+  ["Lynda's Nail Salon", "Health & beauty", "791 Bergen Ave", 40.7265603, -74.0676546],
+  ["Ann-Nail Salon", "Health & beauty", "765 Bergen Ave", 40.7256301, -74.0680399],
+  ["Glossy Nails", "Health & beauty", "", 40.7262228, -74.070413],
+  ["Bergen Ave Drugs", "Health & beauty", "745 Bergen Ave", 40.725137, -74.068724],
+  ["Herbert's Drug & Surgical", "Health & beauty", "753 Bergen Ave", 40.7251963, -74.0684515],
+  ["Ahmar Pharmacy", "Health & beauty", "52 Orchard St", 40.724291, -74.0665758],
+  ["Jersey Meds Pharmacy", "Health & beauty", "15 Vroom St", 40.725729, -74.062502],
+  ["Court Rx Pharmacy", "Health & beauty", "372 Summit Ave", 40.7282327, -74.0628063],
+  ["The Hive Gym", "Fitness", "392 Summit Ave", 40.7288976, -74.0622087],
+  ["Fit4Blast", "Fitness", "217 Summit Ave", 40.7227424, -74.0659947],
+  ["MoFitness360", "Fitness", "130 Baldwin Ave", 40.7263283, -74.0619608],
+  ["Diamond Laundromat", "Services", "670 Bergen Ave", 40.7230546, -74.070634],
+  ["Chin Chin Laundromat & Cleaners", "Services", "759 Montgomery St", 40.7254514, -74.0688627],
+  ["Spins Laundromat", "Services", "580 Montgomery St", 40.723055, -74.0606473],
+  ["A2Z Wireless Center", "Services", "737 Montgomery St", 40.7250654, -74.0679711],
+  ["Boost Mobile", "Services", "791 Bergen Ave", 40.72667, -74.06756],
+  ["CFSC Checks Cashed", "Services", "755 Bergen Ave", 40.7253004, -74.0684332],
+  ["Summit Pack & Ship", "Services", "217 Summit Ave", 40.72278, -74.06603],
+  ["Dollar Ruby", "Shopping", "767 Bergen Ave", 40.7256875, -74.0680033],
+  ["Kwick Discount Center", "Shopping", "", 40.7229241, -74.0707805],
+  ["Grand Fanm Boutique", "Shopping", "221 Monticello Ave", 40.72247, -74.06977],
+  ["Prospect Street Press", "Shopping", "98 Jewett Ave", 40.7220016, -74.0709502],
+  ["Yam Smoke Shop", "Shopping", "687 Montgomery St", 40.7244245, -74.0665339],
+  ["Storms Smoke", "Shopping", "124 Storms Ave", 40.7245401, -74.0683536],
+];
+
 export async function linksOnce() {
   const meta = getStore("meta");
-  if (await meta.get("seed-links-v7")) return;
+  if (await meta.get("seed-links-v8")) return;
   const store = getStore("places");
   const { blobs } = await store.list();
   const now = new Date().toISOString();
@@ -88,11 +169,13 @@ export async function linksOnce() {
     if (changed) { p.updatedAt = now; await store.setJSON(key, p); }
   }
   const all = (await Promise.all(blobs.map((b) => store.get(b.key, { type: "json" })))).filter(Boolean);
+  const cs = all.filter((p) => p.kind === "business" && p.status === "active" && /central square supermarket/i.test(p.name || ""));
+  for (const d of cs.slice(1)) { d.status = "closed"; d.note = "Duplicate listing"; await store.setJSON(d.id, d); }
   const norm = (x) => String(x || "").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g, "");
-  for (const [name, category, address, lat, lng, blurb, website] of ADD) {
+  for (const [name, category, address, lat, lng, blurb, website] of [...ADD, ...ADD2]) {
     if (all.some((p) => p.kind === "business" && norm(p.name).startsWith(norm(name).slice(0, 10)))) continue;
     const id = "add-" + norm(name).slice(0, 40);
-    await store.setJSON(id, { id, kind: "business", status: "active", name, category, address, blurb, website: website || "", lat, lng, source: "Staff", createdAt: now }, { onlyIfNew: true });
+    await store.setJSON(id, { id, kind: "business", status: "active", name, category, address, blurb: blurb || "", website: website || "", lat, lng, source: "Staff", createdAt: now }, { onlyIfNew: true });
   }
   if (!all.some((p) => p.kind === "business" && /wang wang/i.test(p.name || ""))) {
     const marty = all.find((p) => p.kind === "business" && /^(marty|century one)/i.test(p.name || ""));
@@ -100,5 +183,5 @@ export async function linksOnce() {
     await store.setJSON("add-wang-wang", { id: "add-wang-wang", kind: "business", status: "active", name: "Wang Wang", category: "Food", address: "715A Bergen Ave",
       blurb: "Chinese takeout: lo mein, dumplings, orange chicken.", website: "https://wangwangnj.com", phone: "(201) 333-1688", lat, lng, source: "Staff", createdAt: now }, { onlyIfNew: true });
   }
-  await meta.set("seed-links-v7", now);
+  await meta.set("seed-links-v8", now);
 }
