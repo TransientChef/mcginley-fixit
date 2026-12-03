@@ -475,6 +475,8 @@ const ERAS = [
   { y: "1893", t: "The Fourth Regiment Armory", ph: { q: ["Fourth Regiment Armory Jersey City", "4th Regiment Armory Jersey City"], need: ["armory"], cap: "The Fourth Regiment Armory at Bergen Avenue and Mercer Street." }, p: [
     "The Tuers family farm near Bergen Avenue and Montgomery Street gave way to a castle. The Fourth Regiment Armory, a fortress-style Romanesque building for the New Jersey National Guard, went up on the corner of Bergen Avenue and Mercer Street.",
     "Fire gutted it in 1927. Its entrance arch was saved and moved to Pershing Field in the Heights, where it still stands. Hudson Catholic Regional High School sits on the old armory site today." ] },
+  { y: "1890s", t: "Horsecars up Bergen Hill", ph: { f: "Jersey City and Bergen horse drawn tram in Electric Railway Gazette (1895) (14574666959).jpg", cap: "A Jersey City & Bergen Railroad horsecar, drawn for the Electric Railway Gazette in 1895." }, p: [
+    "Before electric trolleys, streetcars here were pulled by horses. The Jersey City & Bergen Railroad's cars connected downtown with Bergen, the old village on top of the ridge. Electric trolleys took over in the 1890s." ] },
   { y: "1894", t: "Borden's Condensed Milk Factory", p: [
     "The brick factory at 641 Montgomery Street was built for Borden's condensed milk. More than 130 years later it's still working: today it houses Café Alyce, The Wanderer and One World Pizza." ] },
   { y: "1912", t: "St. Aedan's and Father McGinley", ph: { src: "/history/st-aedans-church-postcard.jpg", w: 476, h: 300, cap: "St. Aedan's Church on a linen-era postcard, probably 1930s to 1940s.", cred: "Postcard published without a copyright notice; public domain in the US." }, p: [
@@ -483,6 +485,9 @@ const ERAS = [
   { y: "1910s", t: "The trolley shelter", ph: { src: "/history/mcginley-square-trolley-shelter-early-1900s.jpg", w: 590, h: 327, cap: "The tile-roofed trolley shelter in the middle of the square, early 1900s.", cred: "Early postcard view, public domain in the US." }, p: [
     "For decades the middle of the square held a small trolley waiting station with a low tiled roof, where streetcar lines on Bergen Avenue and Montgomery Street met. It outlived the trolleys: photos from the 1950s show it still standing with \"McGinley Square\" lettered on its side, years before the name was made official.",
     "The square was more than a stop. It was a storage and maintenance hub for the city's trolley system, where streetcars were parked and serviced overnight." ] },
+  { y: "1911", t: "The car barn on Montgomery Street", ph: { src: "https://tile.loc.gov/image-services/iiif/service:gmd:gmd381m:g3814m:g3814hm:g3814hm_g05511191105:05511_05_1911-0031/pct:14,40,40,26/1000,/0/default.jpg", w: 1000, h: 951, cap: "Sanborn fire-insurance map, 1911: the Public Service Railway street car barn on Montgomery Street between Tuers and Jordan Avenues.", cred: "Library of Congress, Geography and Map Division, Sanborn Maps Collection. Public domain." }, p: [
+    "The 1911 Sanborn map shows the whole block of Montgomery Street between Tuers and Jordan Avenues, the block next to today's armory, filled by Public Service Railway's street car barns. The map labels a conductors' writing room, an employees' club and a sleeping room for the crews, plus a pipe shop and a store room for linemen.",
+    "The city's 2011 McGinley Square East plan puts Public Service's trolley storage and repair facilities at 700 and 711 Montgomery Street. When the trolleys gave way to buses in the 1930s, the barns went with them." ] },
   { y: "1924", t: "The YMCA on Bergen Avenue", p: [
     "Members of Grace Van Vorst Church, who had started the Jersey City YMCA back in the 1850s, built the Y's home on Bergen Avenue in 1924." ] },
   { y: "1931", t: "Margaret Hague Maternity Hospital", ph: { q: ["Jersey City Medical Center", "Margaret Hague Maternity Hospital", "Beacon Jersey City"], need: ["medical|hague|beacon"], cap: "The Art Deco towers of the old Jersey City Medical Center, now The Beacon." }, p: [
@@ -508,6 +513,9 @@ const ERAS = [
 ];
 
 const HIST_SOURCES = [
+  ["Library of Congress: Sanborn map, Hudson County vol. 5 (Jersey City), 1911, sheet 31", "https://www.loc.gov/item/sanborn05511_016/"],
+  ["City of Jersey City: McGinley Square East Redevelopment Plan (2011)", "https://data.jerseycitynj.gov/api/datasets/1.0/mcginley-square-east-redevelopment-plan/attachments/mcginley_square_east_redevelopment_plan_pdf/"],
+  ["Wikimedia Commons: Jersey City & Bergen horsecar, Electric Railway Gazette (1895)", "https://commons.wikimedia.org/wiki/File:Jersey_City_and_Bergen_horse_drawn_tram_in_Electric_Railway_Gazette_(1895)_(14574666959).jpg"],
   ["New Jersey Future, 2012 Smart Growth Award: McGinley Square", "https://www.njfuture.org/?p=7718"],
   ["New Jersey State Library: McGinley Square", "https://dspace.njstatelib.org/items/3fece064-b9e7-4075-be0f-1785dc7f10b2"],
   ["St. Aedan's parish history (Healthier JC)", "https://www.healthierjc.com/partners/st-aedans-the-saint-peters-university-church-jesuit-university-and-parish"],
