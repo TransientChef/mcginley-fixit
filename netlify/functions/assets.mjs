@@ -1,0 +1,79 @@
+import { getStore } from "@netlify/blobs";
+
+// Field-mapped assets (trash cans, planters, benches...). Staff add them on a walk.
+const TYPES = [
+  "Trash can", "Recycling bin", "Compactor (Big Belly)", "Planter", "Tree pit", "Bench",
+  "Bike rack", "Banner pole", "Street light", "Camera", "Mural / art", "Other",
+];
+const CONDITIONS = ["Good", "Needs attention", "Damaged", "Missing"];
+
+const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json" } });
+const clip = (v, n) => (typeof v === "string" ? v.trim().slice(0, n) : "");
+const isAdmin = (req) => !!process.env.ADMIN_KEY && req.headers.get("x-admin-key") === process.env.ADMIN_KEY;
+
+export default async (req, context) => {
+  const store = getStore("assets");
+  const photos = getStore("photos");
+  const id = context.params?.id;
+
+  if (req.method === "GET") {
+    const { blobs } = await store.list();
+    const all = (await Promise.all(blobs.map((b) => store.get(b.key, { type: "json" })))).filter(Boolean);
+    return json(all);
+  }
+  if (!isAdmin(req)) return json({ error: "Staff key required" }, 401);
+
+  if (req.method === "POST" && !id) {
+    const b = await req.json().catch(() => null);
+    if (!b) return json({ error: "Bad request" }, 400);
+    const lat = Number(b.lat), lng = Number(b.lng);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return json({ error: "No location" }, 400);
+    const aid = "a-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6);
+    let photoId = null;
+    if (typeof b.photo === "string" && b.photo.startsWith("data:image/jpeg;base64,")) {
+      const buf = Buffer.from(b.photo.split(",")[1], "base64");
+      if (buf.length > 2_500_000) return json({ error: "Photo too large" }, 413);
+      photoId = aid;
+      await photos.set(photoId, buf);
+    }
+    const a = {
+      id: aid,
+      type: TYPES.includes(b.type) ? b.type : "Other",
+      condition: CONDITIONS.includes(b.condition) ? b.condition : "Good",
+      note: clip(b.note, 300),
+      address: clip(b.address, 120),
+      pole: clip(b.pole, 30).toUpperCase(),
+      lat: Math.round(lat * 1e6) / 1e6,
+      lng: Math.round(lng * 1e6) / 1e6,
+      accuracy: Number.isFinite(Number(b.accuracy)) ? Math.round(Number(b.accuracy)) : null,
+      photoId,
+      createdAt: new Date().toISOString(),
+    };
+    await store.setJSON(aid, a);
+    return json(a, 201);
+  }
+
+  if (req.method === "PATCH" && id) {
+    const a = await store.get(id, { type: "json" });
+    if (!a) return json({ error: "Not found" }, 404);
+    const b = await req.json().catch(() => ({}));
+    if (TYPES.includes(b.type)) a.type = b.type;
+    if (CONDITIONS.includes(b.condition)) a.condition = b.condition;
+    if (typeof b.note === "string") a.note = clip(b.note, 300);
+    if (typeof b.address === "string") a.address = clip(b.address, 120);
+    if (typeof b.pole === "string") a.pole = clip(b.pole, 30).toUpperCase();
+    if (Number.isFinite(Number(b.lat)) && Number.isFinite(Number(b.lng))) { a.lat = Number(b.lat); a.lng = Number(b.lng); }
+    a.updatedAt = new Date().toISOString();
+    await store.setJSON(id, a);
+    return json(a);
+  }
+
+  if (req.method === "DELETE" && id) {
+    await store.delete(id);
+    await photos.delete(id);
+    return json({ ok: true });
+  }
+  return json({ error: "Method not allowed" }, 405);
+};
+
+export const config = { path: ["/api/assets", "/api/assets/:id"] };

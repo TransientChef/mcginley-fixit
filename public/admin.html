@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>SID Report Desk</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:15px/1.45 Inter,system-ui,sans-serif;color:#1d1a17;background:#faf8f5}
+header{background:#8a2b1d;color:#fff;padding:14px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+h1{font:800 20px Archivo,sans-serif;margin:0;flex:1}
+main{padding:16px;max-width:1240px;margin:auto}
+input,select,textarea,button{font:15px Inter,sans-serif;border-radius:8px;border:1px solid #cfc8bf;padding:8px 10px;min-height:40px;background:#fff;color:inherit}
+button{cursor:pointer;background:#1d1a17;color:#fff;border:0;font-weight:600}
+button.del{background:#fff;color:#d62d20;border:1px solid #d62d20}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.stat{background:#fff;border:1px solid #e4dfd8;border-radius:10px;padding:8px 14px;cursor:pointer}
+.stat b{font:800 22px Archivo,sans-serif;display:block}
+.stat.on{outline:3px solid #1d1a17}
+.card{display:grid;grid-template-columns:120px minmax(0,1fr) 260px;gap:14px;background:#fff;border:1px solid #e4dfd8;border-radius:12px;padding:12px;margin-bottom:10px}
+.card img{width:120px;height:120px;object-fit:cover;border-radius:8px}
+.noimg{width:120px;height:120px;border-radius:8px;background:#eee;display:grid;place-items:center;color:#999;font-size:13px}
+.card h3{margin:0 0 4px;font-size:16px}
+.muted{color:#6b645c;font-size:13px}
+.side{display:flex;flex-direction:column;gap:6px}
+textarea{min-height:60px}
+@media(max-width:760px){.card{grid-template-columns:90px minmax(0,1fr)}.card img,.noimg{width:90px;height:90px}.side{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header><h1>SID Report Desk</h1>
+  <input id="key" type="password" placeholder="Admin key" aria-label="Admin key"><button id="go">Load</button>
+  <button id="csv">Copy CSV</button>
+</header>
+<main>
+  <div class="stats" id="stats"></div>
+  <div id="out" class="muted">Enter the admin key to load reports.</div>
+</main>
+<script>
+{
+const ST = ["new","acknowledged","in progress","resolved","referred to city"];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = id => document.getElementById(id);
+let all = [], filter = "open";
+try { $("key").value = sessionStorage.getItem("sidKey") || ""; } catch {}
+const hdr = () => ({ "x-admin-key": $("key").value, "content-type": "application/json" });
+
+async function load() {
+  try { sessionStorage.setItem("sidKey", $("key").value); } catch {}
+  const r = await fetch("/api/reports", { headers: hdr() });
+  all = await r.json();
+  if (all.length && !all[0].contact && all.some(x => !x.contact)) $("out").textContent = "Key not accepted: showing public view only.";
+  render();
+}
+function render() {
+  const counts = { open: all.filter(r => r.status !== "resolved").length, all: all.length };
+  ST.forEach(s => counts[s] = all.filter(r => r.status === s).length);
+  $("stats").innerHTML = Object.entries(counts).map(([k, v]) => `<div class="stat${k === filter ? " on" : ""}" data-f="${k}"><b>${v}</b>${k}</div>`).join("");
+  const rows = all.filter(r => filter === "all" ? true : filter === "open" ? r.status !== "resolved" : r.status === filter);
+  $("out").innerHTML = rows.length ? rows.map(r => `<div class="card" data-id="${esc(r.id)}">
+    ${r.photoId ? `<a href="/api/photo/${encodeURIComponent(r.photoId)}" target="_blank" rel="noopener"><img src="/api/photo/${encodeURIComponent(r.photoId)}" alt=""></a>` : `<div class="noimg">No photo</div>`}
+    <div><h3>${esc(r.category)}</h3>
+      <div class="muted">${new Date(r.createdAt).toLocaleString()}${r.asset ? " · " + esc(r.asset) : ""}</div>
+      <p>${esc(r.description)}</p>
+      <div class="muted">${esc(r.address)} <a href="https://www.google.com/maps?q=${r.lat},${r.lng}" target="_blank" rel="noopener">Open in Google Maps</a></div>
+      ${r.contact && (r.contact.name || r.contact.email || r.contact.phone) ? `<div class="muted">Reporter: ${esc([r.contact.name, r.contact.email, r.contact.phone].filter(Boolean).join(" · "))}</div>` : ""}
+    </div>
+    <div class="side"><select class="st">${ST.map(s => `<option${s === r.status ? " selected" : ""}>${s}</option>`).join("")}</select>
+      <textarea class="note" placeholder="Public note (shows on the map)">${esc(r.note)}</textarea>
+      <button class="save">Save</button><button class="del">Delete</button></div>
+  </div>`).join("") : `<p class="muted">Nothing here.</p>`;
+}
+$("stats").onclick = e => { const s = e.target.closest("[data-f]"); if (s) { filter = s.dataset.f; render(); } };
+$("out").onclick = async e => {
+  const card = e.target.closest(".card"); if (!card) return; const id = card.dataset.id;
+  if (e.target.classList.contains("save")) {
+    e.target.textContent = "Saving…";
+    const r = await fetch("/api/reports/" + encodeURIComponent(id), { method: "PATCH", headers: hdr(), body: JSON.stringify({ status: card.querySelector(".st").value, note: card.querySelector(".note").value }) });
+    if (r.ok) { const u = await r.json(); all = all.map(x => x.id === id ? u : x); render(); } else e.target.textContent = "Failed";
+  }
+  if (e.target.classList.contains("del")) {
+    if (e.target.dataset.armed !== "1") { e.target.dataset.armed = "1"; e.target.textContent = "Tap again to delete"; return; }
+    const r = await fetch("/api/reports/" + encodeURIComponent(id), { method: "DELETE", headers: hdr() });
+    if (r.ok) { all = all.filter(x => x.id !== id); render(); }
+  }
+};
+$("go").onclick = load;
+$("key").onkeydown = e => { if (e.key === "Enter") load(); };
+$("csv").onclick = async () => {
+  const cols = ["id","createdAt","status","category","description","address","asset","lat","lng","note"];
+  const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const text = [cols.join(","), ...all.map(r => cols.map(c => q(r[c])).join(","))].join("\n");
+  try { await navigator.clipboard.writeText(text); $("csv").textContent = "Copied"; } catch { $("csv").textContent = "Copy failed"; }
+};
+if ($("key").value) load();
+}
+</script>
+</body>
+</html>

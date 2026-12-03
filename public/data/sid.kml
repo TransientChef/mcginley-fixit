@@ -1,0 +1,2152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>Copy of McGinley Square SID</name>
+    <description>Infrastructure Audit</description>
+    <Style id="icon-ci-1-normal">
+      <IconStyle>
+        <scale>1.1</scale>
+        <Icon>
+          <href>images/icon-1.png</href>
+        </Icon>
+      </IconStyle>
+      <LabelStyle>
+        <scale>0</scale>
+      </LabelStyle>
+    </Style>
+    <Style id="icon-ci-1-highlight">
+      <IconStyle>
+        <scale>1.1</scale>
+        <Icon>
+          <href>images/icon-1.png</href>
+        </Icon>
+      </IconStyle>
+      <LabelStyle>
+        <scale>1.1</scale>
+      </LabelStyle>
+    </Style>
+    <StyleMap id="icon-ci-1">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#icon-ci-1-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#icon-ci-1-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="icon-ci-1-nodesc-normal">
+      <IconStyle>
+        <scale>1.1</scale>
+        <Icon>
+          <href>images/icon-1.png</href>
+        </Icon>
+      </IconStyle>
+      <LabelStyle>
+        <scale>0</scale>
+      </LabelStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <Style id="icon-ci-1-nodesc-highlight">
+      <IconStyle>
+        <scale>1.1</scale>
+        <Icon>
+          <href>images/icon-1.png</href>
+        </Icon>
+      </IconStyle>
+      <LabelStyle>
+        <scale>1.1</scale>
+      </LabelStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <StyleMap id="icon-ci-1-nodesc">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#icon-ci-1-nodesc-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#icon-ci-1-nodesc-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="icon-ci-2-nodesc-normal">
+      <IconStyle>
+        <scale>1.1</scale>
+        <Icon>
+          <href>images/icon-2.png</href>
+        </Icon>
+      </IconStyle>
+      <LabelStyle>
+        <scale>0</scale>
+      </LabelStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <Style id="icon-ci-2-nodesc-highlight">
+      <IconStyle>
+        <scale>1.1</scale>
+        <Icon>
+          <href>images/icon-2.png</href>
+        </Icon>
+      </IconStyle>
+      <LabelStyle>
+        <scale>1.1</scale>
+      </LabelStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <StyleMap id="icon-ci-2-nodesc">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#icon-ci-2-nodesc-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#icon-ci-2-nodesc-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="icon-ci-3-nodesc-normal">
+      <IconStyle>
+        <scale>1.1</scale>
+        <Icon>
+          <href>images/icon-3.png</href>
+        </Icon>
+      </IconStyle>
+      <LabelStyle>
+        <scale>0</scale>
+      </LabelStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <Style id="icon-ci-3-nodesc-highlight">
+      <IconStyle>
+        <scale>1.1</scale>
+        <Icon>
+          <href>images/icon-3.png</href>
+        </Icon>
+      </IconStyle>
+      <LabelStyle>
+        <scale>1.1</scale>
+      </LabelStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <StyleMap id="icon-ci-3-nodesc">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#icon-ci-3-nodesc-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#icon-ci-3-nodesc-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="icon-ci-4-nodesc-normal">
+      <IconStyle>
+        <scale>1.1</scale>
+        <Icon>
+          <href>images/icon-4.png</href>
+        </Icon>
+      </IconStyle>
+      <LabelStyle>
+        <scale>0</scale>
+      </LabelStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <Style id="icon-ci-4-nodesc-highlight">
+      <IconStyle>
+        <scale>1.1</scale>
+        <Icon>
+          <href>images/icon-4.png</href>
+        </Icon>
+      </IconStyle>
+      <LabelStyle>
+        <scale>1.1</scale>
+      </LabelStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <StyleMap id="icon-ci-4-nodesc">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#icon-ci-4-nodesc-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#icon-ci-4-nodesc-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="icon-ci-5-normal">
+      <IconStyle>
+        <scale>1.1</scale>
+        <Icon>
+          <href>images/icon-5.png</href>
+        </Icon>
+      </IconStyle>
+      <LabelStyle>
+        <scale>0</scale>
+      </LabelStyle>
+    </Style>
+    <Style id="icon-ci-5-highlight">
+      <IconStyle>
+        <scale>1.1</scale>
+        <Icon>
+          <href>images/icon-5.png</href>
+        </Icon>
+      </IconStyle>
+      <LabelStyle>
+        <scale>1.1</scale>
+      </LabelStyle>
+    </Style>
+    <StyleMap id="icon-ci-5">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#icon-ci-5-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#icon-ci-5-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="icon-ci-5-nodesc-normal">
+      <IconStyle>
+        <scale>1.1</scale>
+        <Icon>
+          <href>images/icon-5.png</href>
+        </Icon>
+      </IconStyle>
+      <LabelStyle>
+        <scale>0</scale>
+      </LabelStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <Style id="icon-ci-5-nodesc-highlight">
+      <IconStyle>
+        <scale>1.1</scale>
+        <Icon>
+          <href>images/icon-5.png</href>
+        </Icon>
+      </IconStyle>
+      <LabelStyle>
+        <scale>1.1</scale>
+      </LabelStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <StyleMap id="icon-ci-5-nodesc">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#icon-ci-5-nodesc-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#icon-ci-5-nodesc-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="icon-ci-6-normal">
+      <IconStyle>
+        <scale>1.1</scale>
+        <Icon>
+          <href>images/icon-6.png</href>
+        </Icon>
+      </IconStyle>
+      <LabelStyle>
+        <scale>0</scale>
+      </LabelStyle>
+    </Style>
+    <Style id="icon-ci-6-highlight">
+      <IconStyle>
+        <scale>1.1</scale>
+        <Icon>
+          <href>images/icon-6.png</href>
+        </Icon>
+      </IconStyle>
+      <LabelStyle>
+        <scale>1.1</scale>
+      </LabelStyle>
+    </Style>
+    <StyleMap id="icon-ci-6">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#icon-ci-6-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#icon-ci-6-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="icon-ci-6-nodesc-normal">
+      <IconStyle>
+        <scale>1.1</scale>
+        <Icon>
+          <href>images/icon-6.png</href>
+        </Icon>
+      </IconStyle>
+      <LabelStyle>
+        <scale>0</scale>
+      </LabelStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <Style id="icon-ci-6-nodesc-highlight">
+      <IconStyle>
+        <scale>1.1</scale>
+        <Icon>
+          <href>images/icon-6.png</href>
+        </Icon>
+      </IconStyle>
+      <LabelStyle>
+        <scale>1.1</scale>
+      </LabelStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <StyleMap id="icon-ci-6-nodesc">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#icon-ci-6-nodesc-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#icon-ci-6-nodesc-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="icon-ci-7-nodesc-normal">
+      <IconStyle>
+        <scale>1.1</scale>
+        <Icon>
+          <href>images/icon-7.png</href>
+        </Icon>
+      </IconStyle>
+      <LabelStyle>
+        <scale>0</scale>
+      </LabelStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <Style id="icon-ci-7-nodesc-highlight">
+      <IconStyle>
+        <scale>1.1</scale>
+        <Icon>
+          <href>images/icon-7.png</href>
+        </Icon>
+      </IconStyle>
+      <LabelStyle>
+        <scale>1.1</scale>
+      </LabelStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <StyleMap id="icon-ci-7-nodesc">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#icon-ci-7-nodesc-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#icon-ci-7-nodesc-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="line-FF5252-17469-nodesc-normal">
+      <LineStyle>
+        <color>ff5252ff</color>
+        <width>17.469</width>
+      </LineStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <Style id="line-FF5252-17469-nodesc-highlight">
+      <LineStyle>
+        <color>ff5252ff</color>
+        <width>26.2035</width>
+      </LineStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <StyleMap id="line-FF5252-17469-nodesc">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#line-FF5252-17469-nodesc-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#line-FF5252-17469-nodesc-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="line-FF5252-2744-nodesc-normal">
+      <LineStyle>
+        <color>ff5252ff</color>
+        <width>2.744</width>
+      </LineStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <Style id="line-FF5252-2744-nodesc-highlight">
+      <LineStyle>
+        <color>ff5252ff</color>
+        <width>4.116</width>
+      </LineStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <StyleMap id="line-FF5252-2744-nodesc">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#line-FF5252-2744-nodesc-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#line-FF5252-2744-nodesc-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="line-FF5252-2938-nodesc-normal">
+      <LineStyle>
+        <color>ff5252ff</color>
+        <width>2.938</width>
+      </LineStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <Style id="line-FF5252-2938-nodesc-highlight">
+      <LineStyle>
+        <color>ff5252ff</color>
+        <width>4.407</width>
+      </LineStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <StyleMap id="line-FF5252-2938-nodesc">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#line-FF5252-2938-nodesc-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#line-FF5252-2938-nodesc-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="line-FF5252-3325-nodesc-normal">
+      <LineStyle>
+        <color>ff5252ff</color>
+        <width>3.325</width>
+      </LineStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <Style id="line-FF5252-3325-nodesc-highlight">
+      <LineStyle>
+        <color>ff5252ff</color>
+        <width>4.9875</width>
+      </LineStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <StyleMap id="line-FF5252-3325-nodesc">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#line-FF5252-3325-nodesc-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#line-FF5252-3325-nodesc-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="line-FF5252-3519-nodesc-normal">
+      <LineStyle>
+        <color>ff5252ff</color>
+        <width>3.519</width>
+      </LineStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <Style id="line-FF5252-3519-nodesc-highlight">
+      <LineStyle>
+        <color>ff5252ff</color>
+        <width>5.2785</width>
+      </LineStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <StyleMap id="line-FF5252-3519-nodesc">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#line-FF5252-3519-nodesc-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#line-FF5252-3519-nodesc-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="line-FF5252-3713-nodesc-normal">
+      <LineStyle>
+        <color>ff5252ff</color>
+        <width>3.713</width>
+      </LineStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <Style id="line-FF5252-3713-nodesc-highlight">
+      <LineStyle>
+        <color>ff5252ff</color>
+        <width>5.5695</width>
+      </LineStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <StyleMap id="line-FF5252-3713-nodesc">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#line-FF5252-3713-nodesc-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#line-FF5252-3713-nodesc-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="line-FF5252-3906-nodesc-normal">
+      <LineStyle>
+        <color>ff5252ff</color>
+        <width>3.906</width>
+      </LineStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <Style id="line-FF5252-3906-nodesc-highlight">
+      <LineStyle>
+        <color>ff5252ff</color>
+        <width>5.859</width>
+      </LineStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <StyleMap id="line-FF5252-3906-nodesc">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#line-FF5252-3906-nodesc-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#line-FF5252-3906-nodesc-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="line-FF5252-4294-nodesc-normal">
+      <LineStyle>
+        <color>ff5252ff</color>
+        <width>4.294</width>
+      </LineStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <Style id="line-FF5252-4294-nodesc-highlight">
+      <LineStyle>
+        <color>ff5252ff</color>
+        <width>6.441</width>
+      </LineStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <StyleMap id="line-FF5252-4294-nodesc">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#line-FF5252-4294-nodesc-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#line-FF5252-4294-nodesc-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="line-FF5252-4488-nodesc-normal">
+      <LineStyle>
+        <color>ff5252ff</color>
+        <width>4.488</width>
+      </LineStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <Style id="line-FF5252-4488-nodesc-highlight">
+      <LineStyle>
+        <color>ff5252ff</color>
+        <width>6.732</width>
+      </LineStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <StyleMap id="line-FF5252-4488-nodesc">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#line-FF5252-4488-nodesc-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#line-FF5252-4488-nodesc-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="line-FF5252-5263-nodesc-normal">
+      <LineStyle>
+        <color>ff5252ff</color>
+        <width>5.263</width>
+      </LineStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <Style id="line-FF5252-5263-nodesc-highlight">
+      <LineStyle>
+        <color>ff5252ff</color>
+        <width>7.8945</width>
+      </LineStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <StyleMap id="line-FF5252-5263-nodesc">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#line-FF5252-5263-nodesc-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#line-FF5252-5263-nodesc-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Folder>
+      <name>Sid Boundary</name>
+      <Placemark>
+        <name>Line 1</name>
+        <styleUrl>#line-FF5252-3713-nodesc</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            -74.0609722,40.7235461,0
+            -74.0597598,40.7228387,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Line 3</name>
+        <styleUrl>#line-FF5252-2744-nodesc</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            -74.0597598,40.7228387,0
+            -74.059798,40.7224815,0
+            -74.0605651,40.721087,0
+            -74.062743,40.7218432,0
+            -74.0623622,40.7222457,0
+            -74.0620027,40.7226075,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Line 4</name>
+        <styleUrl>#line-FF5252-2938-nodesc</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            -74.0620027,40.7226075,0
+            -74.0641553,40.7232946,0
+            -74.0647347,40.7234816,0
+            -74.064917,40.7235345,0
+            -74.065491,40.7227092,0
+            -74.0654803,40.7226441,0
+            -74.0652014,40.7224937,0
+            -74.0653086,40.7223311,0
+            -74.0650565,40.722201,0
+            -74.0652604,40.7219896,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Line 5</name>
+        <styleUrl>#line-FF5252-3325-nodesc</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            -74.0652604,40.7219896,0
+            -74.0654588,40.7220784,0
+            -74.0656922,40.7218375,0
+            -74.0661549,40.7218701,0
+            -74.0661307,40.7219249,0
+            -74.0666377,40.721928,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Line 6</name>
+        <styleUrl>#line-FF5252-3519-nodesc</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            -74.0666377,40.721928,0
+            -74.0666996,40.7221856,0
+            -74.0662007,40.7221938,0
+            -74.066257,40.722582,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Line 7</name>
+        <styleUrl>#line-FF5252-2744-nodesc</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            -74.066257,40.722582,0
+            -74.0661722,40.7226652,0
+            -74.0664029,40.72327,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Line 8</name>
+        <styleUrl>#line-FF5252-2938-nodesc</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            -74.066396,40.7232797,0
+            -74.0664241,40.7234189,0
+            -74.0661291,40.7233478,0
+            -74.0660996,40.7234169,0
+            -74.0664657,40.7235378,0
+            -74.0664362,40.7236527,0
+            -74.0661224,40.7235388,0
+            -74.0660111,40.7237218,0
+            -74.0665663,40.7239454,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Line 9</name>
+        <styleUrl>#line-FF5252-3713-nodesc</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            -74.0665878,40.7239495,0
+            -74.0676527,40.7238,0
+            -74.0681596,40.7236638,0
+            -74.0682085,40.7236348,0
+            -74.068173,40.723526,0
+            -74.0681304,40.7233143,0
+            -74.0681837,40.7233075,0
+            -74.0682135,40.7233027,0
+            -74.0684392,40.7232565,0
+            -74.0685563,40.7232235,0
+            -74.0686349,40.7233608,0
+            -74.0690172,40.7231525,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Line 11</name>
+        <styleUrl>#line-FF5252-4488-nodesc</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            -74.0690172,40.7231525,0
+            -74.0690943,40.723037,0
+            -74.070025,40.7235533,0
+            -74.070261,40.723287,0
+            -74.0701859,40.7231711,0
+            -74.0706607,40.7227626,0
+            -74.0713393,40.723098,0
+            -74.0709852,40.7234151,0
+            -74.0711247,40.7234862,0
+            -74.0710577,40.723594,0
+            -74.0707894,40.7234659,0
+            -74.0707304,40.7236245,0
+            -74.0708002,40.7236732,0
+            -74.0705453,40.7240046,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Line 12</name>
+        <styleUrl>#line-FF5252-4294-nodesc</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            -74.0705453,40.7240046,0
+            -74.0705592,40.7241037,0
+            -74.0700523,40.7247907,0
+            -74.069886,40.7247115,0
+            -74.0698109,40.7248212,0
+            -74.0697143,40.7249208,0
+            -74.0692771,40.7256994,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Line 13</name>
+        <styleUrl>#line-FF5252-5263-nodesc</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            -74.0692993,40.725697,0
+            -74.0691411,40.7258088,0
+            -74.0688728,40.7262804,0
+            -74.0681969,40.7260812,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Line 14</name>
+        <styleUrl>#line-FF5252-4294-nodesc</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            -74.0681969,40.7260812,0
+            -74.0680601,40.7260791,0
+            -74.0679019,40.7264369,0
+            -74.0678595,40.7265229,0
+            -74.067783,40.7266611,0
+            -74.0673734,40.7265658,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Line 15</name>
+        <styleUrl>#line-FF5252-4488-nodesc</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            -74.0673734,40.7265658,0
+            -74.0672329,40.7267324,0
+            -74.0667528,40.7266246,0
+            -74.066616,40.7268137,0
+            -74.0661573,40.7266409,0
+            -74.0662995,40.7263706,0
+            -74.0665355,40.7264641,0
+            -74.0667313,40.7261327,0
+            -74.0664631,40.7260413,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Line 16</name>
+        <styleUrl>#line-FF5252-4294-nodesc</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            -74.0664631,40.7260413,0
+            -74.0668601,40.7255027,0
+            -74.065798,40.7251002,0
+            -74.0656129,40.7253706,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Line 17</name>
+        <styleUrl>#line-FF5252-4488-nodesc</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            -74.0656129,40.7253706,0
+            -74.0649198,40.7251289,0
+            -74.0647723,40.7254054,0
+            -74.0646302,40.7254379,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Line 16</name>
+        <styleUrl>#line-FF5252-3906-nodesc</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            -74.0646302,40.7254379,0
+            -74.0643565,40.7258861,0
+            -74.0645416,40.7259979,0
+            -74.0641902,40.7267906,0
+            -74.063533,40.7264268,0
+            -74.0638817,40.725882,0
+            -74.063871,40.7257702,0
+            -74.0640158,40.7253657,0
+            -74.0641982,40.7251787,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Line 17</name>
+        <styleUrl>#line-FF5252-3713-nodesc</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            -74.0642277,40.7251563,0
+            -74.0646327,40.7243656,0
+            -74.0639541,40.7241156,0
+            -74.0638737,40.7240302,0
+            -74.0635518,40.7239164,0
+            -74.063415,40.7240892,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Line 18</name>
+        <styleUrl>#line-FF5252-3519-nodesc</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            -74.063415,40.7240892,0
+            -74.0623457,40.7235958,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Line 19</name>
+        <styleUrl>#line-FF5252-2938-nodesc</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            -74.0623457,40.7235958,0
+            -74.0618951,40.7241731,0
+            -74.0615678,40.7240633,0
+            -74.0613479,40.7244333,0
+            -74.0604842,40.7241203,0
+            -74.0610046,40.7235836,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Line 20</name>
+        <styleUrl>#line-FF5252-17469-nodesc</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            -74.0610046,40.7235836,0
+            -74.0609722,40.7235461,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+    </Folder>
+    <Folder>
+      <name>Street Lights</name>
+      <Placemark>
+        <name>Lamp Post</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0707887,40.7229679,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 2</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0721224,40.7238966,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 35</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0658716,40.7292433,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 3</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0705701,40.7234029,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 40</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0683346,40.7234777,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 36</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0656925,40.7295043,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 5</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0702884,40.7235879,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 38</name>
+        <styleUrl>#icon-ci-2-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0619824,40.7241447,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 37</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.065395,40.7300309,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 43</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0701036,40.7249525,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 42</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0686781,40.7232798,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 39</name>
+        <styleUrl>#icon-ci-2-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0641922,40.7236621,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 7</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0700162,40.7239467,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 8</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.070094,40.7240392,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 9</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0699981,40.7241637,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 10</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0698902,40.7241617,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 12</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0693744,40.7245278,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 13</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.069662,40.7245101,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 14</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0696218,40.7244258,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 15</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0692798,40.7246148,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 16</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0689727,40.7249025,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 17</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0689593,40.7247825,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 18</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0686641,40.7250551,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 19</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.068388,40.7250866,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 20</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0683155,40.725237,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 21</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0683209,40.7253814,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 22</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.068109,40.7252175,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 23</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.067899,40.7251256,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 24</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0676905,40.7250118,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 25</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0672721,40.7249799,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 26</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0672855,40.7247726,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 27</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.066971,40.7248488,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 28</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0689454,40.7256075,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 29</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0680493,40.7254122,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 30</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0679615,40.7256089,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 31</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0676465,40.7262678,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 32</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.06772,40.7260594,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 33</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0677857,40.7258562,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 34</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0677187,40.7257088,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name><![CDATA[Lamp Post in front of Building Next to St. Aedan's Church]]></name>
+        <description>804 Bergan Avenue</description>
+        <styleUrl>#icon-ci-1</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0672359,40.7268603,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Street Lamp 788 Bergan</name>
+        <description>In Front of Hudson Catholic</description>
+        <styleUrl>#icon-ci-1</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0674316,40.7262647,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 37</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.067843,40.7254719,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 38</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0675944,40.7264872,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 39</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0674281,40.7264567,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 40</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.067361,40.7266152,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 41</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0678655,40.7237712,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 42</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0675691,40.7238261,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 43</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0671104,40.7239217,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 44</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0668248,40.7239664,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 45</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0667027,40.724418,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 46</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0666558,40.7245339,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 47</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0673574,40.7268423,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 55</name>
+        <styleUrl>#icon-ci-3-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0681369,40.725338,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Street lamp By Citi Bike Rack McGinley Plaza</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0676136,40.7254077,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 61</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0675784,40.7260225,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Lamp post in front of Cemetary</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0670366,40.7274717,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Lamp post in front of Cemetary</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0671009,40.7272217,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>829 Bergan Lamp Post</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0671338,40.7279338,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 69</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0671284,40.7280741,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>lamp Post</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0667831,40.7285394,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>lamp post</name>
+        <description>848 Bergan</description>
+        <styleUrl>#icon-ci-1</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0667233,40.7285984,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 74</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0694933,40.7222239,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 75</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0695998,40.7222864,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 76</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0708947,40.7230781,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 77</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.070343,40.7235231,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 78</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0703433,40.7237032,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 79</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0698216,40.7244224,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 80</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0695268,40.724473,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 81</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0665013,40.723977,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 41</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0688726,40.7231538,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 84</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0663936,40.7242769,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 83</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0663397,40.7241785,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 85</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0662444,40.7243493,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 82</name>
+        <styleUrl>#icon-ci-1-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0667884,40.724211,0
+          </coordinates>
+        </Point>
+      </Placemark>
+    </Folder>
+    <Folder>
+      <name>Banners</name>
+      <Placemark>
+        <name>Point 1</name>
+        <styleUrl>#icon-ci-4-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0679738,40.7253507,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 3</name>
+        <styleUrl>#icon-ci-4-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0685168,40.7250101,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 4</name>
+        <styleUrl>#icon-ci-4-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0693939,40.7246757,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 5</name>
+        <styleUrl>#icon-ci-4-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0692933,40.7242269,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 6</name>
+        <styleUrl>#icon-ci-4-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.069406,40.7242655,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 7</name>
+        <styleUrl>#icon-ci-4-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0693134,40.7238376,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 8</name>
+        <styleUrl>#icon-ci-4-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0692128,40.7235428,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 9</name>
+        <styleUrl>#icon-ci-4-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0690948,40.723552,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 10</name>
+        <styleUrl>#icon-ci-4-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0691699,40.7238203,0
+          </coordinates>
+        </Point>
+      </Placemark>
+    </Folder>
+    <Folder>
+      <name>Trash </name>
+    </Folder>
+    <Folder>
+      <name>Planters</name>
+      <Placemark>
+        <name>Point 1</name>
+        <styleUrl>#icon-ci-5-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0643316,40.7237496,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 2</name>
+        <styleUrl>#icon-ci-5-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.064538,40.7239895,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 3</name>
+        <styleUrl>#icon-ci-5-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0644743,40.7239702,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 4</name>
+        <styleUrl>#icon-ci-5-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0645485,40.7238479,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Point 31</name>
+        <description>Stolen flowerpot</description>
+        <styleUrl>#icon-ci-5</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0677977,40.7226359,0
+          </coordinates>
+        </Point>
+      </Placemark>
+    </Folder>
+    <Folder>
+      <name><![CDATA[General Notes & Observations]]></name>
+      <Placemark>
+        <name>713 Bergan Lamp Post Out</name>
+        <styleUrl>#icon-ci-6-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0697901,40.7243866,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Lamp Post Out Front of MLK School On Bergan</name>
+        <description>In Front of MLK School</description>
+        <styleUrl>#icon-ci-6</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0657866,40.7295485,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>880 Bergan Lights Out</name>
+        <styleUrl>#icon-ci-6-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.065944,40.7292916,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Lamp Post Out 238 Monticello</name>
+        <description>1 light out</description>
+        <styleUrl>#icon-ci-6</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0688927,40.7231976,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Missing Lamp Pole Next to Panepinto Hall</name>
+        <description>Missing pole</description>
+        <styleUrl>#icon-ci-6</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0687711,40.7256528,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Lamp Post Out Corner Monticello and Storms Empty Lot</name>
+        <description>1 light out</description>
+        <styleUrl>#icon-ci-6</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0683588,40.7235133,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Missing Lamp Pole 762 Montgomery in front of Panepinto Hall</name>
+        <description>Missing</description>
+        <styleUrl>#icon-ci-6</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0686006,40.7255906,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Lamp Post Out 691 Bergan</name>
+        <styleUrl>#icon-ci-6-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0703031,40.7236872,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Lamp Post Out 305 Fairmount</name>
+        <description>Lights out</description>
+        <styleUrl>#icon-ci-6</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0700843,40.7250161,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Missing Lamp Pole 297 Fairmount</name>
+        <description>Missing pole</description>
+        <styleUrl>#icon-ci-6</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0698299,40.7248978,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Lamp Post Out 684 Bergan</name>
+        <styleUrl>#icon-ci-6-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0703702,40.7235295,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>220 Monticello Lamp Post Out</name>
+        <description>1 light out</description>
+        <styleUrl>#icon-ci-6</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0694931,40.7222212,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>55 Mill Road Street lamp</name>
+        <description>Tall Light pole out</description>
+        <styleUrl>#icon-ci-6</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0619623,40.7241325,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Baldwin And Montgomery Beacon SIde</name>
+        <description>Tall Street light out</description>
+        <styleUrl>#icon-ci-6</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0641689,40.723732,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Lamp Out 238 Monticello</name>
+        <description>1 light out</description>
+        <styleUrl>#icon-ci-6</styleUrl>
+        <Point>
+          <coordinates>
+            -74.068712,40.7233148,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Light Out 763 Bergan</name>
+        <styleUrl>#icon-ci-6-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0679165,40.7255794,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Lamp Post 846 Bergan</name>
+        <description>Lights Out</description>
+        <styleUrl>#icon-ci-6</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0668374,40.728576,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Lamp Post 829 Bergan Out</name>
+        <description>829 Bergan Lights Out</description>
+        <styleUrl>#icon-ci-6</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0670834,40.7279099,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Street lamp Out Plaza By Citibike</name>
+        <description>By Citi Bike Rack In MicGinley Plaza</description>
+        <styleUrl>#icon-ci-6</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0676713,40.7253944,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Hight Streetlight Bergan and Montgomery Corner Out</name>
+        <description>Corner Of Bergan Montgomery High Streetlamp Out</description>
+        <styleUrl>#icon-ci-6</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0681027,40.7253222,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Lamp Post Out 702/704 Bergan</name>
+        <description>1 light out</description>
+        <styleUrl>#icon-ci-6</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0699215,40.7241751,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Lamp Post Out Across from 220 Monticello</name>
+        <description>Light out</description>
+        <styleUrl>#icon-ci-6</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0695989,40.7222835,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Street Lamp in Front Of Hudon Catholic </name>
+        <description>788 Bergan Light is out</description>
+        <styleUrl>#icon-ci-6</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0675089,40.7262748,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Lamp Post Out 804 Bergan</name>
+        <description>804 Bergan</description>
+        <styleUrl>#icon-ci-6</styleUrl>
+        <Point>
+          <coordinates>
+            -74.067279,40.7268729,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Lamp Post 837 Bergan Lights Out</name>
+        <styleUrl>#icon-ci-6-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0670674,40.7280532,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Lamp Post Out 665 Bergan</name>
+        <description>1 light out</description>
+        <styleUrl>#icon-ci-6</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0708524,40.72305,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Old Bergan Church Cemetary</name>
+        <description>Lights Out</description>
+        <styleUrl>#icon-ci-6</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0670888,40.7274795,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Old Bergan Church Cemetary</name>
+        <description>Lights Out</description>
+        <styleUrl>#icon-ci-6</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0671492,40.7272274,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>846 Bergan Light Out</name>
+        <styleUrl>#icon-ci-6-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0667905,40.7286324,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Lampost corner Bergan Out</name>
+        <description>Light Out</description>
+        <styleUrl>#icon-ci-6</styleUrl>
+        <Point>
+          <coordinates>
+            -74.06811,40.7252474,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Lamp Post Out 895 Bergan</name>
+        <description>895 Bergan</description>
+        <styleUrl>#icon-ci-6</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0655962,40.7297988,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>900 Bergan Lamp Post Out</name>
+        <styleUrl>#icon-ci-6-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0653536,40.7299918,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>2 Jordan Lamp Pole Out</name>
+        <description>1 light out</description>
+        <styleUrl>#icon-ci-6</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0665441,40.7239975,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>45 Orchard Street Lamp Out</name>
+        <description>1 light out</description>
+        <styleUrl>#icon-ci-6</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0667266,40.7242212,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>10 Jordan Lamp Pole Out</name>
+        <description>1 light out</description>
+        <styleUrl>#icon-ci-6</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0663749,40.7241969,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>15 Jordan Lamp Pole Out</name>
+        <description>1 light out</description>
+        <styleUrl>#icon-ci-6</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0663719,40.7242708,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Lamp Post On Jordan In front Of Coconuts Out</name>
+        <description>1 light out</description>
+        <styleUrl>#icon-ci-6</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0662734,40.724363,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Lamp Post Out 668 Bergan</name>
+        <description>1 light out</description>
+        <styleUrl>#icon-ci-6</styleUrl>
+        <Point>
+          <coordinates>
+            -74.0708248,40.7229946,0
+          </coordinates>
+        </Point>
+      </Placemark>
+    </Folder>
+    <Folder>
+      <name>Graffiti</name>
+      <Placemark>
+        <name>Graffiti </name>
+        <styleUrl>#icon-ci-7-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -74.063921,40.7238337,0
+          </coordinates>
+        </Point>
+      </Placemark>
+    </Folder>
+  </Document>
+</kml>

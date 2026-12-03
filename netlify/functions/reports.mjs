@@ -1,0 +1,104 @@
+import { getStore } from "@netlify/blobs";
+
+const CATEGORIES = [
+  "Trash overflow", "Illegal dumping", "Street light out", "Lamp post damaged",
+  "Camera damaged", "Graffiti", "Planter / beautification", "Neglected property",
+  "Sidewalk hazard", "Other",
+];
+const STATUSES = ["new", "acknowledged", "in progress", "resolved", "referred to city"];
+
+const json = (data, status = 200) =>
+  new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json" } });
+
+const clip = (v, n) => (typeof v === "string" ? v.trim().slice(0, n) : "");
+
+function isAdmin(req) {
+  const key = process.env.ADMIN_KEY;
+  return !!key && req.headers.get("x-admin-key") === key;
+}
+
+function publicView(r) {
+  const { contact, ...rest } = r;
+  return rest;
+}
+
+export default async (req, context) => {
+  const reports = getStore("reports");
+  const photos = getStore("photos");
+  const id = context.params?.id;
+
+  if (req.method === "GET") {
+    const { blobs } = await reports.list();
+    const all = (await Promise.all(blobs.map((b) => reports.get(b.key, { type: "json" })))).filter(Boolean);
+    all.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    const admin = isAdmin(req);
+    return json(admin ? all : all.map(publicView));
+  }
+
+  if (req.method === "POST" && !id) {
+    let body;
+    try { body = await req.json(); } catch { return json({ error: "Bad request" }, 400); }
+    if (body.website) return json({ ok: true }); // honeypot: bots fill hidden field
+
+    const lat = Number(body.lat), lng = Number(body.lng);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return json({ error: "Pick a spot on the map" }, 400);
+    if (Math.abs(lat - 40.725) > 0.03 || Math.abs(lng + 74.066) > 0.03)
+      return json({ error: "That spot is outside the McGinley Square area" }, 400);
+    const category = CATEGORIES.includes(body.category) ? body.category : "Other";
+    const description = clip(body.description, 1000);
+    if (!description && !body.photo) return json({ error: "Add a description or a photo" }, 400);
+
+    const rid = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+    let photoId = null;
+    if (typeof body.photo === "string" && body.photo.startsWith("data:image/jpeg;base64,")) {
+      const buf = Buffer.from(body.photo.split(",")[1], "base64");
+      if (buf.length > 2_500_000) return json({ error: "Photo too large" }, 413);
+      photoId = rid;
+      await photos.set(photoId, buf, { metadata: { type: "image/jpeg" } });
+    }
+
+    const report = {
+      id: rid,
+      createdAt: new Date().toISOString(),
+      lat: Math.round(lat * 1e6) / 1e6,
+      lng: Math.round(lng * 1e6) / 1e6,
+      category,
+      description,
+      asset: clip(body.asset, 120),
+      address: clip(body.address, 160),
+      photoId,
+      status: "new",
+      note: "",
+      contact: {
+        name: clip(body.name, 80),
+        email: clip(body.email, 120),
+        phone: clip(body.phone, 40),
+      },
+    };
+    await reports.setJSON(rid, report);
+    return json(publicView(report), 201);
+  }
+
+  if (req.method === "PATCH" && id) {
+    if (!isAdmin(req)) return json({ error: "Not authorized" }, 401);
+    const r = await reports.get(id, { type: "json" });
+    if (!r) return json({ error: "Not found" }, 404);
+    const body = await req.json().catch(() => ({}));
+    if (STATUSES.includes(body.status)) r.status = body.status;
+    if (typeof body.note === "string") r.note = clip(body.note, 500);
+    r.updatedAt = new Date().toISOString();
+    await reports.setJSON(id, r);
+    return json(r);
+  }
+
+  if (req.method === "DELETE" && id) {
+    if (!isAdmin(req)) return json({ error: "Not authorized" }, 401);
+    await reports.delete(id);
+    await photos.delete(id);
+    return json({ ok: true });
+  }
+
+  return json({ error: "Method not allowed" }, 405);
+};
+
+export const config = { path: ["/api/reports", "/api/reports/:id"] };
