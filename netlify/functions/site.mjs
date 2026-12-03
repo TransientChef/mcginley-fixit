@@ -10,6 +10,18 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const slugify = (s) => String(s || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "place";
 const httpsOnly = (u) => (/^https:\/\//i.test(u || "") ? u : "");
 const catSlug = (c) => slugify(c);
+// One page per search people actually type: "restaurants in McGinley Square", "bars in McGinley Square"...
+const CAT_PAGES = [
+  { path: "restaurants", cat: "Food", h1: "Restaurants in McGinley Square", noun: "restaurants and places to eat" },
+  { path: "bars", cat: "Bar & nightlife", h1: "Bars in McGinley Square", noun: "bars and pubs" },
+  { path: "coffee-and-bakeries", cat: "Café & bakery", h1: "Coffee and bakeries in McGinley Square", noun: "coffee shops and bakeries" },
+  { path: "grocery-stores", cat: "Grocery & market", h1: "Grocery stores and markets in McGinley Square", noun: "grocery stores, delis and markets" },
+  { path: "shopping", cat: "Shopping", h1: "Shopping in McGinley Square", noun: "shops" },
+  { path: "barbers-and-salons", cat: "Health & beauty", h1: "Barbers, salons and health in McGinley Square", noun: "barbers, salons, pharmacies and health offices" },
+  { path: "gyms", cat: "Fitness", h1: "Gyms in McGinley Square", noun: "gyms and fitness studios" },
+  { path: "services", cat: "Services", h1: "Banks and services in McGinley Square", noun: "banks, phone stores, post office and other services" },
+];
+const catPath = (c) => { const x = CAT_PAGES.find((p) => p.cat === c); return x ? "/" + x.path : "/directory#" + catSlug(c); };
 
 async function loadData() {
   const places = getStore("places"), reports = getStore("reports");
@@ -187,7 +199,7 @@ function home(url, d) {
 
 <section class="band"><div class="wrap">
   <div class="head"><h2>Eat, drink and shop</h2><p><a href="/directory">See all ${d.businesses.length} businesses</a></p></div>
-  <div class="cats">${byCat.map(([c, n]) => `<a class="cat" href="/directory#${catSlug(c)}"><span class="dot" style="background:${CAT_COLOR[c]}"></span><b>${esc(c)}</b><span class="n">${n}</span></a>`).join("")}</div>
+  <div class="cats">${byCat.map(([c, n]) => `<a class="cat" href="${catPath(c)}"><span class="dot" style="background:${CAT_COLOR[c]}"></span><b>${esc(c)}</b><span class="n">${n}</span></a>`).join("")}</div>
 </div></section>
 
 <section class="band lease"><div class="wrap">
@@ -228,7 +240,7 @@ function directory(url, d) {
   <h1 style="font-size:clamp(40px,6vw,68px)">Eat, drink and shop</h1>
   <p class="lede">${d.businesses.length} businesses in McGinley Square, Jersey City.</p>
   <label for="q" class="hp">Search businesses</label><input id="q" class="search" type="search" placeholder="Search pizza, coffee, barber…">
-  ${groups.map(([c, list]) => `<section class="dgroup" data-group><h2 id="${catSlug(c)}"><span class="dot" style="background:${CAT_COLOR[c]};width:18px;height:18px"></span>${esc(c)}</h2>
+  ${groups.map(([c, list]) => `<section class="dgroup" data-group><h2 id="${catSlug(c)}"><span class="dot" style="background:${CAT_COLOR[c]};width:18px;height:18px"></span><a href="${catPath(c)}" style="color:inherit;text-decoration:none">${esc(c)}</a></h2>
     <ul class="dlist">${list.map((b) => `<li data-s="${esc((b.name + " " + c + " " + (b.blurb || "") + " " + (b.address || "")).toLowerCase())}"><a href="/business/${esc(b.slug)}">${esc(b.name)}</a><div class="m">${esc(b.address || "McGinley Square")}</div></li>`).join("")}</ul></section>`).join("")}
   <p style="margin-top:36px">Missing a place? <a href="/map">Add it on the map</a>.</p>
 </div>
@@ -239,12 +251,30 @@ function directory(url, d) {
       itemListElement: d.businesses.map((b, i) => ({ "@type": "ListItem", position: i + 1, url: `${url}/business/${b.slug}`, name: b.name })) } });
 }
 
+function categoryPage(url, d, cp) {
+  const list = d.businesses.filter((b) => b.category === cp.cat);
+  const others = CAT_PAGES.filter((x) => x.path !== cp.path && d.businesses.some((b) => b.category === x.cat));
+  const body = `<div class="wrap" style="padding-block:clamp(36px,5vw,64px)">
+  <p class="crumb"><a href="/directory">Eat &amp; shop</a> / ${esc(cp.cat)}</p>
+  <h1 style="font-size:clamp(38px,6vw,68px)">${esc(cp.h1)}</h1>
+  <p class="lede">${list.length} ${esc(cp.noun)} around Bergen Avenue and Montgomery Street in Jersey City.</p>
+  <ul class="dlist" style="margin-top:24px">${list.map((b) => `<li><a href="/business/${esc(b.slug)}">${esc(b.name)}</a><div class="m">${esc(b.address || "McGinley Square")}</div>${b.blurb ? `<div style="font-size:15px">${esc(b.blurb)}</div>` : ""}</li>`).join("")}</ul>
+  <p style="margin-top:30px">Own one of these, or one that's missing? <a href="/map">Add or update it on the map</a>.</p>
+  <h2 style="font-size:26px;margin-top:40px">More in McGinley Square</h2>
+  <p class="fl" style="display:flex;gap:10px 20px;flex-wrap:wrap">${others.map((x) => `<a href="/${x.path}">${esc(x.h1.replace(" in McGinley Square", ""))}</a>`).join("")}<a href="/open-a-business">Retail space for lease</a></p>
+</div>`;
+  return page({ url, path: "/" + cp.path, title: `${cp.h1}, Jersey City`,
+    description: `${list.length} ${cp.noun} in McGinley Square, Jersey City: ${list.slice(0, 6).map((b) => b.name).join(", ")}${list.length > 6 ? " and more" : ""}.`.slice(0, 300),
+    body, jsonld: { "@context": "https://schema.org", "@type": "ItemList", name: `${cp.h1}, Jersey City`,
+      itemListElement: list.map((b, i) => ({ "@type": "ListItem", position: i + 1, url: `${url}/business/${b.slug}`, name: b.name })) } });
+}
+
 function business(url, d, b) {
   const site = httpsOnly(b.website);
   const ig = b.instagram ? `https://instagram.com/${encodeURIComponent(b.instagram)}` : "";
   const mapHref = `/map#at-${b.lat.toFixed(6)}_${b.lng.toFixed(6)}`;
   const body = `<div class="wrap detail"><div>
-  <p class="crumb"><a href="/directory">Eat &amp; shop</a> / <a href="/directory#${catSlug(b.category)}">${esc(b.category)}</a></p>
+  <p class="crumb"><a href="/directory">Eat &amp; shop</a> / <a href="${catPath(b.category)}">${esc(b.category)}</a></p>
   <h1 style="font-size:clamp(40px,6vw,72px)">${esc(b.name)}</h1>
   <p class="tag"><span class="dot" style="background:${CAT_COLOR[b.category] || "#475569"}"></span>${esc(b.category)} in McGinley Square, Jersey City</p>
   ${b.blurb ? `<p class="lede" style="color:var(--ink)">${esc(b.blurb)}</p>` : ""}
@@ -275,7 +305,7 @@ function openBusiness(url, d) {
 <div class="wrap band"><h2>What the neighborhood needs</h2><p class="lede">There's plenty of pizza and corner markets. These are missing.</p>
   <ul class="needs">${NEEDS.map((n) => `<li><b>${esc(n.type)}</b><span>${esc(n.why)}${n.space && d.spaces.some((s) => s.address.toLowerCase() === n.space.toLowerCase()) ? ` Try <a href="/space/${esc(slugify(n.space))}">${esc(n.space)}</a>.` : ""}</span></li>`).join("")}</ul>
 </div>`;
-  return page({ url, path: "/open-a-business", title: "Retail and restaurant space for lease in McGinley Square, Jersey City",
+  return page({ url, path: "/open-a-business", title: "Retail space for lease in McGinley Square, Jersey City: storefronts and restaurant space",
     description: `${d.spaces.length} storefronts for lease in McGinley Square, Jersey City, plus the businesses the neighborhood needs: laundromat, urgent care, sit-down restaurant, bakery and more.`, body });
 }
 
@@ -324,16 +354,19 @@ export default async (req, context) => {
   if (path === "/robots.txt") return new Response(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: ${url}/sitemap.xml\n`, { headers: { "content-type": "text/plain" } });
   const d = await loadData();
   if (path === "/sitemap.xml") {
-    const urls = ["/", "/directory", "/open-a-business", "/map", ...d.businesses.map((b) => "/business/" + b.slug), ...d.spaces.map((s) => "/space/" + s.slug)];
+    const urls = ["/", "/directory", "/open-a-business", ...CAT_PAGES.filter((x) => d.businesses.some((b) => b.category === x.cat)).map((x) => "/" + x.path), "/map", ...d.businesses.map((b) => "/business/" + b.slug), ...d.spaces.map((s) => "/space/" + s.slug)];
     return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((p) => `<url><loc>${esc(url + p)}</loc></url>`).join("")}</urlset>`,
       { headers: { "content-type": "application/xml", "netlify-cdn-cache-control": "public, max-age=3600" } });
   }
   if (path === "/") return html(home(url, d));
   if (path === "/directory") return html(directory(url, d));
   if (path === "/open-a-business") return html(openBusiness(url, d));
+  const cp = CAT_PAGES.find((x) => "/" + x.path === path);
+  if (cp) return html(categoryPage(url, d, cp));
   if (path.startsWith("/business/")) { const b = d.businesses.find((x) => x.slug === context.params?.slug); return b ? html(business(url, d, b)) : html(notFound(url, path), 404); }
   if (path.startsWith("/space/")) { const s = d.spaces.find((x) => x.slug === context.params?.slug); return s ? html(space(url, d, s)) : html(notFound(url, path), 404); }
   return html(notFound(url, path), 404);
 };
 
-export const config = { path: ["/", "/directory", "/business/:slug", "/open-a-business", "/space/:slug", "/sitemap.xml", "/robots.txt"] };
+export const config = { path: ["/", "/directory", "/business/:slug", "/open-a-business", "/space/:slug", "/sitemap.xml", "/robots.txt",
+  "/restaurants", "/bars", "/coffee-and-bakeries", "/grocery-stores", "/shopping", "/barbers-and-salons", "/gyms", "/services"] };
