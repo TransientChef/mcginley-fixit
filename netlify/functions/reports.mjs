@@ -37,6 +37,21 @@ function publicView(r) {
   return rest;
 }
 
+// The Dec 2025 walk-through audit is history now: close those reports so they stop counting as open.
+async function closeOldAuditOnce(reports, all) {
+  const meta = getStore("meta");
+  if (await meta.get("close-audit-v1")) return false;
+  const now = new Date().toISOString();
+  for (const r of all) {
+    if (r.source !== "2026 SID audit" || r.status === "resolved") continue;
+    r.status = "resolved"; r.updatedAt = now;
+    r.note = ((r.note ? r.note + " " : "") + "From the December 2025 walk-through audit. Closed Dec 3 2026 as likely fixed; report it again if it's still out.").slice(0, 500);
+    await reports.setJSON(r.id, r);
+  }
+  await meta.set("close-audit-v1", now);
+  return true;
+}
+
 export default async (req, context) => {
   const reports = getStore("reports");
   const photos = getStore("photos");
@@ -49,6 +64,7 @@ export default async (req, context) => {
       const again = await reports.list();
       all = (await Promise.all(again.blobs.map((b) => reports.get(b.key, { type: "json" })))).filter(Boolean);
     }
+    await closeOldAuditOnce(reports, all);
     all.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     const admin = isAdmin(req);
     return json(admin ? all : all.map(publicView));
