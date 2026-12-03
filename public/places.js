@@ -93,6 +93,7 @@ function init({ map, addChip, esc, nearestAddress }) {
       <label for="peHours">Hours</label><input id="peHours" maxlength="160" placeholder="Mon–Sat 8am–8pm">
       <div class="grid2"><div><label for="pePhone">Phone</label><input id="pePhone" type="tel" maxlength="30"></div><div><label for="peIg">Instagram</label><input id="peIg" maxlength="40" placeholder="@handle"></div></div>
       <label for="peWeb">Website</label><input id="peWeb" maxlength="200" inputmode="url">
+      <label for="peOrder">Online ordering link</label><input id="peOrder" maxlength="200" inputmode="url" placeholder="Toast, Slice, ChowNow…">
       <div id="peSubmitter"><label for="peWho">Your name and phone (kept private)</label><input id="peWho" maxlength="160"></div>
       <div id="peBizStatus" style="display:none"><label for="peBs">Listing status</label><select id="peBs"><option value="active">Active (shown)</option><option value="pending">Pending review</option><option value="closed">Closed</option></select></div>
     </div>
@@ -223,7 +224,7 @@ function init({ map, addChip, esc, nearestAddress }) {
     ed.querySelector('[data-for="vacancy"]').style.display = k === "vacancy" ? "" : "none";
   };
   $("peKind").onclick = (e) => { const b = e.target.closest("[data-k]"); if (b && !editing) setKind(b.dataset.k); };
-  const F = { address: "peAddr", name: "peName", category: "peCat", blurb: "peBlurb", hours: "peHours", phone: "pePhone", instagram: "peIg", website: "peWeb",
+  const F = { address: "peAddr", name: "peName", category: "peCat", blurb: "peBlurb", hours: "peHours", phone: "pePhone", instagram: "peIg", website: "peWeb", order: "peOrder",
     headline: "peHead", ptype: "pePt", link: "peLink", sqft: "peSq", use: "peUse", asking: "peAsk", contact: "peCon", landlord: "peLl", outreach: "peOut" };
 
   function openEditor(p, publicSuggest = false) {

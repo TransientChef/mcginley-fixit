@@ -1,4 +1,5 @@
 import { getStore } from "@netlify/blobs";
+import { linksOnce } from "../lib/links.mjs";
 import FOUND from "../seed/listings.json";
 
 // Lease listings found online: look up each address once (max ~5 per visit, 1 per second) and add it.
@@ -106,6 +107,7 @@ function build(b, existing = {}) {
     set("hours", clip(b.hours, 160));
     set("phone", clip(b.phone, 30));
     set("website", url(b.website));
+    set("order", url(b.order));                  // online ordering page (Toast, Slice...)
     set("instagram", clip(b.instagram, 40).replace(/^@/, "").replace(/[^a-z0-9._]/gi, ""));
   } else {
     set("sqft", clip(String(b.sqft ?? ""), 20));
@@ -146,6 +148,7 @@ export default async (req, context) => {
     await osmCleanupOnce(store);
     await ownConceptsOnce(store);
     await listingsOnce(store);
+    await linksOnce();
     const { blobs } = await store.list();
     const all = (await Promise.all(blobs.map((b) => store.get(b.key, { type: "json" })))).filter(Boolean);
     if (!admin) return json(all.map(publicView).filter(Boolean));

@@ -1,6 +1,7 @@
 import { getStore } from "@netlify/blobs";
 import NEEDS from "../../public/data/needs.json";
 import NIGHT from "../seed/nightmap.json";
+import { linksOnce } from "../lib/links.mjs";
 
 // Server-rendered public site: real HTML for people and for search engines, built from live data.
 // Pages: /  /directory  /business/:slug  /open-a-business  /space/:slug  /sitemap.xml  /robots.txt
@@ -24,6 +25,10 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const slugify = (s) => String(s || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "place";
 const httpsOnly = (u) => (/^https:\/\//i.test(u || "") ? u : "");
 const catSlug = (c) => slugify(c);
+const gmaps = (b) => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(`${b.name}, ${b.address && !/^mcginley square$/i.test(b.address) ? b.address : "McGinley Square"}, Jersey City, NJ`);
+// Every listing leads somewhere real: own website, online ordering, and Google Maps (which shows a site when one exists).
+const outLinks = (b) => { const w = httpsOnly(b.website), o = httpsOnly(b.order);
+  return `<span class="out">${w ? `<a href="${esc(w)}" rel="noopener">Website</a>` : ""}${o ? `<a href="${esc(o)}" rel="noopener">Order online</a>` : ""}<a href="${esc(gmaps(b))}" rel="noopener">${w ? "Map" : "Map, hours &amp; phone"}</a></span>`; };
 // Display names only; stored category values stay the same.
 const LABEL = { "Food": "Restaurants", "Grocery & market": "Markets & bodegas" };
 const lab = (c) => LABEL[c] || c;
@@ -45,6 +50,7 @@ const CAT_PAGES = [
 const catPath = (c) => { const x = CAT_PAGES.find((p) => p.cat === c); return x ? "/" + x.path : "/directory#" + catSlug(c); };
 
 async function loadData() {
+  try { await linksOnce(); } catch {}
   const places = getStore("places"), reports = getStore("reports");
   const [{ blobs: pb }, { blobs: rb }] = await Promise.all([places.list(), reports.list()]);
   const all = (await Promise.all(pb.map((b) => places.get(b.key, { type: "json" })))).filter(Boolean);
@@ -223,6 +229,8 @@ h2{font-size:clamp(36px,5vw,60px);letter-spacing:-.025em}
 .about p:first-child{font-size:clamp(20px,2.2vw,24px);line-height:1.45;color:var(--ink)}
 @media(max-width:900px){.heroin{grid-template-columns:minmax(0,1fr)!important;padding-top:36px}.nightfig{order:-1}.nightfig .night{max-height:42vh}.nightfig figcaption{text-align:left}.hero .facts{gap:18px 28px}}
 
+.dlist .bn{font-weight:700}
+.out{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font-size:14px}.out a{font-weight:600;color:var(--green)}
 /* history + groups */
 .ghead{font:900 clamp(22px,2.4vw,28px)/1.1 Overpass,sans-serif;color:var(--ink);margin:34px 0 14px}
 .cats.big .cat{padding:28px 24px}.cats.big .cat .n{font-size:42px}
@@ -351,7 +359,7 @@ function directory(url, d) {
   <p class="lede">${d.businesses.length} businesses in McGinley Square, Jersey City.</p>
   <label for="q" class="hp">Search businesses</label><input id="q" class="search" type="search" placeholder="Search pizza, coffee, barber…">
   ${GROUPS.map((g) => { const gs = groups.filter(([c]) => g.cats.includes(c)); return gs.length ? `<div class="dsuper" data-super><h2 class="dsh">${esc(g.name)}</h2>${gs.map(([c, list]) => `<section class="dgroup" data-group><h3 id="${catSlug(c)}"><span class="dot" style="background:${CAT_COLOR[c]};width:16px;height:16px"></span><a href="${catPath(c)}" style="color:inherit;text-decoration:none">${esc(lab(c))}</a><span class="cnt">${list.length}</span></h3>
-    <ul class="dlist">${list.map((b) => `<li data-s="${esc((b.name + " " + c + " " + lab(c) + " " + (b.blurb || "") + " " + (b.address || "")).toLowerCase())}"><a href="/business/${esc(b.slug)}">${esc(b.name)}</a><div class="m">${esc(b.address || "McGinley Square")}</div></li>`).join("")}</ul></section>`).join("")}</div>` : ""; }).join("")}
+    <ul class="dlist">${list.map((b) => `<li data-s="${esc((b.name + " " + c + " " + lab(c) + " " + (b.blurb || "") + " " + (b.address || "")).toLowerCase())}"><a class="bn" href="/business/${esc(b.slug)}">${esc(b.name)}</a><div class="m">${esc(b.address || "McGinley Square")}</div>${outLinks(b)}</li>`).join("")}</ul></section>`).join("")}</div>` : ""; }).join("")}
   <p style="margin-top:36px">Missing a place? <a href="/map">Add it on the map</a>.</p>
 </div>
 <script>{const q=document.getElementById('q');q.addEventListener('input',()=>{const v=q.value.trim().toLowerCase();document.querySelectorAll('[data-group]').forEach(g=>{let any=0;g.querySelectorAll('li').forEach(li=>{const m=!v||li.dataset.s.includes(v);li.hidden=!m;any+=m});g.hidden=!any});document.querySelectorAll('[data-super]').forEach(x=>{x.hidden=![...x.querySelectorAll('[data-group]')].some(g=>!g.hidden)})})}</script>`;
@@ -368,7 +376,7 @@ function categoryPage(url, d, cp) {
   <p class="crumb"><a href="/directory">Eat &amp; shop</a> / ${esc(lab(cp.cat))}</p>
   <h1 style="font-size:clamp(38px,6vw,68px)">${esc(cp.h1)}</h1>
   <p class="lede">${list.length} ${esc(cp.noun)} around Bergen Avenue and Montgomery Street in Jersey City.</p>
-  <ul class="dlist" style="margin-top:24px">${list.map((b) => `<li><a href="/business/${esc(b.slug)}">${esc(b.name)}</a><div class="m">${esc(b.address || "McGinley Square")}</div>${b.blurb ? `<div style="font-size:15px">${esc(b.blurb)}</div>` : ""}</li>`).join("")}</ul>
+  <ul class="dlist" style="margin-top:24px">${list.map((b) => `<li><a class="bn" href="/business/${esc(b.slug)}">${esc(b.name)}</a><div class="m">${esc(b.address || "McGinley Square")}</div>${b.blurb ? `<div style="font-size:15px">${esc(b.blurb)}</div>` : ""}${outLinks(b)}</li>`).join("")}</ul>
   <p style="margin-top:30px">Own one of these, or one that's missing? <a href="/map">Add or update it on the map</a>.</p>
   <h2 style="font-size:26px;margin-top:40px">More in McGinley Square</h2>
   <p class="fl" style="display:flex;gap:10px 20px;flex-wrap:wrap">${others.map((x) => `<a href="/${x.path}">${esc(x.h1.replace(" in McGinley Square", ""))}</a>`).join("")}<a href="/open-a-business">Retail space for lease</a></p>
@@ -388,12 +396,13 @@ function business(url, d, b) {
   <h1 style="font-size:clamp(40px,6vw,72px)">${esc(b.name)}</h1>
   <p class="tag"><span class="dot" style="background:${CAT_COLOR[b.category] || "#475569"}"></span>${esc(lab(b.category))} in McGinley Square, Jersey City</p>
   ${b.blurb ? `<p class="lede" style="color:var(--ink)">${esc(b.blurb)}</p>` : ""}
-  <div class="btns"><a class="btn pri" href="${mapHref}">See it on the map</a>${site ? `<a class="btn sec" href="${esc(site)}" rel="noopener">Website</a>` : ""}</div>
+  <div class="btns">${site ? `<a class="btn pri" href="${esc(site)}" rel="noopener">Website</a>` : ""}${httpsOnly(b.order) ? `<a class="btn ${site ? "sec" : "pri"}" href="${esc(httpsOnly(b.order))}" rel="noopener">Order online</a>` : ""}<a class="btn ${site || b.order ? "sec" : "pri"}" href="${esc(gmaps(b))}" rel="noopener">Google Maps</a><a class="btn sec" href="${mapHref}">Neighborhood map</a></div>
   </div><aside class="card"><dl>
   <dt>Address</dt><dd>${esc(b.address || "McGinley Square")}, Jersey City, NJ</dd>
   ${b.hours ? `<dt>Hours</dt><dd>${esc(b.hours)}</dd>` : ""}
   ${b.phone ? `<dt>Phone</dt><dd><a href="tel:${esc(b.phone.replace(/[^\d+]/g, ""))}">${esc(b.phone)}</a></dd>` : ""}
   ${site ? `<dt>Website</dt><dd><a href="${esc(site)}" rel="noopener">${esc(site.replace(/^https:\/\/(www\.)?/, "").replace(/\/$/, ""))}</a></dd>` : ""}
+  ${httpsOnly(b.order) ? `<dt>Order online</dt><dd><a href="${esc(httpsOnly(b.order))}" rel="noopener">${esc(httpsOnly(b.order).replace(/^https:\/\/(www\.)?/, "").split("/")[0])}</a></dd>` : ""}
   ${ig ? `<dt>Instagram</dt><dd><a href="${esc(ig)}" rel="noopener">@${esc(b.instagram)}</a></dd>` : ""}
   </dl><p style="font-size:14px;color:var(--grey);margin:16px 0 0">Is this yours? <a href="/map">Update the listing on the map</a>.</p></aside></div>`;
   const ld = { "@context": "https://schema.org", "@type": b.category === "Bar & nightlife" ? "BarOrPub" : b.category === "Food" || b.category === "Café & bakery" ? "FoodEstablishment" : "LocalBusiness",
@@ -401,6 +410,7 @@ function business(url, d, b) {
     address: { "@type": "PostalAddress", streetAddress: b.address || undefined, addressLocality: "Jersey City", addressRegion: "NJ", addressCountry: "US" } };
   if (b.phone) ld.telephone = b.phone;
   if (b.blurb) ld.description = b.blurb;
+  if (httpsOnly(b.order)) ld.hasMenu = httpsOnly(b.order);
   const same = [site, ig].filter(Boolean); if (same.length) ld.sameAs = same;
   return page({ url, path: `/business/${b.slug}`, title: `${b.name}, ${b.category} in McGinley Square, Jersey City`,
     description: `${b.name}${b.address ? " at " + b.address : ""} in McGinley Square, Jersey City.${b.blurb ? " " + b.blurb : ""}${b.hours ? " Hours: " + b.hours + "." : ""}`.slice(0, 300), body, jsonld: ld });
