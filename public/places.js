@@ -62,7 +62,10 @@ function init({ map, addChip, esc, nearestAddress }) {
     <p class="muted" style="font-size:12px">Some listings come from OpenStreetMap contributors.</p>`);
   const spaces = mk("spaceSheet", `<div style="display:flex;gap:8px;align-items:center"><h2 style="flex:1;margin:0">Spaces for lease</h2><button class="btn alt" data-x>Close</button></div>
     <p class="muted">Commercial space available in McGinley Square. Tap one, then "I'm interested": the SID will connect you with the owner or broker.</p>
-    <ul class="list pl" id="vacList"></ul>`);
+    <ul class="list pl" id="vacList"></ul>
+    <h3 style="font:800 18px Archivo,sans-serif;margin:18px 0 4px">What McGinley Square needs</h3>
+    <p class="muted">The SID is recruiting these. Open one here and the SID will help you find the space and get started.</p>
+    <ul class="list" id="needList"></ul>`);
   const ed = mk("placeSheet", `<h2 id="peTitle">Add a storefront</h2><form id="pe" novalidate>
     <div class="seg" id="peKind"><button type="button" data-k="business" aria-pressed="true">Business</button><button type="button" data-k="vacancy" aria-pressed="false">Vacant storefront</button></div>
     <p class="muted" id="peWhere" style="margin-top:10px">Tap the map or use GPS to set the spot.</p>
@@ -131,14 +134,16 @@ function init({ map, addChip, esc, nearestAddress }) {
   const bizLayer = L.layerGroup().addTo(map), vacLayer = L.layerGroup().addTo(map);
   addChip("Businesses", "#c2410c", bizLayer);
   addChip("Spaces for lease", "#ffcf33", vacLayer);
-  let places = [], cat = "", q = "";
+  let places = [], cat = "", q = "", needs = [];
+  fetch("data/needs.json", { cache: "no-cache" }).then((r) => r.json()).then((d) => { needs = d; }).catch(() => {});
+  const fitsFor = (p) => needs.filter((n) => n.space && p.address && n.space.toLowerCase() === p.address.toLowerCase()).map((n) => n.type);
 
   const bizCard = (p) => `${p.photoId ? `<img src="/api/photo/${encodeURIComponent(p.photoId)}" alt="">` : ""}<h3>${esc(p.name)}</h3>
     <p class="muted">${esc(p.category)}${p.address ? " · " + esc(p.address) : ""}</p>${p.blurb ? `<p>${esc(p.blurb)}</p>` : ""}${p.hours ? `<p class="muted">${esc(p.hours)}</p>` : ""}
     <p class="links">${p.phone ? `<a href="tel:${esc(p.phone.replace(/[^\d+]/g, ""))}">${esc(p.phone)}</a>` : ""}${safeUrl(p.website) ? `<a href="${esc(p.website)}" target="_blank" rel="noopener">Website</a>` : ""}${p.instagram ? `<a href="https://instagram.com/${encodeURIComponent(p.instagram)}" target="_blank" rel="noopener">@${esc(p.instagram)}</a>` : ""}</p>`;
   const vacCard = (p) => `${p.photoId ? `<img src="/api/photo/${encodeURIComponent(p.photoId)}" alt="">` : ""}<h3>${esc(p.headline || "Storefront for lease")}</h3>
     <p class="muted">${esc(p.address || "")}</p><p>${[esc(p.ptype || ""), p.sqft ? esc(p.sqft) + " sq ft" : "", esc(p.use || ""), p.asking ? esc(p.asking) : ""].filter(Boolean).join(" · ")}</p>
-    ${p.contact ? `<p><b>Contact:</b> ${esc(p.contact)}</p>` : ""}${safeUrl(p.link) ? `<p class="links"><a href="${esc(p.link)}" target="_blank" rel="noopener">View full listing</a></p>` : ""}${staff ? `<p><span class="tag" style="background:${(VSTAT[p.status] || VSTAT.vacant)[1]}">${esc((VSTAT[p.status] || VSTAT.vacant)[0])}</span>${p.listed ? "" : ' <span class="muted">Not advertised</span>'}</p>${p.landlord ? `<p class="muted"><b>Owner:</b> ${esc(p.landlord)}</p>` : ""}` : ""}`;
+    ${fitsFor(p).length ? `<p><b>Good fit for:</b> ${esc(fitsFor(p).join(", "))}</p>` : ""}${p.contact ? `<p><b>Contact:</b> ${esc(p.contact)}</p>` : ""}${safeUrl(p.link) ? `<p class="links"><a href="${esc(p.link)}" target="_blank" rel="noopener">View full listing</a></p>` : ""}${staff ? `<p><span class="tag" style="background:${(VSTAT[p.status] || VSTAT.vacant)[1]}">${esc((VSTAT[p.status] || VSTAT.vacant)[0])}</span>${p.listed ? "" : ' <span class="muted">Not advertised</span>'}</p>${p.landlord ? `<p class="muted"><b>Owner:</b> ${esc(p.landlord)}</p>` : ""}` : ""}`;
   const popFor = (p) => () => {
     const d = document.createElement("div"); d.className = "pop";
     d.innerHTML = p.kind === "business" ? bizCard(p) : vacCard(p);
@@ -178,10 +183,14 @@ function init({ map, addChip, esc, nearestAddress }) {
     const list = places.filter((p) => p.kind === "vacancy" && (staff || p.listed) && p.status !== "filled");
     $("vacList").innerHTML = list.length ? list.map((p) => `<li data-id="${esc(p.id)}">${p.photoId ? `<img src="/api/photo/${encodeURIComponent(p.photoId)}" alt="" loading="lazy">` : ""}
       <div><b>${esc(p.headline || p.address || "Storefront")}</b><div class="meta">${esc(p.ptype || "Storefront")} · ${esc(p.address || "")}${p.sqft ? " · " + esc(p.sqft) + " sq ft" : ""}${p.asking ? " · " + esc(p.asking) : ""}</div>
-      ${p.contact ? `<div>${esc(p.contact)}</div>` : ""}${staff ? `<div><span class="tag" style="background:${(VSTAT[p.status] || VSTAT.vacant)[1]}">${esc((VSTAT[p.status] || VSTAT.vacant)[0])}</span>${p.listed ? "" : ' <span class="meta">not advertised</span>'}</div>` : ""}</div></li>`).join("")
+      ${fitsFor(p).length ? `<div class="meta"><b>Good fit:</b> ${esc(fitsFor(p).join(", "))}</div>` : ""}${p.contact ? `<div>${esc(p.contact)}</div>` : ""}${staff ? `<div><span class="tag" style="background:${(VSTAT[p.status] || VSTAT.vacant)[1]}">${esc((VSTAT[p.status] || VSTAT.vacant)[0])}</span>${p.listed ? "" : ' <span class="meta">not advertised</span>'}</div>` : ""}</div></li>`).join("")
       : `<li class="muted">No spaces listed right now.</li>`;
+    const live = new Set(list.map((p) => (p.address || "").toLowerCase()));
+    $("needList").innerHTML = needs.map((n) => `<li style="display:block;cursor:default"><b>${esc(n.type)}</b><div class="meta">${esc(n.why)}</div>${n.space && live.has(n.space.toLowerCase()) ? `<div style="margin-top:4px"><a href="#" data-goto="${esc(n.space)}">Good fit: ${esc(n.space)} →</a></div>` : ""}</li>`).join("");
   }
   $("bizList").onclick = $("vacList").onclick = (e) => { const li = e.target.closest("li[data-id]"); if (li) goTo(places.find((p) => p.id === li.dataset.id)); };
+  $("needList").onclick = (e) => { const a = e.target.closest("[data-goto]"); if (!a) return; e.preventDefault();
+    const p = places.find((x) => x.kind === "vacancy" && (x.address || "").toLowerCase() === a.dataset.goto.toLowerCase()); if (p) goTo(p); };
   $("q").oninput = (e) => { q = e.target.value; renderBiz(); };
   $("cats2").onclick = (e) => { const b = e.target.closest("[data-c]"); if (!b) return; cat = b.dataset.c; $("cats2").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); renderBiz(); };
 

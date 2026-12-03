@@ -1,0 +1,12 @@
+[
+ {"type": "Laundromat / dry cleaner", "why": "None in the district. Renters and students need one every week.", "space": "712-714 Bergen Ave"},
+ {"type": "Urgent care or medical clinic", "why": "Only a dentist and a pharmacy today.", "space": "706-710 Bergen Ave"},
+ {"type": "Sit-down restaurant (not pizza)", "why": "Most food here is pizza or takeout. Evenings need a dinner spot.", "space": "669 Bergen Ave"},
+ {"type": "Bakery, dessert or ice cream", "why": "No bakery or dessert shop in the district.", "space": "713 Bergen Ave"},
+ {"type": "Healthy fast casual", "why": "Salads, bowls, smoothies for students and Lincoln Park joggers.", "space": "706-710 Bergen Ave"},
+ {"type": "Childcare, after-school or tutoring", "why": "Schools nearby and young families, nothing in the district.", "space": ""},
+ {"type": "Pet store, groomer or vet", "why": "None in the district.", "space": "872 Bergen Ave"},
+ {"type": "Hardware store", "why": "Supers, landlords and renters drive elsewhere for basics.", "space": "872 Bergen Ave"},
+ {"type": "Boutique fitness (yoga, dance, boxing)", "why": "Two gyms, no classes.", "space": "711 Montgomery St"},
+ {"type": "Women's hair and nail salon", "why": "Barbershops are covered; salons are thin.", "space": ""}
+]
