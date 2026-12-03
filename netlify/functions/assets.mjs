@@ -7,6 +7,7 @@ import PSEG2 from "../seed/pseg-lights-2.json";
 import PSEG3 from "../seed/pseg-lights-3.json";
 import PSEG4 from "../seed/pseg-lights-4.json";
 import PSEG5 from "../seed/pseg-lights-5.json";
+import PSEG6 from "../seed/pseg-lights-6.json";
 // Street lights traced from screenshots of PSE&G's public streetlight map (positions only).
 async function psegOnce(store) {
   const meta = getStore("meta");
@@ -17,7 +18,7 @@ async function psegOnce(store) {
 }
 async function psegMoreOnce(store) {
   const meta = getStore("meta");
-  for (const [key, list] of [["seed-pseg-v3", PSEG3], ["seed-pseg-v4", PSEG4], ["seed-pseg-v5", PSEG5]]) {
+  for (const [key, list] of [["seed-pseg-v3", PSEG3], ["seed-pseg-v4", PSEG4], ["seed-pseg-v5", PSEG5], ["seed-pseg-v6", PSEG6]]) {
     if (await meta.get(key)) continue;
     for (let i = 0; i < list.length; i += 20)
       await Promise.all(list.slice(i, i + 20).map((a) => store.setJSON(a.id, { ...a, createdAt: new Date().toISOString() }, { onlyIfNew: true })));
