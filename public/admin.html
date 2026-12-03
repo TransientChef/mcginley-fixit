@@ -33,6 +33,7 @@ textarea{min-height:60px}
 <header><h1>SID Report Desk</h1>
   <span id="authStat" style="font-weight:700"></span>
   <input id="key" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Admin key" aria-label="Admin key"><button id="go">Load</button>
+  <button id="jumpSF" style="background:#fff;color:#1d1a17">Storefronts ↓</button>
   <button id="csv">Copy CSV</button>
   <button id="imp" style="background:#ffcf33;color:#1d1a17">Import 2026 audit</button>
   <button id="impA" style="background:#1f6f43">Make map items editable</button>
@@ -42,7 +43,7 @@ textarea{min-height:60px}
 <main>
   <div class="stats" id="stats"></div>
   <div id="out" class="muted">Enter the admin key to load reports.</div>
-  <h2 style="font:800 22px Archivo,sans-serif;margin:28px 0 6px">Storefronts</h2>
+  <h2 id="sf" style="font:800 22px Archivo,sans-serif;margin:28px 0 6px;scroll-margin-top:90px">Storefronts</h2>
   <p class="muted">Business listings waiting for approval, and every vacant storefront you're tracking. Owner and outreach notes never show publicly.</p>
   <div id="pend"></div>
   <div id="vac"></div>
@@ -108,6 +109,7 @@ $("out").onclick = async e => {
 };
 $("go").onclick = () => { load(); loadPlaces(); };
 $("key").onfocus = () => $("key").select();
+$("jumpSF").onclick = () => $("sf").scrollIntoView({ behavior: "smooth" });
 // ---------- Storefronts: approvals + vacancy tracker ----------
 const VS = { vacant: "Vacant", outreach: "Owner outreach", leasing: "Leasing", filled: "Filled" };
 let places = [];
@@ -117,6 +119,7 @@ async function loadPlaces() {
 function renderPlaces() {
   const pend = places.filter(p => p.kind === "business" && p.status === "pending");
   const active = places.filter(p => p.kind === "business" && p.status === "active").length;
+  $("jumpSF").textContent = pend.length ? `Storefronts: ${pend.length} to approve ↓` : "Storefronts ↓";
   $("pend").innerHTML = `<h3>Business listings: ${active} live, ${pend.length} waiting</h3>` + (pend.length ? `<button id="apAll" style="margin-bottom:10px">Approve all ${pend.length}</button>` +
     pend.map(p => `<div class="card" data-pid="${esc(p.id)}" style="grid-template-columns:minmax(0,1fr) 260px"><div><h3>${esc(p.name)}</h3><div class="muted">${esc(p.category)} · ${esc(p.address || "")} · ${esc(p.source || "")}</div>
       ${p.blurb ? `<p>${esc(p.blurb)}</p>` : ""}${p.submitter ? `<div class="muted">Submitted by: ${esc(p.submitter)}</div>` : ""}<a href="https://www.google.com/maps?q=${p.lat},${p.lng}" target="_blank" rel="noopener">Check on Google Maps</a></div>
