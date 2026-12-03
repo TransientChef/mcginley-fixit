@@ -481,7 +481,8 @@ const ERAS = [
     "Father Roger A. McGinley, born in New York in 1871, founded St. Aedan's parish in 1912 to serve the fast-growing, heavily Irish neighborhood. He led it for 24 years, until his death in 1936, and drove the building of the massive Romanesque church that anchors the corner of Bergen and Montgomery.",
     "The parish is now run by the Jesuits as the Saint Peter's University Church." ] },
   { y: "1910s", t: "The trolley shelter", ph: { src: "/history/mcginley-square-trolley-shelter-early-1900s.jpg", w: 590, h: 327, cap: "The tile-roofed trolley shelter in the middle of the square, early 1900s.", cred: "Early postcard view, public domain in the US." }, p: [
-    "For decades the middle of the square held a small trolley waiting station with a low tiled roof, where streetcar lines on Bergen Avenue and Montgomery Street met. It outlived the trolleys: photos from the 1950s show it still standing with \"McGinley Square\" lettered on its side, years before the name was made official." ] },
+    "For decades the middle of the square held a small trolley waiting station with a low tiled roof, where streetcar lines on Bergen Avenue and Montgomery Street met. It outlived the trolleys: photos from the 1950s show it still standing with \"McGinley Square\" lettered on its side, years before the name was made official.",
+    "The square was more than a stop. It was a storage and maintenance hub for the city's trolley system, where streetcars were parked and serviced overnight." ] },
   { y: "1924", t: "The YMCA on Bergen Avenue", p: [
     "Members of Grace Van Vorst Church, who had started the Jersey City YMCA back in the 1850s, built the Y's home on Bergen Avenue in 1924." ] },
   { y: "1931", t: "Margaret Hague Maternity Hospital", ph: { q: ["Jersey City Medical Center", "Margaret Hague Maternity Hospital", "Beacon Jersey City"], need: ["medical|hague|beacon"], cap: "The Art Deco towers of the old Jersey City Medical Center, now The Beacon." }, p: [
@@ -507,6 +508,7 @@ const ERAS = [
 ];
 
 const HIST_SOURCES = [
+  ["New Jersey Future, 2012 Smart Growth Award: McGinley Square", "https://www.njfuture.org/?p=7718"],
   ["New Jersey State Library: McGinley Square", "https://dspace.njstatelib.org/items/3fece064-b9e7-4075-be0f-1785dc7f10b2"],
   ["St. Aedan's parish history (Healthier JC)", "https://www.healthierjc.com/partners/st-aedans-the-saint-peters-university-church-jesuit-university-and-parish"],
   ["McGinley Square Partnership: Our history", "http://www.mcginleysquarepartnership.com/our-history"],
