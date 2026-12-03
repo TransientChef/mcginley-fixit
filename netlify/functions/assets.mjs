@@ -9,7 +9,7 @@ const CONDITIONS = ["Good", "Needs attention", "Damaged", "Missing"];
 
 const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json" } });
 const clip = (v, n) => (typeof v === "string" ? v.trim().slice(0, n) : "");
-const isAdmin = (req) => !!process.env.ADMIN_KEY && req.headers.get("x-admin-key") === process.env.ADMIN_KEY;
+const isAdmin = (req) => !!process.env.ADMIN_KEY && (req.headers.get("x-admin-key") || "").trim().toLowerCase() === process.env.ADMIN_KEY.trim().toLowerCase();
 
 export default async (req, context) => {
   const store = getStore("assets");

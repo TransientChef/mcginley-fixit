@@ -53,7 +53,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const $ = id => document.getElementById(id);
 let all = [], filter = "open";
 try { $("key").value = sessionStorage.getItem("sidKey") || ""; } catch {}
-const hdr = () => ({ "x-admin-key": $("key").value, "content-type": "application/json" });
+const hdr = () => ({ "x-admin-key": $("key").value.trim(), "content-type": "application/json" });
 
 async function load() {
   try { sessionStorage.setItem("sidKey", $("key").value); } catch {}
@@ -168,8 +168,17 @@ $("impO").onclick = async () => {
   const bb = [Math.min(...lat) - .0004, Math.min(...lng) - .0005, Math.max(...lat) + .0004, Math.max(...lng) + .0005].map(n => n.toFixed(5)).join(",");
   const q = `[out:json][timeout:30];(nwr["shop"](${bb});nwr["amenity"~"^(restaurant|cafe|bar|pub|fast_food|ice_cream|bank|pharmacy|dentist|doctors|clinic|veterinary|laundry|post_office|car_wash|fuel|money_transfer)$"](${bb});nwr["leisure"="fitness_centre"](${bb});nwr["craft"](${bb});nwr["office"]["name"](${bb}););out center tags;`;
   let els = [];
-  try { const r = await fetch("https://overpass-api.de/api/interpreter", { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "content-type": "application/x-www-form-urlencoded" } }); els = (await r.json()).elements || []; }
-  catch { b.textContent = "OpenStreetMap didn't answer. Try again in a minute."; b.disabled = false; b.dataset.armed = ""; return; }
+  const mirrors = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass.private.coffee/api/interpreter"];
+  let got = false;
+  for (const m of mirrors) {
+    try {
+      b.textContent = "Asking OpenStreetMap (" + new URL(m).hostname + ")…";
+      const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 40000);
+      const r = await fetch(m + "?data=" + encodeURIComponent(q), { signal: ctl.signal }); clearTimeout(t);
+      if (!r.ok) continue; els = (await r.json()).elements || []; got = true; break;
+    } catch { /* try next mirror */ }
+  }
+  if (!got) { b.textContent = "OpenStreetMap didn't answer. Try again in a minute."; b.disabled = false; b.dataset.armed = ""; return; }
   let added = 0, vacant = 0, skipped = 0, done = 0;
   for (const el of els) {
     const t = el.tags || {}; const c = osmCategory(t); const la = el.lat ?? el.center?.lat, lo = el.lon ?? el.center?.lon;
@@ -214,8 +223,15 @@ $("imp").onclick = async () => {
   if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Tap again to import 38 notes"; return; }
   b.disabled = true;
   const notes = await (await fetch("data/audit-2026.json", { cache: "no-cache" })).json();
+  const have = await (await fetch("/api/reports", { headers: hdr() })).json().catch(() => []);
+  const same = (n) => have.find(r => Math.abs(r.lat - n.lat) < 1e-5 && Math.abs(r.lng - n.lng) < 1e-5 && r.category === n.category);
   let done = 0, added = 0, failed = 0;
   for (const [i, n] of notes.entries()) {
+    const prior = same(n);
+    if (prior) { // already came in on an earlier run: just tag it as audit data
+      await fetch("/api/reports/" + encodeURIComponent(prior.id), { method: "PATCH", headers: hdr(), body: JSON.stringify({ source: "2026 SID audit" }) });
+      b.textContent = `Importing ${++done}/${notes.length}…`; continue;
+    }
     try {
       const r = await fetch("/api/reports", { method: "POST", headers: hdr(), body: JSON.stringify({
         importKey: "audit2026-" + (i + 1), source: "2026 SID audit", lat: n.lat, lng: n.lng,

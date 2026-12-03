@@ -14,7 +14,7 @@ const clip = (v, n) => (typeof v === "string" ? v.trim().slice(0, n) : "");
 
 function isAdmin(req) {
   const key = process.env.ADMIN_KEY;
-  return !!key && req.headers.get("x-admin-key") === key;
+  return !!key && (req.headers.get("x-admin-key") || "").trim().toLowerCase() === key.trim().toLowerCase();
 }
 
 function publicView(r) {
@@ -91,6 +91,7 @@ export default async (req, context) => {
     const body = await req.json().catch(() => ({}));
     if (STATUSES.includes(body.status)) r.status = body.status;
     if (typeof body.note === "string") r.note = clip(body.note, 500);
+    if (typeof body.source === "string") r.source = clip(body.source, 60);
     r.updatedAt = new Date().toISOString();
     await reports.setJSON(id, r);
     return json(r);

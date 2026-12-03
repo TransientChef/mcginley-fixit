@@ -8,7 +8,7 @@ const USES = ["Retail", "Restaurant", "Office", "Mixed", "Other"];
 const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json" } });
 const clip = (v, n) => (typeof v === "string" ? v.trim().slice(0, n) : "");
 const url = (v) => { const s = clip(v, 200); return /^https:\/\//i.test(s) ? s : s && !/\s/.test(s) && s.includes(".") ? "https://" + s.replace(/^http:\/\//i, "") : ""; };
-const isAdmin = (req) => !!process.env.ADMIN_KEY && req.headers.get("x-admin-key") === process.env.ADMIN_KEY;
+const isAdmin = (req) => !!process.env.ADMIN_KEY && (req.headers.get("x-admin-key") || "").trim().toLowerCase() === process.env.ADMIN_KEY.trim().toLowerCase();
 
 // What the public sees: active businesses, and only the vacancies the SID chose to advertise.
 function publicView(p) {
