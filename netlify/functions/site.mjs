@@ -274,13 +274,7 @@ function nightMap() {
   <defs><filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="12"/></filter></defs>
   <g class="bound">${lines}</g>
   <g class="halo" filter="url(#glow)">${dots}</g><g class="lamp">${dots}</g>
-  <g transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)}) scale(1.55)" class="signs">
-    <rect x="-5" y="-70" width="10" height="200" rx="2" fill="#7b8580"/>
-    <g transform="translate(0 -40)"><rect x="-150" y="-20" width="300" height="40" rx="6" fill="#0b5d3b" stroke="#fff" stroke-width="2.5"/>
-    <text y="10" text-anchor="middle" font-family="Overpass, sans-serif" font-weight="900" font-size="25" fill="#fff">Bergen Av</text></g>
-    <g transform="translate(0 22) rotate(-9)"><rect x="-140" y="-20" width="280" height="40" rx="6" fill="#0b5d3b" stroke="#fff" stroke-width="2.5"/>
-    <text y="10" text-anchor="middle" font-family="Overpass, sans-serif" font-weight="900" font-size="24" fill="#fff">Montgomery St</text></g>
-  </g></svg>`;
+  </svg>`;
 }
 
 // The crossing street signs: Bergen Av over Montgomery St on one pole.
@@ -308,10 +302,10 @@ function home(url, d) {
 <section class="hero"><div class="wrap heroin"><div class="htext">
   <p class="where">Jersey City, New Jersey</p>
   <h1>McGinley<br>Square</h1>
-  <p class="lede">The crossroads of Jersey City, where Bergen Avenue meets Montgomery Street. Every dot is a street light on the square.</p>
+  <p class="lede">The crossroads of Jersey City, where Bergen Avenue meets Montgomery Street.</p>
   <div class="btns"><a class="btn sign" href="/directory">Find a place to eat or shop</a><a class="btn ghost" href="/open-a-business">See open storefronts</a></div>
-  <div class="facts"><div><b>${d.businesses.length}</b>businesses</div><div><b>${d.spaces.length}</b>storefronts for lease</div><div><b>${NIGHT.lights.length}</b>street lights</div><div><b>10 min</b>to Journal Square PATH</div></div>
-</div><figure class="nightfig">${nightMap()}<figcaption>All ${NIGHT.lights.length} street lights on the square, mapped by hand.</figcaption></figure></div></section>
+  <div class="facts"><div><b>${d.businesses.length}</b>businesses</div><div><b>${d.spaces.length}</b>storefronts for lease</div><div><b>10 min</b>to Journal Square PATH</div></div>
+</div><figure class="nightfig">${nightMap()}</figure></div></section>
 
 <section class="band"><div class="wrap">
   <div class="head"><h2>Eat, drink and shop</h2><p><a href="/directory">See all ${d.businesses.length} businesses</a></p></div>
