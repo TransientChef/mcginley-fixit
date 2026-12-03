@@ -31,6 +31,7 @@ textarea{min-height:60px}
 </head>
 <body>
 <header><h1>SID Report Desk</h1>
+  <span id="authStat" style="font-weight:700"></span>
   <input id="key" type="password" placeholder="Admin key" aria-label="Admin key"><button id="go">Load</button>
   <button id="csv">Copy CSV</button>
   <button id="imp" style="background:#ffcf33;color:#1d1a17">Import 2026 audit</button>
@@ -56,7 +57,15 @@ let all = [], filter = "open";
 try { $("key").value = sessionStorage.getItem("sidKey") || ""; } catch {}
 const hdr = () => ({ "x-admin-key": $("key").value.trim(), "content-type": "application/json" });
 
+async function checkKey() {
+  const st = $("authStat");
+  try { const a = await (await fetch("/api/auth", { headers: hdr(), cache: "no-store" })).json();
+    st.textContent = !a.configured ? "Site has no staff key set" : a.accepted ? "Key accepted ✓" : "Key NOT accepted ✗";
+    st.style.color = a.accepted ? "#b7f7c8" : "#ffd2cc"; return a.accepted;
+  } catch { st.textContent = ""; return false; }
+}
 async function load() {
+  checkKey();
   try { sessionStorage.setItem("sidKey", $("key").value); } catch {}
   const r = await fetch("/api/reports", { headers: hdr() });
   all = await r.json();
