@@ -48,7 +48,11 @@ export default async (req, context) => {
     const description = clip(body.description, 1000);
     if (!description && !body.photo) return json({ error: "Add a description or a photo" }, 400);
 
-    const rid = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+    // Staff imports use a fixed key so running an import twice can't create duplicates.
+    const admin = isAdmin(req);
+    const importKey = admin && typeof body.importKey === "string" ? body.importKey.replace(/[^a-z0-9-]/gi, "").slice(0, 60) : "";
+    if (importKey && (await reports.get(importKey))) return json({ ok: true, skipped: true });
+    const rid = importKey || `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
     let photoId = null;
     if (typeof body.photo === "string" && body.photo.startsWith("data:image/jpeg;base64,")) {
       const buf = Buffer.from(body.photo.split(",")[1], "base64");
@@ -69,6 +73,7 @@ export default async (req, context) => {
       photoId,
       status: "new",
       note: "",
+      source: admin ? clip(body.source, 60) : "",
       contact: {
         name: clip(body.name, 80),
         email: clip(body.email, 120),

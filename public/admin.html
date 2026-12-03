@@ -33,6 +33,7 @@ textarea{min-height:60px}
 <header><h1>SID Report Desk</h1>
   <input id="key" type="password" placeholder="Admin key" aria-label="Admin key"><button id="go">Load</button>
   <button id="csv">Copy CSV</button>
+  <button id="imp" style="background:#ffcf33;color:#1d1a17">Import 2026 audit</button>
 </header>
 <main>
   <div class="stats" id="stats"></div>
@@ -62,7 +63,7 @@ function render() {
   $("out").innerHTML = rows.length ? rows.map(r => `<div class="card" data-id="${esc(r.id)}">
     ${r.photoId ? `<a href="/api/photo/${encodeURIComponent(r.photoId)}" target="_blank" rel="noopener"><img src="/api/photo/${encodeURIComponent(r.photoId)}" alt=""></a>` : `<div class="noimg">No photo</div>`}
     <div><h3>${esc(r.category)}</h3>
-      <div class="muted">${new Date(r.createdAt).toLocaleString()}${r.asset ? " · " + esc(r.asset) : ""}</div>
+      <div class="muted">${r.source ? `<b>${esc(r.source)}</b> · ` : ""}${new Date(r.createdAt).toLocaleString()}${r.asset ? " · " + esc(r.asset) : ""}</div>
       <p>${esc(r.description)}</p>
       <div class="muted">${esc(r.address)} <a href="https://www.google.com/maps?q=${r.lat},${r.lng}" target="_blank" rel="noopener">Open in Google Maps</a></div>
       ${r.contact && (r.contact.name || r.contact.email || r.contact.phone) ? `<div class="muted">Reporter: ${esc([r.contact.name, r.contact.email, r.contact.phone].filter(Boolean).join(" · "))}</div>` : ""}
@@ -87,6 +88,24 @@ $("out").onclick = async e => {
   }
 };
 $("go").onclick = load;
+$("imp").onclick = async () => {
+  const b = $("imp"); if (!$("key").value) { b.textContent = "Enter key first"; return; }
+  if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Tap again to import 38 notes"; return; }
+  b.disabled = true;
+  const notes = await (await fetch("data/audit-2026.json", { cache: "no-cache" })).json();
+  let done = 0, added = 0, failed = 0;
+  for (const [i, n] of notes.entries()) {
+    try {
+      const r = await fetch("/api/reports", { method: "POST", headers: hdr(), body: JSON.stringify({
+        importKey: "audit2026-" + (i + 1), source: "2026 SID audit", lat: n.lat, lng: n.lng,
+        category: n.category, description: n.description, address: n.title }) });
+      const d = await r.json(); if (!r.ok) failed++; else if (!d.skipped) added++;
+    } catch { failed++; }
+    b.textContent = `Importing ${++done}/${notes.length}…`;
+  }
+  b.textContent = `Imported ${added} new` + (failed ? `, ${failed} failed` : "") + (added < notes.length - failed ? " (rest already in)" : "");
+  load();
+};
 $("key").onkeydown = e => { if (e.key === "Enter") load(); };
 $("csv").onclick = async () => {
   const cols = ["id","createdAt","status","category","description","address","asset","lat","lng","note"];
