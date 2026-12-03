@@ -1,11 +1,25 @@
 import { getStore } from "@netlify/blobs";
 import NEEDS from "../../public/data/needs.json";
+import NIGHT from "../seed/nightmap.json";
 
 // Server-rendered public site: real HTML for people and for search engines, built from live data.
 // Pages: /  /directory  /business/:slug  /open-a-business  /space/:slug  /sitemap.xml  /robots.txt
 
 const CAT_ORDER = ["Food", "Café & bakery", "Bar & nightlife", "Grocery & market", "Shopping", "Health & beauty", "Fitness", "Services", "Community", "Other"];
 const CAT_COLOR = { "Food": "#c2410c", "Café & bakery": "#92400e", "Bar & nightlife": "#6d28d9", "Shopping": "#be185d", "Grocery & market": "#15803d", "Services": "#0369a1", "Health & beauty": "#db2777", "Fitness": "#0f766e", "Community": "#4d7c0f", "Other": "#475569" };
+const SYM = {
+  "Food": '<path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8M9 3v8M16 3c-2 2-2 6 0 8v10"/>',
+  "Café & bakery": '<path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 11h2a2 2 0 0 1 0 4h-2M8 3v3M12 3v3"/>',
+  "Bar & nightlife": '<path d="M5 4h14l-7 8zM12 12v8M8 20h8"/>',
+  "Shopping": '<path d="M6 8h12l-1 12H7zM9 8a3 3 0 0 1 6 0"/>',
+  "Grocery & market": '<path d="M3 4h3l2 11h10l2-8H7M9 20h.01M17 20h.01"/>',
+  "Services": '<path d="M14 6a4 4 0 0 0-5 5l-5 5 3 3 5-5a4 4 0 0 0 5-5l-2 2-2-1-1-2z"/>',
+  "Health & beauty": '<path d="M6 6l12 12M6 18L18 6"/><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/>',
+  "Fitness": '<path d="M3 10v4M6 8v8M18 8v8M21 10v4M6 12h12"/>',
+  "Community": '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 5.5-7 10-7 10z"/>',
+  "Other": '<circle cx="12" cy="12" r="3"/>',
+};
+const sym = (c, size = 26) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SYM[c] || SYM.Other}</svg>`;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const slugify = (s) => String(s || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "place";
 const httpsOnly = (u) => (/^https:\/\//i.test(u || "") ? u : "");
@@ -132,7 +146,7 @@ nav .report:hover{color:var(--ink);background:#ffe07a}
 .needs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:4px 28px;margin-top:26px;padding:0;list-style:none}
 .needs li{padding:10px 0;border-top:1px solid rgba(0,0,0,.2)}.needs b{display:block}.needs span{font-size:15px}
 /* Report */
-.fix{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;align-items:center}
+.fix{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:36px;align-items:center}
 .counts{display:flex;gap:30px;flex-wrap:wrap}
 .counts b{display:block;font:900 54px/1 Overpass,sans-serif;color:var(--brick)}
 .counts span{color:var(--grey);font-size:15px}
@@ -162,8 +176,75 @@ nav .report:hover{color:var(--ink);background:#ffe07a}
 .foot{background:var(--ink);color:#d8dcda;padding-block:44px;font-size:15px}
 .foot a{color:#fff}.fbrand{font:900 22px Overpass,sans-serif;color:#fff}
 .fl{display:flex;gap:18px;flex-wrap:wrap}.fine{color:#9aa29e;font-size:14px}
+/* 2026 pass */
+.top{background:rgba(6,42,28,.82);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid rgba(255,255,255,.08)}
+.hero{position:relative;background:#062a1c;color:#fff;overflow:hidden;border:0}
+.hero{background:radial-gradient(ellipse at 75% 45%,#0d4a31 0%,#062a1c 60%)}
+.heroin{display:grid!important;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
+.nightfig{margin:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+.nightfig .night{width:118%;margin-left:-6%;height:auto;max-height:78vh}
+.nightfig figcaption{font-size:14px;color:#8fb09f;text-align:right;margin-top:6px}
+.heroin{position:relative;z-index:1;padding-block:clamp(96px,14vh,150px) clamp(40px,7vh,72px)}
+.hero h1{color:#fff;font-size:clamp(60px,8.4vw,128px);line-height:.86;letter-spacing:-.035em}
+.where{font:800 16px/1 Overpass,sans-serif;color:var(--sign);margin:0 0 18px}
+.hero .lede{color:#c9d8cf;margin-top:24px;max-width:34ch}
+.night .bound polyline{fill:none;stroke:rgba(255,255,255,.38);stroke-width:4;stroke-dasharray:10 12}
+.night .halo circle{fill:#ffc23a;opacity:1}
+.night .lamp circle{fill:#fffbe8;r:5}
+.night circle{animation:on .7s ease-out both}
+@keyframes on{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.night circle{animation:none}}
+.btn.sign{background:var(--sign);color:var(--ink);border-color:var(--sign)}.btn.sign:hover{background:#ffe07a;color:var(--ink)}
+.btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.55)}.btn.ghost:hover{border-color:#fff;color:#fff}
+.hero .facts{color:#9fb7aa;gap:clamp(16px,2.6vw,36px);flex-wrap:nowrap;margin-top:44px;border-top:1px solid rgba(255,255,255,.14);padding-top:22px}
+.hero .facts b{color:#fff;font-size:clamp(26px,2.8vw,38px)}
+.hero .facts div{font-size:14px;white-space:nowrap}
+@media(max-width:520px){.hero .facts{flex-wrap:wrap}}
+h2{font-size:clamp(36px,5vw,60px);letter-spacing:-.025em}
+.cats{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px}
+.cat{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;gap:4px 14px;align-items:center;padding:22px;border:0;border-radius:14px;background:color-mix(in srgb,var(--c) 9%,#fff);transition:transform .15s,background .15s}
+.cat:hover{background:color-mix(in srgb,var(--c) 16%,#fff);transform:translateY(-2px)}
+.cat .ic{grid-row:1/3;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff}
+.cat .n{font:900 34px/1 Overpass,sans-serif;color:var(--c);margin:0}
+.cat b{font-size:16px}
+.lease h2{font-size:clamp(40px,6vw,76px)}
+.space{border-radius:12px;padding:22px}
+.fixband{background:#2a0f0a;color:#f1dcd6}
+.fixband h2{color:#fff}.fixband p{color:#e2c3ba}
+.fixband .counts b{color:#ffcd2e;font-size:clamp(56px,7vw,88px)}.fixband .counts span{color:#e2c3ba}
+.fixband .btn.pri{background:var(--sign);color:var(--ink);border-color:var(--sign)}
+.about p:first-child{font-size:clamp(20px,2.2vw,24px);line-height:1.45;color:var(--ink)}
+@media(max-width:900px){.heroin{grid-template-columns:minmax(0,1fr)!important;padding-top:36px}.nightfig{order:-1}.nightfig .night{max-height:42vh}.nightfig figcaption{text-align:left}.hero .facts{gap:18px 28px}}
 @media(max-width:760px){.heroin,.fix,.about,.detail{grid-template-columns:minmax(0,1fr)}.crossing{max-width:270px;order:-1}nav{margin-left:0}.top{position:static}.heroin{gap:18px}}
 `;
+
+
+// The square at night: every street light Tory mapped, glowing inside the district outline,
+// with the two street signs crossing where Bergen meets Montgomery.
+function nightMap() {
+  const pts = [...NIGHT.lights, ...NIGHT.lines.flat()];
+  const lat0 = Math.min(...pts.map((p) => p[0])), lat1 = Math.max(...pts.map((p) => p[0]));
+  const lng0 = Math.min(...pts.map((p) => p[1])), lng1 = Math.max(...pts.map((p) => p[1]));
+  const k = Math.cos((lat0 + lat1) / 2 * Math.PI / 180);
+  const W = 1000, pad = 60, spanX = (lng1 - lng0) * k, spanY = lat1 - lat0;
+  const sc = (W - pad * 2) / spanX, H = Math.round(spanY * sc + pad * 2);
+  const X = (lng) => pad + (lng - lng0) * k * sc, Y = (lat) => pad + (lat1 - lat) * sc;
+  const sq = [40.72528, -74.06806];
+  const lines = NIGHT.lines.map((l) => `<polyline points="${l.map(([a, b]) => X(b).toFixed(1) + "," + Y(a).toFixed(1)).join(" ")}"/>`).join("");
+  const dots = NIGHT.lights.map(([a, b], i) => `<circle cx="${X(b).toFixed(1)}" cy="${Y(a).toFixed(1)}" r="9" style="animation-delay:${(0.25 + (i % 37) * 0.035).toFixed(2)}s"/>`).join("");
+  const cx = X(sq[1]), cy = Y(sq[0]);
+  return `<svg class="night" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" overflow="visible" aria-hidden="true">
+  <defs><filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="12"/></filter></defs>
+  <g class="bound">${lines}</g>
+  <g class="halo" filter="url(#glow)">${dots}</g><g class="lamp">${dots}</g>
+  <g transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)}) scale(1.55)" class="signs">
+    <rect x="-5" y="-70" width="10" height="200" rx="2" fill="#7b8580"/>
+    <g transform="translate(0 -40)"><rect x="-150" y="-20" width="300" height="40" rx="6" fill="#0b5d3b" stroke="#fff" stroke-width="2.5"/>
+    <text y="10" text-anchor="middle" font-family="Overpass, sans-serif" font-weight="900" font-size="25" fill="#fff">Bergen Av</text></g>
+    <g transform="translate(0 22) rotate(-9)"><rect x="-140" y="-20" width="280" height="40" rx="6" fill="#0b5d3b" stroke="#fff" stroke-width="2.5"/>
+    <text y="10" text-anchor="middle" font-family="Overpass, sans-serif" font-weight="900" font-size="24" fill="#fff">Montgomery St</text></g>
+  </g></svg>`;
+}
 
 // The crossing street signs: Bergen Av over Montgomery St on one pole.
 const CROSSING = `<svg class="crossing" viewBox="0 0 472 420" role="img" aria-label="Street signs at the corner of Bergen Avenue and Montgomery Street">
@@ -187,19 +268,17 @@ function home(url, d) {
   const byCat = CAT_ORDER.map((c) => [c, d.businesses.filter((b) => b.category === c).length]).filter(([, n]) => n);
   const lights = d.openReports.filter((r) => /light|lamp/i.test(r.category)).length;
   const body = `
-<section class="hero"><div class="wrap heroin">
-  <div>
-    <h1>McGinley Square</h1>
-    <p class="lede">Jersey City's crossroads, where Bergen Avenue meets Montgomery Street. Find a place to eat, a storefront to open, and a way to fix what's broken.</p>
-    <div class="btns"><a class="btn pri" href="/directory">Find a place to eat or shop</a><a class="btn sec" href="/open-a-business">See open storefronts</a></div>
-    <div class="facts"><div><b>${d.businesses.length}</b>businesses</div><div><b>${d.spaces.length}</b>storefronts for lease</div><div><b>10 min</b>walk from Journal Square PATH</div></div>
-  </div>
-  ${CROSSING}
-</div></section>
+<section class="hero"><div class="wrap heroin"><div class="htext">
+  <p class="where">Jersey City, New Jersey</p>
+  <h1>McGinley<br>Square</h1>
+  <p class="lede">The crossroads of Jersey City, where Bergen Avenue meets Montgomery Street. Every dot is a street light on the square.</p>
+  <div class="btns"><a class="btn sign" href="/directory">Find a place to eat or shop</a><a class="btn ghost" href="/open-a-business">See open storefronts</a></div>
+  <div class="facts"><div><b>${d.businesses.length}</b>businesses</div><div><b>${d.spaces.length}</b>storefronts for lease</div><div><b>${NIGHT.lights.length}</b>street lights</div><div><b>10 min</b>to Journal Square PATH</div></div>
+</div><figure class="nightfig">${nightMap()}<figcaption>All ${NIGHT.lights.length} street lights on the square, mapped by hand.</figcaption></figure></div></section>
 
 <section class="band"><div class="wrap">
   <div class="head"><h2>Eat, drink and shop</h2><p><a href="/directory">See all ${d.businesses.length} businesses</a></p></div>
-  <div class="cats">${byCat.map(([c, n]) => `<a class="cat" href="${catPath(c)}"><span class="dot" style="background:${CAT_COLOR[c]}"></span><b>${esc(c)}</b><span class="n">${n}</span></a>`).join("")}</div>
+  <div class="cats">${byCat.map(([c, n]) => `<a class="cat" href="${catPath(c)}" style="--c:${CAT_COLOR[c]}"><span class="ic">${sym(c)}</span><span class="n">${n}</span><b>${esc(c)}</b></a>`).join("")}</div>
 </div></section>
 
 <section class="band lease"><div class="wrap">
@@ -209,8 +288,8 @@ function home(url, d) {
   <ul class="needs">${NEEDS.slice(0, 6).map((n) => `<li><b>${esc(n.type)}</b><span>${esc(n.why)}</span></li>`).join("")}</ul>
 </div></section>
 
-<section class="band"><div class="wrap fix">
-  <div><h2>See something broken? Report it.</h2>
+<section class="band fixband"><div class="wrap fix">
+  <div><h2 style="text-wrap:balance">See something broken? Report it.</h2>
     <p>Lights out, overflowing trash, dumping, graffiti, a dead planter. Drop a pin and a photo on the map. We track every report until it's fixed and get it to whoever is responsible: the city, PSE&amp;G, or the property owner.</p>
     <div class="btns"><a class="btn pri" href="/map">Report a problem</a></div></div>
   <div class="counts"><div><b>${d.openReports.length}</b><span>open reports</span></div><div><b>${lights}</b><span>street lights reported out</span></div></div>
