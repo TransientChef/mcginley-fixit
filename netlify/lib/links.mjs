@@ -199,9 +199,19 @@ const ADD2 = [
   ["Bergen Dry Cleaners", "Services", "664 Bergen Ave", 40.7227148, -74.0708882, "Dry cleaner."],
 ];
 
+// Hangouts Tory flagged, Dec 3 2026 (addresses checked online; pins approximate, drag in staff mode if off).
+const ADD3 = [
+  ["Crazy Cues Billiards", "Bar & nightlife", "872 Bergen Ave", 40.72895, -74.06590, "Pool hall with 9-foot and snooker tables plus ping pong. BYOB, open late, tables bookable online."],
+  ["PD Billiards", "Bar & nightlife", "911 Montgomery St", 40.72900, -74.07450, "Old-school pool hall. BYOB and cash only."],
+  ["Xena Dispensary", "Shopping", "759A Bergen Ave", 40.72547, -74.06823, "Legal cannabis dispensary with The Lounge at Xena downstairs, Jersey City's first cannabis consumption lounge. 21+."],
+  ["Moore's Lounge", "Bar & nightlife", "189 Monticello Ave", 40.72115, -74.07045, "Live jazz since 1968 and one of Jersey City's oldest Black-owned businesses. Check their page for current jam nights."],
+  ["SMUSH Gallery", "Community", "340 Summit Ave", 40.72705, -74.06375, "Community art gallery and performance space: rotating shows, openings, dance and open mics.", "https://smushgallery.com"],
+  ["Hidden Grounds Chai & Coffee House", "Café & bakery", "144 Summit Ave", 40.72000, -74.06670, "Specialty coffee and chai.", "https://www.thehiddengrounds.com"],
+];
+
 export async function linksOnce() {
   const meta = getStore("meta");
-  if (await meta.get("seed-links-v21")) return;
+  if (await meta.get("seed-links-v22")) return;
   const store = getStore("places");
   const { blobs } = await store.list();
   const now = new Date().toISOString();
@@ -246,7 +256,7 @@ export async function linksOnce() {
   const cs = all.filter((p) => p.kind === "business" && p.status === "active" && /central square supermarket/i.test(p.name || ""));
   for (const d of cs.slice(1)) { d.status = "closed"; d.note = "Duplicate listing"; await store.setJSON(d.id, d); }
   const norm = (x) => String(x || "").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g, "");
-  for (const [name, category, address, lat, lng, blurb, website] of [...ADD, ...ADD2]) {
+  for (const [name, category, address, lat, lng, blurb, website] of [...ADD, ...ADD2, ...ADD3]) {
     if (all.some((p) => p.kind === "business" && norm(p.name).startsWith(norm(name).slice(0, 10)))) continue;
     const id = "add-" + norm(name).slice(0, 40);
     await store.setJSON(id, { id, kind: "business", status: "active", name, category, address, blurb: blurb || "", website: website || "", lat, lng, source: "Staff", createdAt: now }, { onlyIfNew: true });
@@ -267,5 +277,5 @@ export async function linksOnce() {
       blurb: "Corner café at Summit and Academy: espresso, matcha, baked goods and homemade gelato. Good spot to sit and work.",
       lat: 40.72745, lng: -74.06345, source: "Staff", createdAt: now }, { onlyIfNew: true });
   }
-  await meta.set("seed-links-v21", now);
+  await meta.set("seed-links-v22", now);
 }

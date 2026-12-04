@@ -61,7 +61,7 @@ const HINTS = [
   [/italian|ita /, "italian pasta"], [/gelato|honeybees|cake|cookie|sweets|incontro/, "dessert sweets ice cream gelato"], [/incontro|snapdragon|crema|clo coffee|root & nectar|social|work/, "coffee hang out work laptop wifi"],
   [/laundromat|dry clean/, "laundry laundromat"], [/pharmac|drugs|\brx\b|meds/, "pharmacy drugstore prescriptions"],
   [/barber/, "barber haircut"], [/salon|hair|braid/, "hair salon"], [/nail/, "nails manicure pedicure"],
-  [/dent/, "dentist teeth"], [/\bmd\b|dr\.|medical|clinic|health/, "doctor clinic"], [/church/, "church"],
+  [/dent/, "dentist teeth"], [/\bmd\b|dr\.|medical|clinic|health/, "doctor clinic"], [/church/, "church"], [/billiard|cues/, "pool billiards ping pong byob things to do"], [/xena|dispensar/, "weed cannabis dispensary lounge 420"], [/moore|jazz/, "jazz live music"], [/gallery|smush/, "art gallery events things to do"], [/lee sims|chocolate/, "chocolate candy gifts dessert"],
   [/school|academy|montessori|prep|tutor|kids/, "school kids childcare"], [/bank/, "bank atm"], [/tax/, "tax accountant"],
 ];
 const fold = (s) => String(s || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
@@ -610,11 +610,11 @@ function living(url, d) {
       "It's a 10 to 15 minute walk from the Journal Square PATH to Bergen and Montgomery. In the evening rush, roughly 6 to 9pm, plenty of people make the same walk. Stick to the main streets: Bergen Ave or Summit Ave are lit and have foot traffic.",
       "Very late, or after a few drinks, take a cab or Uber from the Journal Square taxi line. It's a short, cheap ride. If you take a cab, agree on the price before you get in."] },
     { q: "Are there good coffee shops?", a: [
-      `Yes, and they're the best part of the neighborhood for a lot of people: ${list(["Snapdragon Coffee", "Incontro", "Crema", "Clo Coffee", "Root & Nectar"])}. Snapdragon is known for its pastries and is the best spot to sit for a while, Incontro makes its own gelato, and Hidden Grounds is a short walk toward Journal Square.`] },
+      `Yes, and they're the best part of the neighborhood for a lot of people: ${list(["Snapdragon Coffee", "Incontro", "Crema", "Clo Coffee", "Root & Nectar"])}. Snapdragon is known for its pastries and is the best spot to sit for a while, Incontro makes its own gelato, and ${bl("Hidden Grounds")} on Summit Ave does serious chai.`] },
     { q: "Where do people eat?", a: [
       `More than you'd expect for the size: ${list(["Krewe", "ITA Italian Kitchen", "Trós", "Guac Time", "La Brujeria", "Marty's", "Wing Bar", "Jersey Banh Mi", "Alex Sazón", "Our Hero", "Venti", "Jersey Pizza Shop", "Prince of Pizza", "Twinz", "Café Alyce"])}. For sweets, there's ${list(["Rimini Gelato", "Lee Sims"])}. The cheap, good, everyday food is Dominican, Honduran, Mexican and sandwich shops. See <a href="/restaurants">every restaurant</a>.`] },
     { q: "Is there anything to do at night? Is it good for meeting people?", a: [
-      `The night scene is small. For drinks: ${list(["The Wanderer", "Astor Bar", "McGinley Square Pub", "Wing Bar"])}. The Wanderer runs trivia on Wednesdays, and Wing Bar runs weekday drink and wing specials. For a big night out, most people go to Grove St or Hoboken, a short Uber or Citi Bike ride away.`,
+      `The night scene is small but real. For drinks: ${list(["The Wanderer", "Astor Bar", "McGinley Square Pub", "Wing Bar"])}. For live jazz, ${bl("Moore's Lounge")}. The Wanderer runs trivia on Wednesdays, and Wing Bar runs weekday drink and wing specials. For a big night out, most people go to Grove St or Hoboken, a short Uber or Citi Bike ride away.`,
       "The neighborhood skews toward young families, longtime residents and Saint Peter's University students. If you're single and want bars on every corner, downtown fits that better. If you want more space for less money and a quick ride to downtown, this works."] },
     { q: "Where do you buy groceries?", a: [
       `This is the neighborhood's honest weak spot. Locally there's ${list(["Bergen Supermarket", "Lucky Farmers Market", "Central Square Supermarket", "Elzaeem"])} and a lot of corner markets for basics. Many residents drive or take a car to a big supermarket for the weekly shop and use local stores to fill in.`] },
@@ -628,7 +628,7 @@ function living(url, d) {
     { q: "Are there parks?", a: [
       "Lincoln Park is about a 20 minute walk west, or a few stops on the 80 bus: a lake, a running track, dog runs, fields, a wildlife area and a loop road that's great for biking. West Side Ave on the way has its own good food and coffee. Closer in, the small park at Storms and Monticello is getting an upgrade."] },
     { q: "What is there to do besides eat?", a: [
-      "Shoot pool at Crazy Cues, go thrifting, check out the galleries, catch trivia or karaoke night at the bars, and spend weekends in Lincoln Park. Citi Bike and the neighborhood's bike lanes make it easy to get around without a car. For bigger nights out, downtown and Hoboken are a short ride."] },
+      `Shoot pool at ${bl("Crazy Cues")} or ${bl("PD Billiards")} (both BYOB). Catch live jazz at ${bl("Moore's Lounge")}, open since 1968. See a show or an opening at ${bl("SMUSH Gallery")}, or at Deep Space Gallery a short trip south in Bergen-Lafayette. ${bl("Xena")} on Bergen has Jersey City's first legal cannabis consumption lounge (21+). And spend weekends in Lincoln Park. Citi Bike and the neighborhood's bike lanes make it easy to get around without a car. For bigger nights out, downtown and Hoboken are a short ride.`] },
     { q: "Do places take cards?", a: [
       `Most do, but a few of the best cheap spots are still cash only, including ${list(["Our Hero", "Rinconcito Copaneco"])}. Keep some cash on you.`] },
     { q: "Is it good for families? What about schools and childcare?", a: [
