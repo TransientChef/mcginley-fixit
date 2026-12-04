@@ -710,7 +710,7 @@ function eventsPage(url, d, dated) {
       <div><h3>Holiday window painting</h3><p>The Partnership pairs local artists with storefronts to paint holiday windows. Businesses <a href="https://docs.google.com/forms/d/e/1FAIpQLSeIF2RmUybLDoLuq6ycnDX0HhSvpdmMgW8iCOqgQTTsntPEVg/viewform" rel="noopener">sign up here</a>, artists <a href="https://docs.google.com/forms/d/e/1FAIpQLSevDqVrMgMxxTHA5grP8V0xR3Od9vkcRJfu25wo6FkVEc_BVg/viewform" rel="noopener">sign up here</a>.</p></div>
       <div><h3>McGinley Square Community Board</h3><p>Resident group focused on clean streets, development and housing in the neighborhood. Open to anyone who wants to join.</p></div>
       <div><h3>Jersey City Council</h3><p>Regular meetings usually fall on the 2nd and 4th Wednesdays at 6pm at City Hall, 280 Grove St. Public comment is open: call the City Clerk ahead to sign up. <a href="https://www.jerseycitynj.gov/cityhall/CityCouncil/CityCouncilMeetings" rel="noopener">City schedule</a>.</p></div>
-      <div><h3>Your council members</h3><p>McGinley sits in Ward B (Joel Brooks) and Ward C (Tom Zuppa). At-large: Rolando Lavarro and Michael Griffin. Use the <a href="/map">map</a> to report problems and we'll get them to the right desk.</p></div>
+      <div><h3>Your council members</h3><p>McGinley sits in Ward B (Joel Brooks: <a href="mailto:joel@joelbrooksforjerseycity.com">joel@joelbrooksforjerseycity.com</a>, office <a href="tel:+12015475092">(201) 547-5092</a>) and Ward C (Tom Zuppa). At-large: Rolando Lavarro and Michael Griffin. Use the <a href="/map">map</a> to report problems and we'll get them to the right desk.</p></div>
     </div>
   </section>
   <section class="evday"><h2>Every week</h2>
