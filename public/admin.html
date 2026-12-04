@@ -34,6 +34,7 @@ textarea{min-height:60px}
   <span id="authStat" style="font-weight:700"></span>
   <input id="key" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Admin key" aria-label="Admin key"><button id="go">Load</button>
   <button id="jumpSF" style="background:#fff;color:#1d1a17">Storefronts ↓</button>
+  <button id="jumpEV" style="background:#fff;color:#1d1a17">Events ↓</button>
   <button id="csv">Copy CSV</button>
   <button id="imp" style="background:#ffcf33;color:#1d1a17">Import 2026 audit</button>
   <button id="impA" style="background:#1f6f43">Make map items editable</button>
@@ -47,6 +48,9 @@ textarea{min-height:60px}
   <p class="muted">Business listings waiting for approval, and every vacant storefront you're tracking. Owner and outreach notes never show publicly.</p>
   <div id="pend"></div>
   <div id="vac"></div>
+  <h2 id="evs" style="font:800 22px Archivo,sans-serif;margin:28px 0 6px;scroll-margin-top:90px">Events calendar</h2>
+  <p class="muted">Events people submitted from /events wait here. Approve to put them on the public calendar. Weekly specials are set in the site code; ask Claude to change those.</p>
+  <div id="evlist"></div>
 </main>
 <script src="kml.js"></script>
 <script>
@@ -107,7 +111,31 @@ $("out").onclick = async e => {
     if (r.ok) { all = all.filter(x => x.id !== id); render(); }
   }
 };
-$("go").onclick = () => { load(); loadPlaces(); };
+$("go").onclick = () => { load(); loadPlaces(); loadEvents(); };
+$("jumpEV").onclick = () => $("evs").scrollIntoView({ behavior: "smooth" });
+// ---------- Events: approve submissions ----------
+let evs = [];
+async function loadEvents() { const r = await fetch("/api/events", { headers: hdr(), cache: "no-store" }); if (!r.ok) return; evs = await r.json(); renderEvents(); }
+function renderEvents() {
+  const pend = evs.filter(e => e.status === "pending"), live = evs.filter(e => e.status === "approved");
+  $("jumpEV").textContent = pend.length ? `Events: ${pend.length} to approve ↓` : "Events ↓";
+  const card = (e) => `<div class="card" data-eid="${esc(e.id)}" style="grid-template-columns:minmax(0,1fr) 220px"><div><h3>${esc(e.title)}</h3>
+    <div class="muted">${esc(e.date)} ${esc(e.start || "")}${e.end ? "–" + esc(e.end) : ""} · ${esc(e.venue)} · ${esc(e.address || "")} · ${esc(e.kind)}</div>
+    ${e.blurb ? `<p>${esc(e.blurb)}</p>` : ""}${e.link ? `<a href="${esc(e.link)}" target="_blank" rel="noopener">${esc(e.link)}</a>` : ""}
+    ${e.contact && (e.contact.name || e.contact.email) ? `<div class="muted">From: ${esc(e.contact.name)} ${esc(e.contact.email)}</div>` : ""}</div>
+    <div class="side">${e.status === "pending" ? `<button class="evap">Approve</button>` : `<button class="evun" style="background:#fff;color:#1d1a17;border:1px solid #1d1a17">Take off calendar</button>`}<button class="del evdel">Delete</button></div></div>`;
+  $("evlist").innerHTML = `<h3>Waiting: ${pend.length}</h3>${pend.map(card).join("")}<h3>On the calendar: ${live.length}</h3>${live.map(card).join("") || '<p class="muted">None yet.</p>'}`;
+}
+$("evlist").addEventListener("click", async (ev) => {
+  const id = ev.target.closest("[data-eid]")?.dataset.eid; if (!id) return;
+  const patch = (body) => fetch("/api/events/" + encodeURIComponent(id), { method: "PATCH", headers: hdr(), body: JSON.stringify(body) });
+  if (ev.target.classList.contains("evap")) { await patch({ status: "approved" }); return loadEvents(); }
+  if (ev.target.classList.contains("evun")) { await patch({ status: "pending" }); return loadEvents(); }
+  if (ev.target.classList.contains("evdel")) {
+    if (ev.target.dataset.armed !== "1") { ev.target.dataset.armed = "1"; ev.target.textContent = "Tap again to delete"; return; }
+    await fetch("/api/events/" + encodeURIComponent(id), { method: "DELETE", headers: hdr() }); return loadEvents();
+  }
+});
 $("key").onfocus = () => $("key").select();
 $("jumpSF").onclick = () => $("sf").scrollIntoView({ behavior: "smooth" });
 // ---------- Storefronts: approvals + vacancy tracker ----------

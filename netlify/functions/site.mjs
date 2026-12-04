@@ -2,9 +2,10 @@ import { getStore } from "@netlify/blobs";
 import NEEDS from "../../public/data/needs.json";
 import NIGHT from "../seed/nightmap.json";
 import { linksOnce } from "../lib/links.mjs";
+import { RECURRING, DATED, KINDS } from "../lib/events-data.mjs";
 
 // Server-rendered public site: real HTML for people and for search engines, built from live data.
-// Pages: /  /living-here  /12-minutes  /directory  /business/:slug  /open-a-business  /space/:slug  /sitemap.xml  /robots.txt
+// Pages: /  /events  /living-here  /12-minutes  /directory  /business/:slug  /open-a-business  /space/:slug  /sitemap.xml  /robots.txt
 
 const CAT_ORDER = ["Food", "Café & bakery", "Bar & nightlife", "Grocery & market", "Shopping", "Health & beauty", "Fitness", "Services", "Community", "Other"];
 const CAT_COLOR = { "Food": "#c2410c", "Café & bakery": "#92400e", "Bar & nightlife": "#6d28d9", "Shopping": "#be185d", "Grocery & market": "#15803d", "Services": "#0369a1", "Health & beauty": "#db2777", "Fitness": "#0f766e", "Community": "#4d7c0f", "Other": "#475569" };
@@ -107,13 +108,13 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap topin">
   <a class="brand" href="/"><span class="blade">McGinley Sq</span></a>
-  <nav aria-label="Main"><a href="/directory">Eat &amp; shop</a><a href="/living-here">Living here</a><a href="/12-minutes">12 min to JSQ</a><a href="/history">History</a><a href="/open-a-business">Open a business</a><a href="/map">Map</a><a class="report" href="/map">Report a problem</a></nav>
+  <nav aria-label="Main"><a href="/directory">Eat &amp; shop</a><a href="/events">Events</a><a href="/living-here">Living here</a><a href="/12-minutes">12 min to JSQ</a><a href="/history">History</a><a href="/open-a-business">Open a business</a><a href="/map">Map</a><a class="report" href="/map">Report a problem</a></nav>
 </div></header>
 <main id="main">${body}</main>
 <footer class="foot"><div class="wrap">
   <p class="fbrand">McGinley Square, Jersey City, New Jersey</p>
   <p>An independent neighborhood guide, built and run by people who live and work here. Not affiliated with the McGinley Square Special Improvement District or the City of Jersey City.</p>
-  <p class="fl"><a href="/directory">Eat &amp; shop</a><a href="/living-here">Living here</a><a href="/12-minutes">12 minutes to Journal Square</a><a href="/history">History</a><a href="/open-a-business">Open a business</a><a href="/map">Map</a><a href="/map">Report a problem</a></p>
+  <p class="fl"><a href="/directory">Eat &amp; shop</a><a href="/events">Events</a><a href="/living-here">Living here</a><a href="/12-minutes">12 minutes to Journal Square</a><a href="/history">History</a><a href="/open-a-business">Open a business</a><a href="/map">Map</a><a href="/map">Report a problem</a></p>
   <p class="fine">Some business listings come from OpenStreetMap contributors (ODbL). Own a business here? <a href="/map">Add or fix your listing on the map</a>.</p>
 </div></footer>
 </body></html>`;
@@ -316,7 +317,7 @@ const spaceCard = (s) => {
 };
 
 // ---------- Pages ----------
-function home(url, d) {
+function home(url, d, dated = []) {
   const byCat = CAT_ORDER.map((c) => [c, d.businesses.filter((b) => b.category === c).length]).filter(([, n]) => n);
   const lights = d.openReports.filter((r) => /light|lamp/i.test(r.category)).length;
   const body = `
@@ -327,6 +328,7 @@ function home(url, d) {
   <div class="btns"><a class="btn sign" href="/directory">Find a place to eat or shop</a><a class="btn ghost" href="/open-a-business">See open storefronts</a></div>
   <div class="facts"><a href="/directory"><b>${d.businesses.length}</b>businesses</a><a href="/open-a-business"><b>${d.spaces.length}</b>storefronts for lease</a><a href="https://www.google.com/maps/dir/?api=1&amp;origin=Bergen+Ave+%26+Montgomery+St,+Jersey+City,+NJ&amp;destination=Journal+Square+PATH+Station,+Jersey+City,+NJ&amp;travelmode=walking" target="_blank" rel="noopener"><b>10 min</b>to Journal Square PATH</a></div>
 </div><figure class="nightfig">${nightMap()}</figure></div></section>
+${todayStrip(dated)}
 
 <section class="band"><div class="wrap">
   <div class="head"><h2>Eat, drink and shop</h2><p><a href="/directory">See all ${d.businesses.length} businesses</a></p></div>
@@ -655,6 +657,93 @@ function living(url, d) {
 }
 
 
+// ---------- Neighborhood calendar ----------
+const TZ = "America/New_York";
+const ymd = (dt) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(dt);
+const addDays = (s, n) => { const [y, m, d] = s.split("-").map(Number); const t = new Date(Date.UTC(y, m - 1, d + n)); return t.toISOString().slice(0, 10); };
+const dow = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d)).getUTCDay(); };
+const dayLabel = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "long", month: "long", day: "numeric" }); };
+const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const t12 = (t) => { if (!t) return ""; if (t === "close") return "close"; const [h, mi] = t.split(":").map(Number); const ap = h >= 12 && h < 24 ? "pm" : "am"; const hh = h % 12 || 12; return mi ? `${hh}:${String(mi).padStart(2, "0")}${ap}` : `${hh}${ap}`; };
+const timeRange = (e) => e.start ? (e.end ? `${t12(e.start)} to ${t12(e.end)}` : t12(e.start)) : "Evening";
+
+async function loadEvents() {
+  let sub = [];
+  try { const st = getStore("events"); const { blobs } = await st.list();
+    sub = (await Promise.all(blobs.map((b) => st.get(b.key, { type: "json" })))).filter((e) => e && e.status === "approved"); } catch {}
+  return [...DATED, ...sub.map(({ contact, ...e }) => e)];
+}
+function eventsOn(day, dated) {
+  const w = dow(day);
+  const rec = RECURRING.filter((r) => r.day === w && (!r.starts || day >= r.starts) && (!r.ends || day <= r.ends));
+  const one = dated.filter((e) => e.date === day);
+  const key = (e) => (e.start || "99:99");
+  return [...one.map((e) => ({ ...e, once: true })), ...rec].sort((a, b) => key(a).localeCompare(key(b)));
+}
+const evItem = (e, bl) => `<li class="ev k-${esc(e.kind || "event")}"><span class="evt">${esc(timeRange(e))}</span><div><b>${e.link ? `<a href="${esc(e.link)}" rel="noopener">${esc(e.title)}</a>` : esc(e.title)}</b>${e.once ? ' <span class="once">One night only</span>' : ""}<div class="evv">${bl(e.venue)} · ${esc(e.address || "")}${e.walk ? ' · <a href="/12-minutes">12 min walk</a>' : ""}</div>${e.blurb ? `<p>${esc(e.blurb)}</p>` : ""}</div></li>`;
+const CAL_CSS = `<style>
+.evday{margin-top:34px}.evday h2{font-size:clamp(26px,3.4vw,38px);display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}.evday h2 .today{font:800 13px/1 Overpass,sans-serif;background:var(--sign);color:var(--ink);padding:6px 9px 4px;border-radius:4px;letter-spacing:.08em}
+.evlist{list-style:none;margin:12px 0 0;padding:0}.ev{display:grid;grid-template-columns:150px 1fr;gap:16px;padding:14px 0;border-top:1px solid var(--line)}
+.evt{font:800 16px/1.3 Overpass,sans-serif;color:var(--brick)}.ev b{font-size:19px}.ev b a{color:var(--ink)}.evv{color:var(--grey);font-size:15px}.ev p{margin:6px 0 0;font-size:16px}
+.once{font:800 12px/1 Overpass,sans-serif;background:var(--brick);color:#fff;padding:4px 7px 2px;border-radius:4px;vertical-align:middle;letter-spacing:.05em}
+.k-show .evt,.k-community .evt{color:var(--green)}
+.evform{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:0 18px;max-width:900px}.evform .full{grid-column:1/-1}
+@media(max-width:600px){.ev{grid-template-columns:1fr;gap:4px}}
+</style>`;
+
+function eventsPage(url, d, dated) {
+  const bl = (name) => { const n = fold(name); const b = d.businesses.find((x) => fold(x.name).startsWith(n)); return b ? `<a href="/business/${esc(b.slug)}">${esc(name)}</a>` : esc(name); };
+  const today = ymd(new Date());
+  const days = Array.from({ length: 14 }, (_, i) => addDays(today, i));
+  const weekly = DAYS.map((name, i) => [name, RECURRING.filter((r) => r.day === i && !/^wanderer-late-hh/.test(r.id))]).filter(([, l]) => l.length);
+  const body = `${CAL_CSS}<div class="wrap" style="padding-block:clamp(36px,5vw,64px)">
+  <h1 style="font-size:clamp(40px,6vw,68px)">What's on in McGinley Square</h1>
+  <p class="lede">Trivia, karaoke, happy hours, food specials, community events and shows at the Loew's, 12 minutes up the road. The next two weeks, day by day.</p>
+  <p><a class="btn pri" href="#add">Add your event</a></p>
+  ${days.map((day) => { const list = eventsOn(day, dated); return list.length ? `<section class="evday" id="d-${day}"><h2>${day === today ? '<span class="today">TODAY</span>' : ""}${esc(dayLabel(day))}</h2><ul class="evlist">${list.map((e) => evItem(e, bl)).join("")}</ul></section>` : ""; }).join("")}
+  <section class="evday"><h2>Every week</h2>
+    <ul class="evlist">${weekly.map(([name, l]) => `<li class="ev"><span class="evt">${name}s</span><div>${l.map((e) => `<div style="margin-bottom:6px"><b style="font-size:17px">${esc(e.title)}</b> <span class="evv">${bl(e.venue)}${e.start ? ", " + esc(timeRange(e)) : ""}</span></div>`).join("")}</div></li>`).join("")}
+    <li class="ev"><span class="evt">Nightly</span><div><b style="font-size:17px">Late-night happy hour</b> <span class="evv">${bl("The Wanderer")}, 11pm to close (Tuesdays from 10pm)</span></div></li></ul>
+  </section>
+  <section class="evday" id="add"><h2>Add your event</h2>
+    <p>Running something in or near McGinley Square? A special, a show, a block party, a fundraiser. Send it in and it goes on the calendar once we check it.</p>
+    <form class="form evform" id="evf">
+      <div class="full"><label for="ev-title">What's happening</label><input id="ev-title" name="title" required maxlength="120" placeholder="Live jazz, $5 tacos, toy drive..."></div>
+      <div><label for="ev-venue">Where</label><input id="ev-venue" name="venue" required maxlength="80" placeholder="Business or place name"></div>
+      <div><label for="ev-addr">Address</label><input id="ev-addr" name="address" maxlength="120"></div>
+      <div><label for="ev-date">Date</label><input id="ev-date" name="date" type="date" required min="${today}"></div>
+      <div><label for="ev-start">Starts</label><input id="ev-start" name="start" type="time"></div>
+      <div><label for="ev-end">Ends</label><input id="ev-end" name="end" type="time"></div>
+      <div><label for="ev-kind">Type</label><select id="ev-kind" name="kind" style="width:100%;font:inherit;padding:10px 12px;border:1px solid #b9c0bc;border-radius:6px">${Object.entries(KINDS).map(([k, v]) => `<option value="${k}"${k === "community" ? " selected" : ""}>${esc(v)}</option>`).join("")}</select></div>
+      <div class="full"><label for="ev-blurb">Details</label><textarea id="ev-blurb" name="blurb" rows="3" maxlength="400"></textarea></div>
+      <div class="full"><label for="ev-link">Link (tickets, Instagram, website)</label><input id="ev-link" name="link" type="url" maxlength="300" placeholder="https://"></div>
+      <div><label for="ev-name">Your name</label><input id="ev-name" name="name" maxlength="80"></div>
+      <div><label for="ev-email">Email or phone (not published)</label><input id="ev-email" name="email" maxlength="120"></div>
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="full"><button class="btn pri" type="submit">Send it in</button> <span id="evmsg" role="status"></span></div>
+    </form>
+  </section>
+</div>
+<script>document.getElementById("evf").addEventListener("submit",async function(e){e.preventDefault();var m=document.getElementById("evmsg");var b=Object.fromEntries(new FormData(this));m.className="";m.textContent="Sending...";
+try{var r=await fetch("/api/events",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)});var j=await r.json();if(!r.ok)throw new Error(j.error||"Try again");this.reset();m.className="ok";m.textContent="Got it. It goes on the calendar once we check it.";}catch(err){m.className="err";m.textContent=err.message;}});</script>`;
+  const upcoming = days.flatMap((day) => dated.filter((e) => e.date === day));
+  return page({ url, path: "/events", title: "Events in McGinley Square, Jersey City: trivia, karaoke, specials and what's on tonight",
+    description: "What's on in McGinley Square, Jersey City: trivia, karaoke, happy hours, food specials, community events and shows at the Loew's Jersey Theatre, day by day for the next two weeks.",
+    body, jsonld: { "@context": "https://schema.org", "@graph": upcoming.map((e) => ({ "@type": "Event", name: e.title, startDate: e.date + (e.start ? "T" + e.start + ":00-05:00" : ""),
+      eventStatus: "https://schema.org/EventScheduled", eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+      location: { "@type": "Place", name: e.venue, address: (e.address || "") + ", Jersey City, NJ" }, description: e.blurb || e.title, ...(e.link ? { url: e.link } : {}) })) } });
+}
+
+function todayStrip(dated) {
+  const today = ymd(new Date());
+  const list = eventsOn(today, dated).filter((e) => !/^wanderer-late-hh/.test(e.id || ""));
+  if (!list.length) return "";
+  return `${CAL_CSS}<section class="band"><div class="wrap">
+  <div class="head"><h2>Today in McGinley</h2><p><a href="/events">The full calendar</a></p></div>
+  <ul class="evlist">${list.map((e) => evItem(e, esc)).join("")}</ul>
+</div></section>`;
+}
+
 // "12 minutes": what's a short walk from McGinley. Walk times measured on foot from Montgomery & Bergen.
 const WALK = [
   { name: "The Loew's Jersey Theatre", min: 12, addr: "54 Journal Square", lat: 40.7319, lng: -74.0633, type: "PerformingArtsTheater",
@@ -737,11 +826,12 @@ export default async (req, context) => {
   if (path === "/robots.txt") return new Response(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: ${url}/sitemap.xml\n`, { headers: { "content-type": "text/plain" } });
   const d = await loadData();
   if (path === "/sitemap.xml") {
-    const urls = ["/", "/living-here", "/12-minutes", "/directory", "/history", "/open-a-business", ...CAT_PAGES.filter((x) => d.businesses.some((b) => b.category === x.cat)).map((x) => "/" + x.path), "/map", ...d.businesses.map((b) => "/business/" + b.slug), ...d.spaces.map((s) => "/space/" + s.slug)];
+    const urls = ["/", "/events", "/living-here", "/12-minutes", "/directory", "/history", "/open-a-business", ...CAT_PAGES.filter((x) => d.businesses.some((b) => b.category === x.cat)).map((x) => "/" + x.path), "/map", ...d.businesses.map((b) => "/business/" + b.slug), ...d.spaces.map((s) => "/space/" + s.slug)];
     return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((p) => `<url><loc>${esc(url + p)}</loc></url>`).join("")}</urlset>`,
       { headers: { "content-type": "application/xml", "netlify-cdn-cache-control": "public, max-age=3600" } });
   }
-  if (path === "/") return html(home(url, d));
+  if (path === "/") return html(home(url, d, await loadEvents()));
+  if (path === "/events") return html(eventsPage(url, d, await loadEvents()));
   if (path === "/directory") return html(directory(url, d));
   if (path === "/history") return html(history(url));
   if (path === "/living-here") return html(living(url, d));
@@ -754,5 +844,5 @@ export default async (req, context) => {
   return html(notFound(url, path), 404);
 };
 
-export const config = { path: ["/", "/living-here", "/12-minutes", "/directory", "/history", "/business/:slug", "/open-a-business", "/space/:slug", "/sitemap.xml", "/robots.txt",
+export const config = { path: ["/", "/events", "/living-here", "/12-minutes", "/directory", "/history", "/business/:slug", "/open-a-business", "/space/:slug", "/sitemap.xml", "/robots.txt",
   "/restaurants", "/bars", "/coffee-and-bakeries", "/grocery-stores", "/shopping", "/barbers-and-salons", "/gyms", "/services", "/schools-and-community"] };
