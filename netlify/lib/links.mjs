@@ -59,6 +59,7 @@ const FIXES = [
   { m: /^snapdragon/i, force: { address: "190 Monticello Ave", website: "https://snapdragonjc.com", phone: "(201) 878-3413" } },
   { m: /^astor bar/i, force: { address: "725 Montgomery St", phone: "(201) 333-9595" } },
   { m: /^crema$/i, force: { address: "695 Bergen Ave" } },
+  { m: /^pd billiards/i, force: { blurb: "Old-school pool hall upstairs, above the auto parts store on Montgomery St, down the hill toward West Side Ave. BYOB and cash only." } },
   { m: /^mcginley square pub/i, force: { address: "755 Montgomery St", website: "https://mcginleysquarepub.com", phone: "(347) 408-5194" } },
 ];
 
@@ -212,7 +213,7 @@ const ADD3 = [
 
 export async function linksOnce() {
   const meta = getStore("meta");
-  if (await meta.get("seed-links-v23")) return;
+  if (await meta.get("seed-links-v24")) return;
   const store = getStore("places");
   const { blobs } = await store.list();
   const now = new Date().toISOString();
@@ -278,5 +279,5 @@ export async function linksOnce() {
       blurb: "Corner café at Summit and Academy: espresso, matcha, baked goods and homemade gelato. Good spot to sit and work.",
       lat: 40.72745, lng: -74.06345, source: "Staff", createdAt: now }, { onlyIfNew: true });
   }
-  await meta.set("seed-links-v23", now);
+  await meta.set("seed-links-v24", now);
 }
