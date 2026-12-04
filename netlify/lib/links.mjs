@@ -58,6 +58,7 @@ const FIXES = [
   { m: /^clo coffee/i, force: { address: "97 Newkirk St", website: "https://clocoffeecompany.com" } },
   { m: /^snapdragon/i, force: { address: "190 Monticello Ave", website: "https://snapdragonjc.com", phone: "(201) 878-3413" } },
   { m: /^astor bar/i, force: { address: "725 Montgomery St", phone: "(201) 333-9595" } },
+  { m: /^crema$/i, force: { address: "695 Bergen Ave" } },
   { m: /^mcginley square pub/i, force: { address: "755 Montgomery St", website: "https://mcginleysquarepub.com", phone: "(347) 408-5194" } },
 ];
 
@@ -200,7 +201,7 @@ const ADD2 = [
 
 export async function linksOnce() {
   const meta = getStore("meta");
-  if (await meta.get("seed-links-v20")) return;
+  if (await meta.get("seed-links-v21")) return;
   const store = getStore("places");
   const { blobs } = await store.list();
   const now = new Date().toISOString();
@@ -261,5 +262,10 @@ export async function linksOnce() {
       blurb: "Retro slice shop: pizza by the slice or whole pie, Italian sandwiches, handmade milkshakes. Gluten-free crust available.", phone: "(551) 655-0955",
       order: "https://www.toasttab.com/local/order/jersey-pizza-855-bergen-avenue", lat: 40.72886, lng: -74.06698, source: "Staff", createdAt: now }, { onlyIfNew: true });
   }
-  await meta.set("seed-links-v20", now);
+  if (!all.some((p) => p.kind === "business" && /^incontro/i.test(p.name || ""))) {
+    await store.setJSON("add-incontro-caffe", { id: "add-incontro-caffe", kind: "business", status: "active", name: "Incontro Caffe", category: "Café & bakery", address: "351 Summit Ave",
+      blurb: "Corner café at Summit and Academy: espresso, matcha, baked goods and homemade gelato. Good spot to sit and work.",
+      lat: 40.72745, lng: -74.06345, source: "Staff", createdAt: now }, { onlyIfNew: true });
+  }
+  await meta.set("seed-links-v21", now);
 }

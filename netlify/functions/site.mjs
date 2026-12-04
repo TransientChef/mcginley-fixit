@@ -58,7 +58,7 @@ const HINTS = [
   [/wing|chicken|goldy/, "chicken wings"], [/marty|chop shop|grill|burger/, "burgers"],
   [/hunan|peking|wang wang|chinese/, "chinese"], [/guac|mariachi|brujeria|mexican|taco/, "mexican tacos burritos"],
   [/dominican|honduran|latin|copaneco|sazon|las americas|809/, "latin spanish dominican"], [/greek|tros/, "greek gyro"], [/cajun|krewe/, "cajun creole"],
-  [/italian|ita /, "italian pasta"], [/gelato|honeybees|cake|cookie|sweets/, "dessert sweets ice cream gelato"],
+  [/italian|ita /, "italian pasta"], [/gelato|honeybees|cake|cookie|sweets|incontro/, "dessert sweets ice cream gelato"], [/incontro|snapdragon|crema|clo coffee|root & nectar|social|work/, "coffee hang out work laptop wifi"],
   [/laundromat|dry clean/, "laundry laundromat"], [/pharmac|drugs|\brx\b|meds/, "pharmacy drugstore prescriptions"],
   [/barber/, "barber haircut"], [/salon|hair|braid/, "hair salon"], [/nail/, "nails manicure pedicure"],
   [/dent/, "dentist teeth"], [/\bmd\b|dr\.|medical|clinic|health/, "doctor clinic"], [/church/, "church"],
