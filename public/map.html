@@ -209,7 +209,6 @@ async function busesFromOsm() {
   return [];
 }
 fetch("/api/transit").then(r => r.json()).then(async ({ bikes = [], buses = [] }) => {
-  if (!buses.length) buses = await busesFromOsm();
   bikes.forEach(s => {
     const n = s.bikes == null ? "?" : s.bikes;
     L.marker([s.lat, s.lng], { icon: badge(s.open ? "#0f6fb8" : "#94a3b8", n), title: s.name }).bindPopup(
@@ -217,13 +216,14 @@ fetch("/api/transit").then(r => r.json()).then(async ({ bikes = [], buses = [] }
       `<p><b>${s.bikes ?? "?"}</b> bikes${s.ebikes ? ` (${s.ebikes} electric)` : ""} &middot; <b>${s.docks ?? "?"}</b> open docks</p>` +
       `<p class="muted">Live count, updates every minute. <a href="https://citibikenyc.com/how-it-works" target="_blank" rel="noopener">How Citi Bike works</a></p></div>`).addTo(bikeLayer);
   });
+  if (bikes.length) addChip(`Citi Bike (${bikes.length})`, "#0f6fb8", bikeLayer);
+  if (!buses.length) buses = await busesFromOsm();
   buses.forEach(s => {
     L.marker([s.lat, s.lng], { icon: badge("#1f7a3f", "B"), title: s.name }).bindPopup(
       `<div class="pop"><h3>${esc(s.name)}</h3><p class="muted">NJ Transit bus stop</p>` +
       (s.routes.length ? `<p>Routes: <b>${s.routes.map(esc).join(", ")}</b></p>` : "") +
       `<p class="muted"><a href="https://mybusnow.njtransit.com/" target="_blank" rel="noopener">Next bus times (MyBus)</a></p></div>`).addTo(busLayer);
   });
-  if (bikes.length) addChip(`Citi Bike (${bikes.length})`, "#0f6fb8", bikeLayer);
   if (buses.length) addChip(`Bus stops (${buses.length})`, "#1f7a3f", busLayer);
   if (/^#(bikes|bus)$/.test(location.hash)) { const L2 = location.hash === "#bikes" ? bikeLayer : busLayer; setTimeout(() => { L2.addTo(map); [...bar.children].forEach(c => { if (c.textContent.startsWith(location.hash === "#bikes" ? "Citi Bike" : "Bus stops")) c.setAttribute("aria-pressed", "true"); }); }, 50); }
 }).catch(e => console.warn("transit", e.message));
