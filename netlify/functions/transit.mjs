@@ -3,6 +3,7 @@ import { getStore } from "@netlify/blobs";
 // Citi Bike docks (live bike counts) and bus stops around McGinley Square, for the map.
 // Citi Bike: public GBFS feed. Bus stops: OpenStreetMap via Overpass, cached for a week in Blobs.
 const BOX = { s: 40.7155, w: -74.0790, n: 40.7345, e: -74.0545 };
+const BUS = { s: 40.7185, w: -74.0745, n: 40.7310, e: -74.0580 };
 const inBox = (lat, lng) => lat >= BOX.s && lat <= BOX.n && lng >= BOX.w && lng <= BOX.e;
 
 const GBFS = ["https://gbfs.citibikenyc.com/gbfs/2.3/gbfs.json", "https://gbfs.lyft.com/gbfs/2.3/bkn/gbfs.json", "https://gbfs.citibikenyc.com/gbfs/gbfs.json"];
@@ -32,9 +33,9 @@ async function bikes() {
 
 async function buses() {
   const meta = getStore("meta");
-  const cached = await meta.get("bus-stops-v1", { type: "json" });
+  const cached = await meta.get("bus-stops-v2", { type: "json" });
   if (cached && Date.now() - cached.at < 7 * 864e5 && cached.stops.length) return cached.stops;
-  const q = `[out:json][timeout:25];(node["highway"="bus_stop"](${BOX.s},${BOX.w},${BOX.n},${BOX.e});node["public_transport"="platform"]["bus"="yes"](${BOX.s},${BOX.w},${BOX.n},${BOX.e}););out body;` +
+  const q = `[out:json][timeout:25];(node["highway"="bus_stop"](${BUS.s},${BUS.w},${BUS.n},${BUS.e});node["public_transport"="platform"]["bus"="yes"](${BUS.s},${BUS.w},${BUS.n},${BUS.e}););out body;` +
     `relation["type"="route"]["route"="bus"](bn);out tags;`;
   try {
     const j = await getJSON("https://overpass-api.de/api/interpreter", { method: "POST", ms: 25000,
@@ -52,7 +53,7 @@ async function buses() {
         const refs = new Set([...(routes.get(n.id) || []), ...String(n.tags?.route_ref || "").split(/[;,]\s*/).filter(Boolean)]);
         return { name: n.tags?.name || "Bus stop", lat: n.lat, lng: n.lon, routes: [...refs].sort((a, b) => parseInt(a) - parseInt(b) || a.localeCompare(b)) };
       });
-    if (stops.length) await meta.setJSON("bus-stops-v1", { at: Date.now(), stops });
+    if (stops.length) await meta.setJSON("bus-stops-v2", { at: Date.now(), stops });
     return stops;
   } catch (e) {
     console.warn("overpass", e.message);
