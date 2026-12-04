@@ -766,7 +766,7 @@ const WALK = [
   { name: "Cangiano's Marketplace", min: 12, addr: "531 Summit Ave, Journal Squared", lat: 40.7340, lng: -74.0648, type: "Restaurant", cuisine: "Italian",
     blurb: "Italian specialty market and sandwich shop with roots in a 1919 Bensonhurst pork store. The second Jersey City location after Hamilton Park." },
   { name: "Korai Kitchen", min: 12, addr: "576 Summit Ave", lat: 40.7358, lng: -74.0656, type: "Restaurant", cuisine: "Bangladeshi",
-    blurb: "Jersey City's first Bangladeshi restaurant, run by a mother-daughter team. Chef Nur-E Gulshan Rahman was a James Beard nominee. Book ahead." },
+    blurb: "Jersey City's first Bangladeshi restaurant, run by chef Nur-E Gulshan Rahman and her daughter, Nur-E Farhana. Mom cooks, and she was a 2024 James Beard semifinalist for Best Chef: Mid-Atlantic. Three stars from The New York Times in 2025. Book ahead." },
   { name: "Mezcal Kitchen", min: 12, addr: "665 Newark Ave", lat: 40.7378, lng: -74.0592, type: "Restaurant", cuisine: "Mexican",
     blurb: "Mexican kitchen and bar near Five Corners, with late hours on weekends and live music." },
   { name: "India Square", min: 16, addr: "Newark Ave", lat: 40.7417, lng: -74.0573, type: "Place",
