@@ -493,6 +493,7 @@ const ERAS = [
   { y: "1931", t: "Margaret Hague Maternity Hospital", ph: { q: ["Jersey City Medical Center", "Margaret Hague Maternity Hospital", "Beacon Jersey City"], need: ["medical|hague|beacon"], cap: "The Art Deco towers of the old Jersey City Medical Center, now The Beacon." }, p: [
     "Mayor Frank Hague named his new ten-story Art Deco maternity hospital after his mother, Margaret. It opened on October 12, 1931, the first piece of what became the Jersey City Medical Center a few blocks east of the square.",
     "Hague wanted care for every Jersey City resident regardless of ability to pay, and he used federal New Deal money to build it out. President Franklin D. Roosevelt helped dedicate the complex in 1936. By 1941 it had ten buildings and about two million square feet, much of it designed by architect John T. Rowland.",
+    "Its main job was to bring down Hudson County's high infant death rate, and the numbers show it worked. In 1936 the hospital delivered 5,088 babies; of 6,096 mothers admitted, only 20 died, and infant mortality was 2.5 percent, both well below the national average. More than 350,000 babies were born there between 1931 and 1979.",
     "The complex was added to the National Register of Historic Places in 1985. After the hospital moved out, the towers were restored as The Beacon apartments, which reopened in 2016." ] },
   { y: "1937", t: "The Jersey City Armory", ph: { f: "NJNG armory Summit Montgomery jeh.jpg", cap: "The Jersey City Armory, 678 Montgomery Street, from Summit Avenue." }, p: [
     "To replace the burned Fourth Regiment Armory, Hague landed Works Progress Administration money for a new one at 678 Montgomery Street. Designed by Kelly & Gruzen in the Beaux-Arts style and built from 1934 to 1936, it opened in 1937.",
@@ -513,6 +514,8 @@ const ERAS = [
 ];
 
 const HIST_SOURCES = [
+  ["Jersey City Landmarks: Jersey City Medical Center", "http://jerseycitylandmarks.com/medicalcenter.shtml"],
+  ["New Jersey State Library: Margaret Hague Maternity Hospital", "https://dspace.njstatelib.org/items/a51302e1-857c-4d9b-9c79-01250e12929c"],
   ["Library of Congress: Sanborn map, Hudson County vol. 5 (Jersey City), 1911, sheet 31", "https://www.loc.gov/item/sanborn05511_016/"],
   ["City of Jersey City: McGinley Square East Redevelopment Plan (2011)", "https://data.jerseycitynj.gov/api/datasets/1.0/mcginley-square-east-redevelopment-plan/attachments/mcginley_square_east_redevelopment_plan_pdf/"],
   ["Wikimedia Commons: Jersey City & Bergen horsecar, Electric Railway Gazette (1895)", "https://commons.wikimedia.org/wiki/File:Jersey_City_and_Bergen_horse_drawn_tram_in_Electric_Railway_Gazette_(1895)_(14574666959).jpg"],
