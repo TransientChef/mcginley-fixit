@@ -4,7 +4,7 @@ import NIGHT from "../seed/nightmap.json";
 import { linksOnce } from "../lib/links.mjs";
 
 // Server-rendered public site: real HTML for people and for search engines, built from live data.
-// Pages: /  /directory  /business/:slug  /open-a-business  /space/:slug  /sitemap.xml  /robots.txt
+// Pages: /  /living-here  /directory  /business/:slug  /open-a-business  /space/:slug  /sitemap.xml  /robots.txt
 
 const CAT_ORDER = ["Food", "Café & bakery", "Bar & nightlife", "Grocery & market", "Shopping", "Health & beauty", "Fitness", "Services", "Community", "Other"];
 const CAT_COLOR = { "Food": "#c2410c", "Café & bakery": "#92400e", "Bar & nightlife": "#6d28d9", "Shopping": "#be185d", "Grocery & market": "#15803d", "Services": "#0369a1", "Health & beauty": "#db2777", "Fitness": "#0f766e", "Community": "#4d7c0f", "Other": "#475569" };
@@ -107,13 +107,13 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap topin">
   <a class="brand" href="/"><span class="blade">McGinley Sq</span></a>
-  <nav aria-label="Main"><a href="/directory">Eat &amp; shop</a><a href="/history">History</a><a href="/open-a-business">Open a business</a><a href="/map">Map</a><a class="report" href="/map">Report a problem</a></nav>
+  <nav aria-label="Main"><a href="/directory">Eat &amp; shop</a><a href="/living-here">Living here</a><a href="/history">History</a><a href="/open-a-business">Open a business</a><a href="/map">Map</a><a class="report" href="/map">Report a problem</a></nav>
 </div></header>
 <main id="main">${body}</main>
 <footer class="foot"><div class="wrap">
   <p class="fbrand">McGinley Square, Jersey City, New Jersey</p>
   <p>An independent neighborhood guide, built and run by people who live and work here. Not affiliated with the McGinley Square Special Improvement District or the City of Jersey City.</p>
-  <p class="fl"><a href="/directory">Eat &amp; shop</a><a href="/history">History</a><a href="/open-a-business">Open a business</a><a href="/map">Map</a><a href="/map">Report a problem</a></p>
+  <p class="fl"><a href="/directory">Eat &amp; shop</a><a href="/living-here">Living here</a><a href="/history">History</a><a href="/open-a-business">Open a business</a><a href="/map">Map</a><a href="/map">Report a problem</a></p>
   <p class="fine">Some business listings come from OpenStreetMap contributors (ODbL). Own a business here? <a href="/map">Add or fix your listing on the map</a>.</p>
 </div></footer>
 </body></html>`;
@@ -596,6 +596,64 @@ for(const f of document.querySelectorAll('[data-hfig]')){try{let page=null;
       mainEntityOfPage: url + "/history", citation: HIST_SOURCES.map(([, h]) => h) } });
 }
 
+// "Living in McGinley Square": straight answers to what people ask on r/jerseycity before they move here.
+function living(url, d) {
+  const bl = (name) => { const n = fold(name); const b = d.businesses.find((x) => fold(x.name).startsWith(n));
+    return b ? `<a href="/business/${esc(b.slug)}">${esc(b.name)}</a>` : esc(name); };
+  const list = (names) => names.map(bl).join(", ");
+  const QA = [
+    { q: "Is McGinley Square safe?", a: [
+      "Most people who live here say yes, with normal city awareness. What you'll actually run into is quality-of-life stuff: people asking for money, people struggling with addiction near the treatment services on Bergen Ave, packages stolen from vestibules, and cars rummaged when they're left unlocked. Violent crime against random passersby is not what neighbors describe.",
+      "It goes block by block. Montgomery St, Summit Ave and Bergen Ave from Montgomery up to Journal Square are the busiest and feel the most comfortable after dark. It gets rougher the farther south you go toward Communipaw Ave, and some quiet side streets east toward Fairmount Ave are dim and empty at night.",
+      `Don't take anyone's word for it, including ours. The Jersey City Police Department's <a href="https://impact.jcnj.org/" rel="noopener">JC IMPACT crime map</a> is free and public: zoom into the exact block you're looking at. Then walk it yourself on a Friday or Saturday night before you sign.`] },
+    { q: "Is it safe to walk home from the Journal Square PATH at night?", a: [
+      "It's a 10 to 15 minute walk from the Journal Square PATH to Bergen and Montgomery. In the evening rush, roughly 6 to 9pm, plenty of people make the same walk. Stick to the main streets: Bergen Ave or Summit Ave are lit and have foot traffic.",
+      "Very late, or after a few drinks, take a cab or Uber from the Journal Square taxi line. It's a short, cheap ride. If you take a cab, agree on the price before you get in."] },
+    { q: "Are there good coffee shops?", a: [
+      `Yes, and they're the best part of the neighborhood for a lot of people: ${list(["Snapdragon Coffee", "Incontro", "Crema", "Clo Coffee", "Root & Nectar"])}. Snapdragon is known for its pastries and is the best spot to sit for a while, Incontro makes its own gelato, and Hidden Grounds is a short walk toward Journal Square.`] },
+    { q: "Where do people eat?", a: [
+      `More than you'd expect for the size: ${list(["Krewe", "ITA Italian Kitchen", "Trós", "Guac Time", "La Brujeria", "Marty's", "Wing Bar", "Jersey Banh Mi", "Alex Sazón", "Our Hero", "Venti", "Jersey Pizza Shop", "Prince of Pizza", "Twinz", "Café Alyce"])}. For sweets, there's ${list(["Rimini Gelato", "Lee Sims"])}. The cheap, good, everyday food is Dominican, Honduran, Mexican and sandwich shops. See <a href="/restaurants">every restaurant</a>.`] },
+    { q: "Is there anything to do at night? Is it good for meeting people?", a: [
+      `The night scene is small. For drinks: ${list(["The Wanderer", "Astor Bar", "McGinley Square Pub", "Wing Bar"])}. The Wanderer runs trivia on Wednesdays, and Wing Bar runs weekday drink and wing specials. For a big night out, most people go to Grove St or Hoboken, a short Uber or Citi Bike ride away.`,
+      "The neighborhood skews toward young families, longtime residents and Saint Peter's University students. If you're single and want bars on every corner, downtown fits that better. If you want more space for less money and a quick ride to downtown, this works."] },
+    { q: "Where do you buy groceries?", a: [
+      `This is the neighborhood's honest weak spot. Locally there's ${list(["Bergen Supermarket", "Lucky Farmers Market", "Central Square Supermarket", "Elzaeem"])} and a lot of corner markets for basics. Many residents drive or take a car to a big supermarket for the weekly shop and use local stores to fill in.`] },
+    { q: "How do you get to New York?", a: [
+      "Walk or take the 80 or 87 bus to the Journal Square PATH: trains run to World Trade Center and to 33rd St in Midtown, and since Journal Square is near the start of the line you usually get a seat. Buses run from Journal Square all over the county.",
+      "Citi Bike has docks around the neighborhood, and the ride to Journal Square takes a few minutes. Jersey City's Via shared rides are a cheap way to get to downtown or the Heights. On a nice day, downtown is about a half-hour walk."] },
+    { q: "Do I need a car? What about parking?", a: [
+      "You don't need one to live here, but a lot of residents have one for groceries and errands. Street parking is tight and getting tighter as new buildings open. If you'll have a car, look for a building with its own parking. Lock it and leave nothing visible inside."] },
+    { q: "Will my packages get stolen?", a: [
+      "It happens, especially in older buildings with open vestibules. Use a package room or lockers if your building has them, or ship to a pickup locker. If it happens, file a police report: neighbors who did have seen arrests."] },
+    { q: "Are there parks?", a: [
+      "Lincoln Park is about a 20 minute walk west, or a few stops on the 80 bus: a lake, a running track, dog runs, fields, a wildlife area and a loop road that's great for biking. West Side Ave on the way has its own good food and coffee. Closer in, the small park at Storms and Monticello is getting an upgrade."] },
+    { q: "What is there to do besides eat?", a: [
+      "Shoot pool at Crazy Cues, go thrifting, check out the galleries, catch trivia or karaoke night at the bars, and spend weekends in Lincoln Park. Citi Bike and the neighborhood's bike lanes make it easy to get around without a car. For bigger nights out, downtown and Hoboken are a short ride."] },
+    { q: "Do places take cards?", a: [
+      `Most do, but a few of the best cheap spots are still cash only, including ${list(["Our Hero", "Rinconcito Copaneco"])}. Keep some cash on you.`] },
+    { q: "Is it good for families? What about schools and childcare?", a: [
+      `More and more young families are moving in. There are day cares, a Montessori school, private and Catholic schools and public schools within a few blocks: see <a href="/schools-and-community">schools, childcare and community</a>. Research public school ratings for your specific address, since they vary.`] },
+    { q: "Is it a good place to buy a condo?", a: [
+      "People who bought here say the neighborhood is improving, but slowly. New buildings are going up and empty storefronts are filling, which you can follow on our <a href=\"/open-a-business\">storefronts page</a>.",
+      "Most buildings are prewar. Before you buy, have your lawyer get the reserve fund study, the latest facade and structural inspections, recent board minutes and the current budget. Older buildings that underfunded repairs can hit owners with big special assessments. If a seller resists handing those over, take that as a warning."] },
+    { q: "How does it compare to downtown, the Heights or Journal Square?", a: [
+      "Compared to downtown or Hoboken, you get more space for less money, fewer bars and restaurants, and a rougher edge. Compared to the Heights, it's busier and more urban, and less quiet. Compared to Journal Square, it's more residential with smaller buildings. It's a working-class, mixed-income, very diverse neighborhood: if that appeals to you, you'll probably like it."] },
+    { q: "See a dark street light, dumping or trash? Report it.", a: [
+      "Lighting and clean streets make a real difference to how safe a block feels at night. Every street light, camera and trash can in the district is on <a href=\"/map\">our map</a>. Tap a broken one or report a problem with a photo and it goes straight to the people who fix it."] },
+  ];
+  const body = `<div class="wrap" style="padding-block:clamp(36px,5vw,64px);max-width:820px">
+  <h1 style="font-size:clamp(40px,6vw,68px)">Living in McGinley Square</h1>
+  <p class="lede">Thinking about moving here? These are the questions people ask on r/jerseycity, answered straight by people who live and work in the neighborhood: safety, the walk from the PATH, coffee, food, groceries and parking.</p>
+  ${QA.map((x) => `<h2 style="margin-top:40px">${esc(x.q)}</h2>${x.a.map((p) => `<p>${p}</p>`).join("")}`).join("")}
+  <p style="margin-top:40px">Police non-emergency: <a href="tel:+12015475477">(201) 547-5477</a>. Anonymous tips: <a href="tel:+18555278477">855-JCP-TIPS</a>. Emergencies: 911.</p>
+</div>`;
+  const strip = (h) => h.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"');
+  return page({ url, path: "/living-here", title: "Living in McGinley Square, Jersey City: is it safe? Coffee, food, PATH and groceries",
+    description: "Moving to McGinley Square, Jersey City? Straight answers on safety, walking home from the Journal Square PATH at night, coffee shops, restaurants, groceries, parking and buying a condo.",
+    body, jsonld: { "@context": "https://schema.org", "@type": "FAQPage",
+      mainEntity: QA.map((x) => ({ "@type": "Question", name: x.q, acceptedAnswer: { "@type": "Answer", text: strip(x.a.join(" ")) } })) } });
+}
+
 const html = (s, status = 200) => new Response(s, { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=0, must-revalidate", "netlify-cdn-cache-control": "public, max-age=600, stale-while-revalidate=3600" } });
 
 export default async (req, context) => {
@@ -605,13 +663,14 @@ export default async (req, context) => {
   if (path === "/robots.txt") return new Response(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: ${url}/sitemap.xml\n`, { headers: { "content-type": "text/plain" } });
   const d = await loadData();
   if (path === "/sitemap.xml") {
-    const urls = ["/", "/directory", "/history", "/open-a-business", ...CAT_PAGES.filter((x) => d.businesses.some((b) => b.category === x.cat)).map((x) => "/" + x.path), "/map", ...d.businesses.map((b) => "/business/" + b.slug), ...d.spaces.map((s) => "/space/" + s.slug)];
+    const urls = ["/", "/living-here", "/directory", "/history", "/open-a-business", ...CAT_PAGES.filter((x) => d.businesses.some((b) => b.category === x.cat)).map((x) => "/" + x.path), "/map", ...d.businesses.map((b) => "/business/" + b.slug), ...d.spaces.map((s) => "/space/" + s.slug)];
     return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((p) => `<url><loc>${esc(url + p)}</loc></url>`).join("")}</urlset>`,
       { headers: { "content-type": "application/xml", "netlify-cdn-cache-control": "public, max-age=3600" } });
   }
   if (path === "/") return html(home(url, d));
   if (path === "/directory") return html(directory(url, d));
   if (path === "/history") return html(history(url));
+  if (path === "/living-here") return html(living(url, d));
   if (path === "/open-a-business") return html(openBusiness(url, d));
   const cp = CAT_PAGES.find((x) => "/" + x.path === path);
   if (cp) return html(categoryPage(url, d, cp));
@@ -620,5 +679,5 @@ export default async (req, context) => {
   return html(notFound(url, path), 404);
 };
 
-export const config = { path: ["/", "/directory", "/history", "/business/:slug", "/open-a-business", "/space/:slug", "/sitemap.xml", "/robots.txt",
+export const config = { path: ["/", "/living-here", "/directory", "/history", "/business/:slug", "/open-a-business", "/space/:slug", "/sitemap.xml", "/robots.txt",
   "/restaurants", "/bars", "/coffee-and-bakeries", "/grocery-stores", "/shopping", "/barbers-and-salons", "/gyms", "/services", "/schools-and-community"] };
