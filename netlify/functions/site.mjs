@@ -620,7 +620,7 @@ function living(url, d) {
       `This is the neighborhood's honest weak spot. Locally there's ${list(["Bergen Supermarket", "Lucky Farmers Market", "Central Square Supermarket", "Elzaeem"])} and a lot of corner markets for basics. Many residents drive or take a car to a big supermarket for the weekly shop and use local stores to fill in.`] },
     { q: "How do you get to New York?", a: [
       "Walk or take the 80 or 87 bus to the Journal Square PATH: trains run to World Trade Center and to 33rd St in Midtown, and since Journal Square is near the start of the line you usually get a seat. Buses run from Journal Square all over the county.",
-      "Citi Bike has docks around the neighborhood, and the ride to Journal Square takes a few minutes. Jersey City's Via shared rides are a cheap way to get to downtown or the Heights. On a nice day, downtown is about a half-hour walk."] },
+      "Citi Bike has docks around the neighborhood, and the ride to Journal Square takes a few minutes. Every <a href=\"/map#bikes\">Citi Bike dock with live bike counts</a> and every <a href=\"/map#bus\">bus stop with its routes</a> is on our map. Jersey City's Via shared rides are a cheap way to get to downtown or the Heights. On a nice day, downtown is about a half-hour walk."] },
     { q: "Do I need a car? What about parking?", a: [
       "You don't need one to live here, but a lot of residents have one for groceries and errands. Street parking is tight and getting tighter as new buildings open. If you'll have a car, look for a building with its own parking. Lock it and leave nothing visible inside."] },
     { q: "Will my packages get stolen?", a: [

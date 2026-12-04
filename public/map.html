@@ -194,6 +194,28 @@ const kmlPromise = loadSidKml("data/sid.kml").then(layers => {
   if (bounds && !atSpot) map.fitBounds(bounds.pad(0.05));
 }).catch(e => console.warn(e.message));
 
+// ---------- Getting around: Citi Bike docks (live counts) and bus stops ----------
+const bikeLayer = L.layerGroup(), busLayer = L.layerGroup();
+const badge = (bg, txt) => L.divIcon({ className: "", html: `<div style="background:${bg};color:#fff;font:700 11px/22px Inter,sans-serif;width:22px;height:22px;border-radius:6px;text-align:center;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35)">${txt}</div>`, iconSize: [22, 22], iconAnchor: [11, 11] });
+fetch("/api/transit").then(r => r.json()).then(({ bikes = [], buses = [] }) => {
+  bikes.forEach(s => {
+    const n = s.bikes == null ? "?" : s.bikes;
+    L.marker([s.lat, s.lng], { icon: badge(s.open ? "#0f6fb8" : "#94a3b8", n), title: s.name }).bindPopup(
+      `<div class="pop"><h3>${esc(s.name)}</h3><p class="muted">Citi Bike dock${s.open ? "" : " (not renting right now)"}</p>` +
+      `<p><b>${s.bikes ?? "?"}</b> bikes${s.ebikes ? ` (${s.ebikes} electric)` : ""} &middot; <b>${s.docks ?? "?"}</b> open docks</p>` +
+      `<p class="muted">Live count, updates every minute. <a href="https://citibikenyc.com/how-it-works" target="_blank" rel="noopener">How Citi Bike works</a></p></div>`).addTo(bikeLayer);
+  });
+  buses.forEach(s => {
+    L.marker([s.lat, s.lng], { icon: badge("#1f7a3f", "B"), title: s.name }).bindPopup(
+      `<div class="pop"><h3>${esc(s.name)}</h3><p class="muted">NJ Transit bus stop</p>` +
+      (s.routes.length ? `<p>Routes: <b>${s.routes.map(esc).join(", ")}</b></p>` : "") +
+      `<p class="muted"><a href="https://mybusnow.njtransit.com/" target="_blank" rel="noopener">Next bus times (MyBus)</a></p></div>`).addTo(busLayer);
+  });
+  if (bikes.length) addChip(`Citi Bike (${bikes.length})`, "#0f6fb8", bikeLayer);
+  if (buses.length) addChip(`Bus stops (${buses.length})`, "#1f7a3f", busLayer);
+  if (/^#(bikes|bus)$/.test(location.hash)) { const L2 = location.hash === "#bikes" ? bikeLayer : busLayer; setTimeout(() => { L2.addTo(map); [...bar.children].forEach(c => { if (c.textContent.startsWith(location.hash === "#bikes" ? "Citi Bike" : "Bus stops")) c.setAttribute("aria-pressed", "true"); }); }, 50); }
+}).catch(e => console.warn("transit", e.message));
+
 // ---------- Reports ----------
 const repLayer = L.layerGroup().addTo(map);
 let reports = [];
