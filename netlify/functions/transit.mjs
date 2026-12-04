@@ -31,6 +31,7 @@ async function bikes() {
   return [];
 }
 
+let DBG = [];
 async function buses() {
   const meta = getStore("meta");
   const cached = await meta.get("bus-stops-v2", { type: "json" });
@@ -45,9 +46,10 @@ async function buses() {
           headers: { "content-type": "application/x-www-form-urlencoded", "user-agent": "McGinley Square neighborhood map (mcginleysq.com)" },
           body: "data=" + encodeURIComponent(q) });
         if (j && Array.isArray(j.elements)) break;
-      } catch (e) { err = e; j = null; }
+      } catch (e) { err = e; j = null; DBG.push(host + ": " + e.message); }
     }
     if (!j) throw err || new Error("no overpass");
+    DBG.push("elements " + j.elements.length);
     const nodes = j.elements.filter((e) => e.type === "node" && e.lat >= BUS.s && e.lat <= BUS.n && e.lon >= BUS.w && e.lon <= BUS.e);
     const routes = new Map();
     for (const r of j.elements.filter((e) => e.type === "relation")) {
@@ -63,14 +65,15 @@ async function buses() {
     if (stops.length) await meta.setJSON("bus-stops-v2", { at: Date.now(), stops });
     return stops;
   } catch (e) {
-    console.warn("overpass", e.message);
+    console.warn("overpass", e.message); DBG.push("final: " + e.message);
     return cached ? cached.stops : [];
   }
 }
 
-export default async () => {
+export default async (req) => {
+  DBG = [];
   const [b, s] = await Promise.all([bikes(), buses()]);
-  return new Response(JSON.stringify({ bikes: b, buses: s, at: new Date().toISOString() }), {
+  return new Response(JSON.stringify({ bikes: b, buses: s, at: new Date().toISOString(), ...(new URL(req.url).searchParams.has("debug") ? { debug: DBG } : {}) }), {
     headers: { "content-type": "application/json", "netlify-cdn-cache-control": "public, max-age=60, stale-while-revalidate=300", "cache-control": "public, max-age=30" },
   });
 };
