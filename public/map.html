@@ -197,7 +197,19 @@ const kmlPromise = loadSidKml("data/sid.kml").then(layers => {
 // ---------- Getting around: Citi Bike docks (live counts) and bus stops ----------
 const bikeLayer = L.layerGroup(), busLayer = L.layerGroup();
 const badge = (bg, txt) => L.divIcon({ className: "", html: `<div style="background:${bg};color:#fff;font:700 11px/22px Inter,sans-serif;width:22px;height:22px;border-radius:6px;text-align:center;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35)">${txt}</div>`, iconSize: [22, 22], iconAnchor: [11, 11] });
-fetch("/api/transit").then(r => r.json()).then(({ bikes = [], buses = [] }) => {
+const OVQ = '[out:json][timeout:25];node["highway"="bus_stop"](40.7185,-74.0745,40.7310,-74.0580);out body;';
+async function busesFromOsm() {
+  for (const host of ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]) {
+    try {
+      const j = await (await fetch(host + "?data=" + encodeURIComponent(OVQ))).json();
+      return j.elements.map(n => ({ name: (n.tags && n.tags.name) || "Bus stop", lat: n.lat, lng: n.lon,
+        routes: String((n.tags && n.tags.route_ref) || "").split(/[;,]\s*/).filter(Boolean) }));
+    } catch (e) {}
+  }
+  return [];
+}
+fetch("/api/transit").then(r => r.json()).then(async ({ bikes = [], buses = [] }) => {
+  if (!buses.length) buses = await busesFromOsm();
   bikes.forEach(s => {
     const n = s.bikes == null ? "?" : s.bikes;
     L.marker([s.lat, s.lng], { icon: badge(s.open ? "#0f6fb8" : "#94a3b8", n), title: s.name }).bindPopup(
