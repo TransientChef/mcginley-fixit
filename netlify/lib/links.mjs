@@ -206,12 +206,13 @@ const ADD3 = [
   ["Xena Dispensary", "Shopping", "759A Bergen Ave", 40.72547, -74.06823, "Legal cannabis dispensary with The Lounge at Xena downstairs, Jersey City's first cannabis consumption lounge. 21+."],
   ["Moore's Lounge", "Bar & nightlife", "189 Monticello Ave", 40.72115, -74.07045, "Live jazz since 1968 and one of Jersey City's oldest Black-owned businesses. Check their page for current jam nights."],
   ["SMUSH Gallery", "Community", "340 Summit Ave", 40.72705, -74.06375, "Community art gallery and performance space: rotating shows, openings, dance and open mics.", "https://smushgallery.com"],
+  ["Deep Space Gallery", "Community", "77 Cornelison Ave", 40.72010, -74.05960, "Contemporary art gallery showing local and international emerging artists. Monthly openings, a few minutes' walk from the square."],
   ["Hidden Grounds Chai & Coffee House", "Café & bakery", "144 Summit Ave", 40.72000, -74.06670, "Specialty coffee and chai.", "https://www.thehiddengrounds.com"],
 ];
 
 export async function linksOnce() {
   const meta = getStore("meta");
-  if (await meta.get("seed-links-v22")) return;
+  if (await meta.get("seed-links-v23")) return;
   const store = getStore("places");
   const { blobs } = await store.list();
   const now = new Date().toISOString();
@@ -277,5 +278,5 @@ export async function linksOnce() {
       blurb: "Corner café at Summit and Academy: espresso, matcha, baked goods and homemade gelato. Good spot to sit and work.",
       lat: 40.72745, lng: -74.06345, source: "Staff", createdAt: now }, { onlyIfNew: true });
   }
-  await meta.set("seed-links-v22", now);
+  await meta.set("seed-links-v23", now);
 }
