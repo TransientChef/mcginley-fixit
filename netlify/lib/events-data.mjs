@@ -33,7 +33,7 @@ export const RECURRING = [
 
 export const DATED = [
   { id: "tree-2026", date: "2026-12-04", start: "16:30", end: "", title: "Tree lighting at McGinley Square Plaza", venue: "McGinley Square Plaza", address: "Montgomery St & Bergen Ave", kind: "community",
-    blurb: "The neighborhood's annual holiday tree lighting.", link: "http://www.mcginleysquarepartnership.com/" },
+    blurb: "Carols, the countdown to light the tree, cocoa and cookies, pizza and a visit from Santa. Free.", link: "https://www.mcginleysquarepartnership.com/community-events" },
   { id: "loews-hough", date: "2026-12-08", start: "19:00", end: "", title: "Derek Hough: Dance for the Holidays", venue: "Loew's Jersey Theatre", address: "54 Journal Square", kind: "show", walk: true,
     blurb: "Holiday dance show at the restored Loew's, a 12-minute walk." },
   { id: "loews-unwrapped", date: "2026-12-09", start: "19:00", end: "", title: "Unwrapped: An Acoustic Holiday", venue: "Loew's Jersey Theatre", address: "54 Journal Square", kind: "show", walk: true,
