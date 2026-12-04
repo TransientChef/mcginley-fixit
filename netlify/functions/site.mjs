@@ -4,7 +4,7 @@ import NIGHT from "../seed/nightmap.json";
 import { linksOnce } from "../lib/links.mjs";
 
 // Server-rendered public site: real HTML for people and for search engines, built from live data.
-// Pages: /  /living-here  /directory  /business/:slug  /open-a-business  /space/:slug  /sitemap.xml  /robots.txt
+// Pages: /  /living-here  /12-minutes  /directory  /business/:slug  /open-a-business  /space/:slug  /sitemap.xml  /robots.txt
 
 const CAT_ORDER = ["Food", "Café & bakery", "Bar & nightlife", "Grocery & market", "Shopping", "Health & beauty", "Fitness", "Services", "Community", "Other"];
 const CAT_COLOR = { "Food": "#c2410c", "Café & bakery": "#92400e", "Bar & nightlife": "#6d28d9", "Shopping": "#be185d", "Grocery & market": "#15803d", "Services": "#0369a1", "Health & beauty": "#db2777", "Fitness": "#0f766e", "Community": "#4d7c0f", "Other": "#475569" };
@@ -107,13 +107,13 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap topin">
   <a class="brand" href="/"><span class="blade">McGinley Sq</span></a>
-  <nav aria-label="Main"><a href="/directory">Eat &amp; shop</a><a href="/living-here">Living here</a><a href="/history">History</a><a href="/open-a-business">Open a business</a><a href="/map">Map</a><a class="report" href="/map">Report a problem</a></nav>
+  <nav aria-label="Main"><a href="/directory">Eat &amp; shop</a><a href="/living-here">Living here</a><a href="/12-minutes">12 min to JSQ</a><a href="/history">History</a><a href="/open-a-business">Open a business</a><a href="/map">Map</a><a class="report" href="/map">Report a problem</a></nav>
 </div></header>
 <main id="main">${body}</main>
 <footer class="foot"><div class="wrap">
   <p class="fbrand">McGinley Square, Jersey City, New Jersey</p>
   <p>An independent neighborhood guide, built and run by people who live and work here. Not affiliated with the McGinley Square Special Improvement District or the City of Jersey City.</p>
-  <p class="fl"><a href="/directory">Eat &amp; shop</a><a href="/living-here">Living here</a><a href="/history">History</a><a href="/open-a-business">Open a business</a><a href="/map">Map</a><a href="/map">Report a problem</a></p>
+  <p class="fl"><a href="/directory">Eat &amp; shop</a><a href="/living-here">Living here</a><a href="/12-minutes">12 minutes to Journal Square</a><a href="/history">History</a><a href="/open-a-business">Open a business</a><a href="/map">Map</a><a href="/map">Report a problem</a></p>
   <p class="fine">Some business listings come from OpenStreetMap contributors (ODbL). Own a business here? <a href="/map">Add or fix your listing on the map</a>.</p>
 </div></footer>
 </body></html>`;
@@ -607,7 +607,7 @@ function living(url, d) {
       "It goes block by block. Montgomery St, Summit Ave and Bergen Ave from Montgomery up to Journal Square are the busiest and feel the most comfortable after dark. It gets rougher the farther south you go toward Communipaw Ave, and some quiet side streets east toward Fairmount Ave are dim and empty at night.",
       `Don't take anyone's word for it, including ours. The Jersey City Police Department's <a href="https://impact.jcnj.org/" rel="noopener">JC IMPACT crime map</a> is free and public: zoom into the exact block you're looking at. Then walk it yourself on a Friday or Saturday night before you sign.`] },
     { q: "Is it safe to walk home from the Journal Square PATH at night?", a: [
-      "It's a 10 to 15 minute walk from the Journal Square PATH to Bergen and Montgomery. In the evening rush, roughly 6 to 9pm, plenty of people make the same walk. Stick to the main streets: Bergen Ave or Summit Ave are lit and have foot traffic.",
+      "It's a 12 minute walk from the Journal Square PATH to Bergen and Montgomery, and the Loew's Jersey Theatre is right across the street from the station: see <a href=\"/12-minutes\">everything 12 minutes away</a>. In the evening rush, roughly 6 to 9pm, plenty of people make the same walk. Stick to the main streets: Bergen Ave or Summit Ave are lit and have foot traffic.",
       "Very late, or after a few drinks, take a cab or Uber from the Journal Square taxi line. It's a short, cheap ride. If you take a cab, agree on the price before you get in."] },
     { q: "Are there good coffee shops?", a: [
       `Yes, and they're the best part of the neighborhood for a lot of people: ${list(["Snapdragon Coffee", "Incontro", "Crema", "Clo Coffee", "Root & Nectar"])}. Snapdragon is known for its pastries and is the best spot to sit for a while, Incontro makes its own gelato, and ${bl("Hidden Grounds")} on Summit Ave does serious chai.`] },
@@ -654,6 +654,82 @@ function living(url, d) {
       mainEntity: QA.map((x) => ({ "@type": "Question", name: x.q, acceptedAnswer: { "@type": "Answer", text: strip(x.a.join(" ")) } })) } });
 }
 
+
+// "12 minutes": what's a short walk from McGinley. Walk times measured on foot from Montgomery & Bergen.
+const WALK = [
+  { name: "The Loew's Jersey Theatre", min: 12, addr: "54 Journal Square", lat: 40.7319, lng: -74.0633, type: "PerformingArtsTheater",
+    blurb: "The 1929 Wonder Theatre, reopened in November 2026 after a $130 million restoration. About 150 shows a year: concerts, comedy, touring productions and community programming. Directly across the street from the PATH." },
+  { name: "Journal Square PATH", min: 12, addr: "Journal Square", lat: 40.7331, lng: -74.0631, type: "TrainStation",
+    blurb: "Across the street from the Loew's. Trains to World Trade Center and 33rd St, and you usually get a seat." },
+  { name: "BRBQ", min: 12, addr: "532 Summit Ave, Journal Square Urby", lat: 40.7334, lng: -74.0644, type: "Restaurant", cuisine: "Korean-American",
+    blurb: "Korean-American wood-fired grill with brunch, dinner, a central bar and an outdoor terrace. From the team behind DOMODOMO and ONDO." },
+  { name: "Cangiano's Marketplace", min: 12, addr: "531 Summit Ave, Journal Squared", lat: 40.7340, lng: -74.0648, type: "Restaurant", cuisine: "Italian",
+    blurb: "Italian specialty market and sandwich shop with roots in a 1919 Bensonhurst pork store. The second Jersey City location after Hamilton Park." },
+  { name: "Korai Kitchen", min: 12, addr: "576 Summit Ave", lat: 40.7358, lng: -74.0656, type: "Restaurant", cuisine: "Bangladeshi",
+    blurb: "Jersey City's first Bangladeshi restaurant, run by a mother-daughter team. Chef Nur-E Gulshan Rahman was a James Beard nominee. Book ahead." },
+  { name: "Mezcal Kitchen", min: 12, addr: "665 Newark Ave", lat: 40.7378, lng: -74.0592, type: "Restaurant", cuisine: "Mexican",
+    blurb: "Mexican kitchen and bar near Five Corners, with late hours on weekends and live music." },
+  { name: "India Square", min: 16, addr: "Newark Ave", lat: 40.7417, lng: -74.0573, type: "Place",
+    blurb: "Blocks of South Asian restaurants, sweet shops and grocers." },
+];
+const WALK_HOME = { lat: 40.7222, lng: -74.0693 };
+
+function walkable(url, d) {
+  const bl = (name, label) => { const n = fold(name); const b = d.businesses.find((x) => fold(x.name).startsWith(n));
+    return b ? `<a href="/business/${esc(b.slug)}">${esc(label || b.name)}</a>` : esc(label || name); };
+  const body = `<style>
+.walkhero{background:#062a1c;color:#fff}.walkhero .wrap{padding-block:clamp(56px,9vw,110px) clamp(36px,5vw,56px)}
+.walkhero h1{color:#fff;font-size:clamp(44px,7.4vw,104px);line-height:.9;letter-spacing:-.03em}.walkhero h1 span{color:var(--sign)}
+.walkhero .lede{color:#c9d8cf;margin-top:22px;max-width:46ch}
+#walkmap{height:460px;border-bottom:1px solid var(--line)}
+.show{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:8px}
+.show div{background:var(--ink);color:#fff;border-radius:12px;padding:22px 24px}.show b{display:block;font:800 13px/1 Overpass,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--sign);margin-bottom:8px}
+.show p{margin:0}.show a{color:#fff}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}
+.wcard{border:1px solid var(--line);border-radius:12px;padding:20px 22px;background:#fff}
+.wcard .mins{font:900 14px/1 Overpass,sans-serif;color:var(--brick);letter-spacing:.04em}.wcard h3{margin:8px 0 2px}.wcard .m{color:var(--grey);font-size:15px;margin-bottom:8px}.wcard p{margin:0;font-size:16px}
+.leaflet-tooltip.mt{background:var(--brick);color:#fff;border:0;font:800 12px Overpass,sans-serif;padding:3px 7px;box-shadow:none}.leaflet-tooltip.mt:before{display:none}
+@media(max-width:640px){.show{grid-template-columns:1fr}#walkmap{height:360px}}
+</style>
+<section class="walkhero"><div class="wrap">
+  <p class="where">McGinley Square, Jersey City</p>
+  <h1>12 minutes to the Loew's.<br><span>12 minutes to the PATH.</span></h1>
+  <p class="lede">McGinley Square is a 12-minute walk from Journal Square. The Loew's, the PATH and some of the best new restaurants in Jersey City are right there, and you don't have to live on top of the crowds.</p>
+</div></section>
+<div id="walkmap" role="img" aria-label="Map of walking times from McGinley Square to the Loew's, the PATH and Journal Square restaurants"></div>
+<section class="band"><div class="wrap">
+  <div class="show">
+    <div><b>Before the show</b><p>Dinner at ${bl("Café Alyce")}, 641 Montgomery St. Steak-forward, 12 minutes from the theatre doors.</p></div>
+    <div><b>After the show</b><p>Cocktails at ${bl("The Wanderer")}, 53 Baldwin Ave. Order ${bl("One World Pizza")} from next door and eat it at the bar. Food &amp; Wine named it one of the 9 hottest new pizzerias in America.</p></div>
+  </div>
+</div></section>
+<section class="band"><div class="wrap">
+  <div class="head"><h2>All a short walk</h2><p>Measured on foot from Montgomery &amp; Bergen.</p></div>
+  <div class="wgrid">${WALK.map((w) => `<article class="wcard"><div class="mins">${w.min} MIN WALK</div><h3>${w.url ? `<a href="${esc(w.url)}" rel="noopener">${esc(w.name)}</a>` : esc(w.name)}</h3><div class="m">${esc(w.addr)}</div><p>${esc(w.blurb)}</p></article>`).join("")}</div>
+</div></section>
+<section class="band"><div class="wrap">
+  <div class="head"><h2>Right here in McGinley</h2><p>A neighborhood Walk Score of 93, the third most walkable in Jersey City.</p></div>
+  <div class="wgrid">
+    <article class="wcard"><div class="mins">LOCAL LEGEND</div><h3>${bl("The Bike Hub")}</h3><div class="m">191 Monticello Ave</div><p>The neighborhood bike and skate shop for tune-ups, repairs, parts and gear. Ask for Buzz.</p></article>
+    <article class="wcard"><div class="mins">ACROSS THE STREET</div><h3>${bl("Snapdragon Coffee")}</h3><div class="m">190 Monticello Ave</div><p>Coffee, pastries and the best spot to sit for a while, directly across Monticello from the Bike Hub.</p></article>
+    <article class="wcard"><div class="mins">ONE BUILDING</div><h3>Café Alyce, The Wanderer, One World Pizza</h3><div class="m">641 Montgomery St and 49 to 53 Baldwin Ave</div><p>Brunch through dinner, cocktails and pizza in the 1894 Borden's Condensed Milk Factory building. One World Pizza has no dining room: eat it at The Wanderer.</p></article>
+  </div>
+  <p style="margin-top:26px"><a class="btn pri" href="/directory">Everything in McGinley</a> <a class="btn sec" href="/living-here">Living here: your questions answered</a></p>
+</div></section>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>(function(){var H=${JSON.stringify(WALK_HOME)},W=${JSON.stringify(WALK.map(({ name, min, addr, lat, lng }) => ({ name, min, addr, lat, lng }))).replace(/</g, "\\u003c")};
+var m=L.map("walkmap",{scrollWheelZoom:false});L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",{maxZoom:19,attribution:"© OpenStreetMap contributors © CARTO"}).addTo(m);
+var pts=[[H.lat,H.lng]];L.circleMarker([H.lat,H.lng],{radius:11,color:"#1b1d1f",weight:3,fillColor:"#ffcd2e",fillOpacity:1}).addTo(m).bindPopup("<b>McGinley Square</b><br>Montgomery &amp; Bergen. Start here.");
+W.forEach(function(w){L.polyline([[H.lat,H.lng],[w.lat,w.lng]],{color:"#8a2b1d",weight:2,opacity:.55,dashArray:"4 6"}).addTo(m);
+L.circleMarker([w.lat,w.lng],{radius:8,color:"#fff",weight:2,fillColor:"#8a2b1d",fillOpacity:1}).addTo(m).bindPopup("<b>"+w.name+"</b><br>"+w.addr+"<br><b>"+w.min+" min walk</b> from McGinley").bindTooltip(w.min+" min",{permanent:true,direction:"right",className:"mt",offset:[8,0]});pts.push([w.lat,w.lng]);});
+m.fitBounds(pts,{padding:[40,40]});})();</script>`;
+  return page({ url, path: "/12-minutes", title: "12 minutes to the Loew's Jersey Theatre and the Journal Square PATH | McGinley Square, Jersey City",
+    description: "McGinley Square is a 12-minute walk to the Loew's Jersey Theatre, the Journal Square PATH, BRBQ, Cangiano's, Korai Kitchen and Mezcal Kitchen. Dinner before the show, drinks after, all in walking distance.",
+    body, jsonld: { "@context": "https://schema.org", "@type": "ItemList", name: "Walkable from McGinley Square, Jersey City",
+      itemListElement: WALK.map((w, i) => ({ "@type": "ListItem", position: i + 1, item: { "@type": w.type, name: w.name, address: w.addr + ", Jersey City, NJ", ...(w.cuisine ? { servesCuisine: w.cuisine } : {}) } })) } });
+}
+
 const html = (s, status = 200) => new Response(s, { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=0, must-revalidate", "netlify-cdn-cache-control": "public, max-age=600, stale-while-revalidate=3600" } });
 
 export default async (req, context) => {
@@ -663,7 +739,7 @@ export default async (req, context) => {
   if (path === "/robots.txt") return new Response(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: ${url}/sitemap.xml\n`, { headers: { "content-type": "text/plain" } });
   const d = await loadData();
   if (path === "/sitemap.xml") {
-    const urls = ["/", "/living-here", "/directory", "/history", "/open-a-business", ...CAT_PAGES.filter((x) => d.businesses.some((b) => b.category === x.cat)).map((x) => "/" + x.path), "/map", ...d.businesses.map((b) => "/business/" + b.slug), ...d.spaces.map((s) => "/space/" + s.slug)];
+    const urls = ["/", "/living-here", "/12-minutes", "/directory", "/history", "/open-a-business", ...CAT_PAGES.filter((x) => d.businesses.some((b) => b.category === x.cat)).map((x) => "/" + x.path), "/map", ...d.businesses.map((b) => "/business/" + b.slug), ...d.spaces.map((s) => "/space/" + s.slug)];
     return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((p) => `<url><loc>${esc(url + p)}</loc></url>`).join("")}</urlset>`,
       { headers: { "content-type": "application/xml", "netlify-cdn-cache-control": "public, max-age=3600" } });
   }
@@ -671,6 +747,7 @@ export default async (req, context) => {
   if (path === "/directory") return html(directory(url, d));
   if (path === "/history") return html(history(url));
   if (path === "/living-here") return html(living(url, d));
+  if (path === "/12-minutes") return html(walkable(url, d));
   if (path === "/open-a-business") return html(openBusiness(url, d));
   const cp = CAT_PAGES.find((x) => "/" + x.path === path);
   if (cp) return html(categoryPage(url, d, cp));
@@ -679,5 +756,5 @@ export default async (req, context) => {
   return html(notFound(url, path), 404);
 };
 
-export const config = { path: ["/", "/living-here", "/directory", "/history", "/business/:slug", "/open-a-business", "/space/:slug", "/sitemap.xml", "/robots.txt",
+export const config = { path: ["/", "/living-here", "/12-minutes", "/directory", "/history", "/business/:slug", "/open-a-business", "/space/:slug", "/sitemap.xml", "/robots.txt",
   "/restaurants", "/bars", "/coffee-and-bakeries", "/grocery-stores", "/shopping", "/barbers-and-salons", "/gyms", "/services", "/schools-and-community"] };
