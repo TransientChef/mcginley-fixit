@@ -54,4 +54,13 @@ export const DATED = [
     blurb: "Regular City Council meeting, open to the public. Holiday-week dates sometimes move: confirm on the city's schedule.", link: "https://www.jerseycitynj.gov/cityhall/CityCouncil/CityCouncilMeetings" },
 ];
 
+// Venue websites. An event's title links to its own link if set, else the venue's site here, else the site on its directory listing.
+export const VENUE_SITES = {
+  "Café Alyce": "https://www.cafealyce.com/",
+  "The Wanderer": "https://wandererjc.com/",
+  "Wing Bar": "https://wingbarjc.com/",
+  "Loew's Jersey Theatre": "https://loewsjersey.com/events",
+  "McGinley Square Plaza": "https://www.mcginleysquarepartnership.com/community-events",
+};
+
 export const KINDS = { special: "Food & drink special", event: "Bar night", show: "Show", community: "Community", civic: "Public meeting" };

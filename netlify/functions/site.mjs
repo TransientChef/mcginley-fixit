@@ -2,7 +2,7 @@ import { getStore } from "@netlify/blobs";
 import NEEDS from "../../public/data/needs.json";
 import NIGHT from "../seed/nightmap.json";
 import { linksOnce } from "../lib/links.mjs";
-import { RECURRING, DATED, KINDS } from "../lib/events-data.mjs";
+import { RECURRING, DATED, KINDS, VENUE_SITES } from "../lib/events-data.mjs";
 
 // Server-rendered public site: real HTML for people and for search engines, built from live data.
 // Pages: /  /events  /living-here  /12-minutes  /directory  /business/:slug  /open-a-business  /space/:slug  /sitemap.xml  /robots.txt
@@ -328,7 +328,7 @@ function home(url, d, dated = []) {
   <div class="btns"><a class="btn sign" href="/directory">Find a place to eat or shop</a><a class="btn ghost" href="/open-a-business">See open storefronts</a></div>
   <div class="facts"><a href="/directory"><b>${d.businesses.length}</b>businesses</a><a href="/open-a-business"><b>${d.spaces.length}</b>storefronts for lease</a><a href="https://www.google.com/maps/dir/?api=1&amp;origin=Bergen+Ave+%26+Montgomery+St,+Jersey+City,+NJ&amp;destination=Journal+Square+PATH+Station,+Jersey+City,+NJ&amp;travelmode=walking" target="_blank" rel="noopener"><b>10 min</b>to Journal Square PATH</a></div>
 </div><figure class="nightfig">${nightMap()}</figure></div></section>
-${todayStrip(dated)}
+${todayStrip(dated, d)}
 
 <section class="band"><div class="wrap">
   <div class="head"><h2>Eat, drink and shop</h2><p><a href="/directory">See all ${d.businesses.length} businesses</a></p></div>
@@ -680,7 +680,8 @@ function eventsOn(day, dated) {
   const key = (e) => (e.start || "99:99");
   return [...one.map((e) => ({ ...e, once: true })), ...rec].sort((a, b) => key(a).localeCompare(key(b)));
 }
-const evItem = (e, bl) => `<li class="ev k-${esc(e.kind || "event")}"><span class="evt">${esc(timeRange(e))}</span><div><b>${e.link ? `<a href="${esc(e.link)}" rel="noopener">${esc(e.title)}</a>` : esc(e.title)}</b>${e.once ? ' <span class="once">One night only</span>' : ""}<div class="evv">${bl(e.venue)} · ${esc(e.address || "")}${e.walk ? ' · <a href="/12-minutes">12 min walk</a>' : ""}</div>${e.blurb ? `<p>${esc(e.blurb)}</p>` : ""}</div></li>`;
+const evItem = (e, bl, site = () => "") => { const href = e.link || VENUE_SITES[e.venue] || site(e.venue); return `<li class="ev k-${esc(e.kind || "event")}"><span class="evt">${esc(timeRange(e))}</span><div><b>${href ? `<a href="${esc(href)}" rel="noopener" target="_blank">${esc(e.title)}</a>` : esc(e.title)}</b>${e.once ? ' <span class="once">One night only</span>' : ""}<div class="evv">${bl(e.venue)} · ${esc(e.address || "")}${e.walk ? ' · <a href="/12-minutes">12 min walk</a>' : ""}</div>${e.blurb ? `<p>${esc(e.blurb)}</p>` : ""}</div></li>`; };
+const siteFor = (d) => (name) => { const n = fold(name); const b = d.businesses.find((x) => fold(x.name).startsWith(n)); return b ? httpsOnly(b.website) || "" : ""; };
 const CAL_CSS = `<style>
 .evday{margin-top:34px}.evday h2{font-size:clamp(26px,3.4vw,38px);display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}.evday h2 .today{font:800 13px/1 Overpass,sans-serif;background:var(--sign);color:var(--ink);padding:6px 9px 4px;border-radius:4px;letter-spacing:.08em}
 .evlist{list-style:none;margin:12px 0 0;padding:0}.ev{display:grid;grid-template-columns:150px 1fr;gap:16px;padding:14px 0;border-top:1px solid var(--line)}
@@ -701,7 +702,7 @@ function eventsPage(url, d, dated) {
   <h1 style="font-size:clamp(40px,6vw,68px)">What's on in McGinley Square</h1>
   <p class="lede">Trivia, karaoke, happy hours, food specials, community events, public meetings and shows at the Loew's, 12 minutes up the road. The next two weeks, day by day.</p>
   <p><a class="btn pri" href="#add">Add your event</a> <a class="btn sec" href="#meetings">Neighborhood meetings</a></p>
-  ${days.map((day) => { const list = eventsOn(day, dated); return list.length ? `<section class="evday" id="d-${day}"><h2>${day === today ? '<span class="today">TODAY</span>' : ""}${esc(dayLabel(day))}</h2><ul class="evlist">${list.map((e) => evItem(e, bl)).join("")}</ul></section>` : ""; }).join("")}
+  ${days.map((day) => { const list = eventsOn(day, dated); return list.length ? `<section class="evday" id="d-${day}"><h2>${day === today ? '<span class="today">TODAY</span>' : ""}${esc(dayLabel(day))}</h2><ul class="evlist">${list.map((e) => evItem(e, bl, siteFor(d))).join("")}</ul></section>` : ""; }).join("")}
   <section class="evday" id="meetings"><h2>Have a say</h2>
     <p>The meetings that decide what happens on our blocks. Most are open to the public, and most let you speak.</p>
     <div class="civic">
@@ -713,7 +714,7 @@ function eventsPage(url, d, dated) {
     </div>
   </section>
   <section class="evday"><h2>Every week</h2>
-    <ul class="evlist">${weekly.map(([name, l]) => `<li class="ev"><span class="evt">${name}s</span><div>${l.map((e) => `<div style="margin-bottom:6px"><b style="font-size:17px">${esc(e.title)}</b> <span class="evv">${bl(e.venue)}${e.start ? ", " + esc(timeRange(e)) : ""}</span></div>`).join("")}</div></li>`).join("")}
+    <ul class="evlist">${weekly.map(([name, l]) => `<li class="ev"><span class="evt">${name}s</span><div>${l.map((e) => `<div style="margin-bottom:6px"><b style="font-size:17px">${(VENUE_SITES[e.venue] || siteFor(d)(e.venue)) ? `<a href="${esc(VENUE_SITES[e.venue] || siteFor(d)(e.venue))}" rel="noopener" target="_blank">${esc(e.title)}</a>` : esc(e.title)}</b> <span class="evv">${bl(e.venue)}${e.start ? ", " + esc(timeRange(e)) : ""}</span></div>`).join("")}</div></li>`).join("")}
     <li class="ev"><span class="evt">Nightly</span><div><b style="font-size:17px">Late-night happy hour</b> <span class="evv">${bl("The Wanderer")}, 11pm to close (Tuesdays from 10pm)</span></div></li></ul>
   </section>
   <section class="evday" id="add"><h2>Add your event</h2>
@@ -745,13 +746,13 @@ try{var r=await fetch("/api/events",{method:"POST",headers:{"content-type":"appl
       location: { "@type": "Place", name: e.venue, address: (e.address || "") + ", Jersey City, NJ" }, description: e.blurb || e.title, ...(e.link ? { url: e.link } : {}) })) } });
 }
 
-function todayStrip(dated) {
+function todayStrip(dated, d) {
   const today = ymd(new Date());
   const list = eventsOn(today, dated).filter((e) => !/^wanderer-late-hh/.test(e.id || ""));
   if (!list.length) return "";
   return `${CAL_CSS}<section class="band"><div class="wrap">
   <div class="head"><h2>Today in McGinley</h2><p><a href="/events">The full calendar</a></p></div>
-  <ul class="evlist">${list.map((e) => evItem(e, esc)).join("")}</ul>
+  <ul class="evlist">${list.map((e) => evItem(e, esc, siteFor(d))).join("")}</ul>
 </div></section>`;
 }
 
