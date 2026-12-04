@@ -38,10 +38,17 @@ async function buses() {
   const q = `[out:json][timeout:25];(node["highway"="bus_stop"](${BUS.s},${BUS.w},${BUS.n},${BUS.e});node["public_transport"="platform"]["bus"="yes"](${BUS.s},${BUS.w},${BUS.n},${BUS.e}););out body;` +
     `relation["type"="route"]["route"="bus"](bn);out tags;`;
   try {
-    const j = await getJSON("https://overpass-api.de/api/interpreter", { method: "POST", ms: 25000,
-      headers: { "content-type": "application/x-www-form-urlencoded", "user-agent": "McGinley Square neighborhood map (mcginleysq.com)" },
-      body: "data=" + encodeURIComponent(q) });
-    const nodes = j.elements.filter((e) => e.type === "node");
+    let j, err;
+    for (const host of ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter"]) {
+      try {
+        j = await getJSON(host, { method: "POST", ms: 20000,
+          headers: { "content-type": "application/x-www-form-urlencoded", "user-agent": "McGinley Square neighborhood map (mcginleysq.com)" },
+          body: "data=" + encodeURIComponent(q) });
+        if (j && Array.isArray(j.elements)) break;
+      } catch (e) { err = e; j = null; }
+    }
+    if (!j) throw err || new Error("no overpass");
+    const nodes = j.elements.filter((e) => e.type === "node" && e.lat >= BUS.s && e.lat <= BUS.n && e.lon >= BUS.w && e.lon <= BUS.e);
     const routes = new Map();
     for (const r of j.elements.filter((e) => e.type === "relation")) {
       const ref = r.tags?.ref; if (!ref) continue;

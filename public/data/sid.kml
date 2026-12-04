@@ -2136,17 +2136,5 @@
         </Point>
       </Placemark>
     </Folder>
-    <Folder>
-      <name>Graffiti</name>
-      <Placemark>
-        <name>Graffiti </name>
-        <styleUrl>#icon-ci-7-nodesc</styleUrl>
-        <Point>
-          <coordinates>
-            -74.063921,40.7238337,0
-          </coordinates>
-        </Point>
-      </Placemark>
-    </Folder>
   </Document>
 </kml>
