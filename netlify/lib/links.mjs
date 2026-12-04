@@ -57,7 +57,7 @@ const FIXES = [
   { m: /^subway/i, force: { phone: "(201) 434-5099", hours: "Open 24 hours" } },
   { m: /^clo coffee/i, force: { address: "97 Newkirk St", website: "https://clocoffeecompany.com" } },
   { m: /^snapdragon/i, force: { address: "190 Monticello Ave", website: "https://snapdragonjc.com", phone: "(201) 878-3413" } },
-  { m: /^astor bar/i, force: { address: "725 Montgomery St", phone: "(201) 333-9595" } },
+  { m: /^astor bar/i, force: { address: "725 Montgomery St", phone: "(201) 333-9595", blurb: "Neighborhood bar and grill. Cash only." } },
   { m: /^crema$/i, force: { address: "695 Bergen Ave" } },
   { m: /^clo coffee/i, force: { hours: "Daily 8am to 4pm, weekends from 9am", blurb: "Pour-over coffee bar with cold steep brew, CLO lattes and pan de sal sandwiches. Quiet enough to work, with booths for calls." } },
   { m: /^root & nectar/i, force: { blurb: "Juice bar and healthy café: smoothies, juices and a mostly plant-based menu with plenty of vegan options." } },
@@ -215,7 +215,7 @@ const ADD3 = [
 
 export async function linksOnce() {
   const meta = getStore("meta");
-  if (await meta.get("seed-links-v25")) return;
+  if (await meta.get("seed-links-v26")) return;
   const store = getStore("places");
   const { blobs } = await store.list();
   const now = new Date().toISOString();
@@ -281,5 +281,5 @@ export async function linksOnce() {
       blurb: "Corner café at Summit and Academy: espresso, matcha, baked goods and homemade gelato. Good spot to sit and work.",
       lat: 40.72745, lng: -74.06345, source: "Staff", createdAt: now }, { onlyIfNew: true });
   }
-  await meta.set("seed-links-v25", now);
+  await meta.set("seed-links-v26", now);
 }

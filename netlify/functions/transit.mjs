@@ -67,4 +67,4 @@ export default async () => {
   });
 };
 
-export const config = { path: "/api/transit" };
+export const config = { path: ["/api/transit", "/transit.json"] };
