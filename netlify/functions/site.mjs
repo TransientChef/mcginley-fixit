@@ -708,11 +708,11 @@ function walkable(url, d) {
   <div class="wgrid">${WALK.map((w) => `<article class="wcard"><div class="mins">${w.min} MIN WALK</div><h3>${w.url ? `<a href="${esc(w.url)}" rel="noopener">${esc(w.name)}</a>` : esc(w.name)}</h3><div class="m">${esc(w.addr)}</div><p>${esc(w.blurb)}</p></article>`).join("")}</div>
 </div></section>
 <section class="band"><div class="wrap">
-  <div class="head"><h2>Right here in McGinley</h2><p>A neighborhood Walk Score of 93, the third most walkable in Jersey City.</p></div>
+  <div class="head"><h2>Close to home</h2><p>McGinley has a neighborhood Walk Score of 93, the third most walkable in Jersey City.</p></div>
   <div class="wgrid">
-    <article class="wcard"><div class="mins">LOCAL LEGEND</div><h3>${bl("The Bike Hub")}</h3><div class="m">191 Monticello Ave</div><p>The neighborhood bike and skate shop for tune-ups, repairs, parts and gear. Ask for Buzz.</p></article>
-    <article class="wcard"><div class="mins">ACROSS THE STREET</div><h3>${bl("Snapdragon Coffee")}</h3><div class="m">190 Monticello Ave</div><p>Coffee, pastries and the best spot to sit for a while, directly across Monticello from the Bike Hub.</p></article>
-    <article class="wcard"><div class="mins">ONE BUILDING</div><h3>Café Alyce, The Wanderer, One World Pizza</h3><div class="m">641 Montgomery St and 49 to 53 Baldwin Ave</div><p>Brunch through dinner, cocktails and pizza in the 1894 Borden's Condensed Milk Factory building. One World Pizza has no dining room: eat it at The Wanderer.</p></article>
+    <article class="wcard"><div class="mins">A COUPLE MINUTES PAST THE LINE</div><h3>${bl("The Bike Hub")}</h3><div class="m">191 Monticello Ave</div><p>The neighborhood bike and skate shop for tune-ups, repairs, parts and gear.</p></article>
+    <article class="wcard"><div class="mins">A COUPLE MINUTES PAST THE LINE</div><h3>${bl("Snapdragon Coffee")}</h3><div class="m">190 Monticello Ave</div><p>Coffee, pastries and the best spot to sit for a while, directly across Monticello from the Bike Hub.</p></article>
+    <article class="wcard"><div class="mins">IN MCGINLEY</div><h3>Café Alyce, The Wanderer, One World Pizza</h3><div class="m">641 Montgomery St and 49 to 53 Baldwin Ave</div><p>Brunch through dinner, cocktails and pizza in the 1894 Borden's Condensed Milk Factory building. One World Pizza has no dining room: eat it at The Wanderer.</p></article>
   </div>
   <p style="margin-top:26px"><a class="btn pri" href="/directory">Everything in McGinley</a> <a class="btn sec" href="/living-here">Living here: your questions answered</a></p>
 </div></section>
