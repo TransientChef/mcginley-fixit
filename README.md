@@ -50,3 +50,9 @@ New items: **+ Map an asset** in staff mode.
 `netlify/functions/site.mjs` renders real HTML from live data: `/` (home), `/directory`, `/business/:slug`, `/open-a-business`, `/space/:slug`, `/sitemap.xml`, `/robots.txt`. Structured data (Place, LocalBusiness, BarOrPub, FoodEstablishment, ItemList) on each page. The interactive map lives at `/map` (staff: `/map#staff`). Pages update automatically as listings change (cached up to 10 minutes).
 Independent: not affiliated with the McGinley Square SID or the City of Jersey City (stated in every page footer).
 After connecting a custom domain: submit `https://<domain>/sitemap.xml` in Google Search Console.
+
+## Events calendar
+- `/events`: the next 14 days, day by day, plus "Have a say" (SID, Community Board, City Council, council members) and "Every week". Home page shows a "Today in McGinley" strip.
+- Weekly specials and one-off events live in `netlify/lib/events-data.mjs` (RECURRING and DATED). Edit there and push; Netlify redeploys.
+- Anyone can submit an event from `/events#add`. Submissions wait on the Report Desk under **Events calendar**: Approve, Take off calendar, or Delete.
+- `/12-minutes`: walk times to the Loew's, PATH and Journal Square restaurants.
