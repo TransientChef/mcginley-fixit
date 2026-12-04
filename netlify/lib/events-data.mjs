@@ -42,6 +42,16 @@ export const DATED = [
     blurb: "Live at the Loew's, a 12-minute walk." },
   { id: "loews-nutcracker", date: "2026-12-19", start: "11:00", end: "", title: "Nimbus Dance: The Nutcracker", venue: "Loew's Jersey Theatre", address: "54 Journal Square", kind: "show", walk: true,
     blurb: "Jersey City's own Nimbus Dance company performs The Nutcracker." },
+
+  // Public meetings. City Council regular meetings: 2nd and 4th Wednesdays, 6pm, City Hall (check the city's schedule; dates can move).
+  { id: "council-2026-12-09", date: "2026-12-09", start: "18:00", end: "", title: "Jersey City Council meeting", venue: "City Hall", address: "280 Grove St", kind: "civic",
+    blurb: "Regular City Council meeting, open to the public with time for public comment. Contact the City Clerk ahead if you want to speak.", link: "https://www.jerseycitynj.gov/cityhall/CityCouncil/CityCouncilMeetings" },
+  { id: "jcra-2026-12-15", date: "2026-12-15", start: "17:00", end: "", title: "Jersey City Redevelopment Agency board meeting", venue: "Jersey City Redevelopment Agency", address: "Jersey City", kind: "civic",
+    blurb: "Regular JCRA meeting. Redevelopment plans that shape McGinley and Journal Square come through here.", link: "https://thejcra.org/" },
+  { id: "jcedc-2026-12-17", date: "2026-12-17", start: "18:00", end: "", title: "Jersey City Economic Development Corp. board meeting", venue: "JCEDC", address: "Jersey City", kind: "civic",
+    blurb: "Board of Trustees meeting of the city's small-business and economic development arm. Date subject to change.", link: "https://www.jcedc.org/" },
+  { id: "council-2026-12-23", date: "2026-12-23", start: "18:00", end: "", title: "Jersey City Council meeting", venue: "City Hall", address: "280 Grove St", kind: "civic",
+    blurb: "Regular City Council meeting, open to the public. Holiday-week dates sometimes move: confirm on the city's schedule.", link: "https://www.jerseycitynj.gov/cityhall/CityCouncil/CityCouncilMeetings" },
 ];
 
-export const KINDS = { special: "Food & drink special", event: "Bar night", show: "Show", community: "Community" };
+export const KINDS = { special: "Food & drink special", event: "Bar night", show: "Show", community: "Community", civic: "Public meeting" };

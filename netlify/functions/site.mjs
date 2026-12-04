@@ -686,7 +686,8 @@ const CAL_CSS = `<style>
 .evlist{list-style:none;margin:12px 0 0;padding:0}.ev{display:grid;grid-template-columns:150px 1fr;gap:16px;padding:14px 0;border-top:1px solid var(--line)}
 .evt{font:800 16px/1.3 Overpass,sans-serif;color:var(--brick)}.ev b{font-size:19px}.ev b a{color:var(--ink)}.evv{color:var(--grey);font-size:15px}.ev p{margin:6px 0 0;font-size:16px}
 .once{font:800 12px/1 Overpass,sans-serif;background:var(--brick);color:#fff;padding:4px 7px 2px;border-radius:4px;vertical-align:middle;letter-spacing:.05em}
-.k-show .evt,.k-community .evt{color:var(--green)}
+.k-show .evt,.k-community .evt{color:var(--green)}.k-civic .evt{color:#0369a1}
+.civic{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;margin-top:12px}.civic div{border:1px solid var(--line);border-radius:12px;padding:18px 20px}.civic h3{margin-bottom:6px}.civic p{margin:0;font-size:16px}
 .evform{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:0 18px;max-width:900px}.evform .full{grid-column:1/-1}
 @media(max-width:600px){.ev{grid-template-columns:1fr;gap:4px}}
 </style>`;
@@ -698,9 +699,18 @@ function eventsPage(url, d, dated) {
   const weekly = DAYS.map((name, i) => [name, RECURRING.filter((r) => r.day === i && !/^wanderer-late-hh/.test(r.id))]).filter(([, l]) => l.length);
   const body = `${CAL_CSS}<div class="wrap" style="padding-block:clamp(36px,5vw,64px)">
   <h1 style="font-size:clamp(40px,6vw,68px)">What's on in McGinley Square</h1>
-  <p class="lede">Trivia, karaoke, happy hours, food specials, community events and shows at the Loew's, 12 minutes up the road. The next two weeks, day by day.</p>
-  <p><a class="btn pri" href="#add">Add your event</a></p>
+  <p class="lede">Trivia, karaoke, happy hours, food specials, community events, public meetings and shows at the Loew's, 12 minutes up the road. The next two weeks, day by day.</p>
+  <p><a class="btn pri" href="#add">Add your event</a> <a class="btn sec" href="#meetings">Neighborhood meetings</a></p>
   ${days.map((day) => { const list = eventsOn(day, dated); return list.length ? `<section class="evday" id="d-${day}"><h2>${day === today ? '<span class="today">TODAY</span>' : ""}${esc(dayLabel(day))}</h2><ul class="evlist">${list.map((e) => evItem(e, bl)).join("")}</ul></section>` : ""; }).join("")}
+  <section class="evday" id="meetings"><h2>Have a say</h2>
+    <p>The meetings that decide what happens on our blocks. Most are open to the public, and most let you speak.</p>
+    <div class="civic">
+      <div><h3>McGinley Square Partnership (the SID)</h3><p>The Special Improvement District's board of trustees: clean streets, safety, the plaza, holiday lights. Board meetings are announced as legal notices and on <a href="https://www.mcginleysquarepartnership.com/" rel="noopener">the Partnership's site</a>, and the annual budget meeting is each June. Voting is for business and commercial property owners in the district.</p></div>
+      <div><h3>McGinley Square Community Board</h3><p>Resident group working on clean streets, responsible development, affordable housing and the Glenwood Ave community garden. Open to anyone who wants to join.</p></div>
+      <div><h3>Jersey City Council</h3><p>Regular meetings usually fall on the 2nd and 4th Wednesdays at 6pm at City Hall, 280 Grove St. Public comment is open: call the City Clerk ahead to sign up. <a href="https://www.jerseycitynj.gov/cityhall/CityCouncil/CityCouncilMeetings" rel="noopener">City schedule</a>.</p></div>
+      <div><h3>Your council members</h3><p>McGinley sits in Ward B (Joel Brooks) and Ward C (Tom Zuppa). At-large: Rolando Lavarro and Michael Griffin. Use the <a href="/map">map</a> to report problems and we'll get them to the right desk.</p></div>
+    </div>
+  </section>
   <section class="evday"><h2>Every week</h2>
     <ul class="evlist">${weekly.map(([name, l]) => `<li class="ev"><span class="evt">${name}s</span><div>${l.map((e) => `<div style="margin-bottom:6px"><b style="font-size:17px">${esc(e.title)}</b> <span class="evv">${bl(e.venue)}${e.start ? ", " + esc(timeRange(e)) : ""}</span></div>`).join("")}</div></li>`).join("")}
     <li class="ev"><span class="evt">Nightly</span><div><b style="font-size:17px">Late-night happy hour</b> <span class="evv">${bl("The Wanderer")}, 11pm to close (Tuesdays from 10pm)</span></div></li></ul>
@@ -728,7 +738,7 @@ function eventsPage(url, d, dated) {
 try{var r=await fetch("/api/events",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)});var j=await r.json();if(!r.ok)throw new Error(j.error||"Try again");this.reset();m.className="ok";m.textContent="Got it. It goes on the calendar once we check it.";}catch(err){m.className="err";m.textContent=err.message;}});</script>`;
   const upcoming = days.flatMap((day) => dated.filter((e) => e.date === day));
   return page({ url, path: "/events", title: "Events in McGinley Square, Jersey City: trivia, karaoke, specials and what's on tonight",
-    description: "What's on in McGinley Square, Jersey City: trivia, karaoke, happy hours, food specials, community events and shows at the Loew's Jersey Theatre, day by day for the next two weeks.",
+    description: "What's on in McGinley Square, Jersey City: trivia, karaoke, happy hours, food specials, community events, public meetings and shows at the Loew's Jersey Theatre, day by day for the next two weeks.",
     body, jsonld: { "@context": "https://schema.org", "@graph": upcoming.map((e) => ({ "@type": "Event", name: e.title, startDate: e.date + (e.start ? "T" + e.start + ":00-05:00" : ""),
       eventStatus: "https://schema.org/EventScheduled", eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
       location: { "@type": "Place", name: e.venue, address: (e.address || "") + ", Jersey City, NJ" }, description: e.blurb || e.title, ...(e.link ? { url: e.link } : {}) })) } });

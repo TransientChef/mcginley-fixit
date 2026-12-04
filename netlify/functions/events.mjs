@@ -6,7 +6,7 @@ const clip = (v, n) => (typeof v === "string" ? v.trim().slice(0, n) : "");
 const isAdmin = (req) => { const key = process.env.ADMIN_KEY; return !!key && (req.headers.get("x-admin-key") || "").trim().toLowerCase() === key.trim().toLowerCase(); };
 const okDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s);
 const okTime = (s) => s === "" || /^\d{2}:\d{2}$/.test(s);
-const KINDS = ["special", "event", "show", "community"];
+const KINDS = ["special", "event", "show", "community", "civic"];
 
 export default async (req, context) => {
   const store = getStore("events");
