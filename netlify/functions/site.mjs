@@ -48,6 +48,25 @@ const CAT_PAGES = [
   { path: "schools-and-community", cat: "Community", h1: "Schools, childcare and churches in McGinley Square", noun: "schools, day cares, churches and community groups" },
   { path: "services", cat: "Services", h1: "Banks and services in McGinley Square", noun: "banks, laundromats, tax and insurance offices, phone stores and other services" },
 ];
+// Extra search words so people find places by what they sell, not only by name ("donuts" finds Dunkin').
+const CAT_TERMS = { "Food": "restaurant food eat lunch dinner takeout delivery", "Café & bakery": "coffee cafe espresso bakery pastry dessert sweets",
+  "Bar & nightlife": "bar drinks beer cocktails pub nightlife happy hour", "Grocery & market": "grocery groceries market bodega deli liquor wine beer snacks",
+  "Health & beauty": "beauty health", "Fitness": "gym fitness workout training", "Community": "community", "Services": "services", "Shopping": "shop store" };
+const HINTS = [
+  [/dunkin|donut/, "donuts doughnuts coffee breakfast"], [/bagel/, "bagels breakfast coffee"],
+  [/pizza|pizzeria|neapolitan/, "pizza slice pie"], [/subway|\bsub\b|hero|sandwich|banh mi|mordi|venti|deli/, "sandwiches subs heroes"],
+  [/wing|chicken|goldy/, "chicken wings"], [/marty|chop shop|grill|burger/, "burgers"],
+  [/hunan|peking|wang wang|chinese/, "chinese"], [/guac|mariachi|brujeria|mexican|taco/, "mexican tacos burritos"],
+  [/dominican|honduran|latin|copaneco|sazon|las americas|809/, "latin spanish dominican"], [/greek|tros/, "greek gyro"], [/cajun|krewe/, "cajun creole"],
+  [/italian|ita /, "italian pasta"], [/gelato|honeybees|cake|cookie|sweets/, "dessert sweets ice cream gelato"],
+  [/laundromat|dry clean/, "laundry laundromat"], [/pharmac|drugs|\brx\b|meds/, "pharmacy drugstore prescriptions"],
+  [/barber/, "barber haircut"], [/salon|hair|braid/, "hair salon"], [/nail/, "nails manicure pedicure"],
+  [/dent/, "dentist teeth"], [/\bmd\b|dr\.|medical|clinic|health/, "doctor clinic"], [/church/, "church"],
+  [/school|academy|montessori|prep|tutor|kids/, "school kids childcare"], [/bank/, "bank atm"], [/tax/, "tax accountant"],
+];
+const fold = (s) => String(s || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
+const searchText = (b, c) => { const base = fold([b.name, c, lab(c), b.blurb, b.address].join(" "));
+  return [base, CAT_TERMS[c] || "", ...HINTS.filter(([r]) => r.test(base)).map(([, t]) => t)].join(" "); };
 const catPath = (c) => { const x = CAT_PAGES.find((p) => p.cat === c); return x ? "/" + x.path : "/directory#" + catSlug(c); };
 
 async function loadData() {
@@ -355,10 +374,11 @@ function directory(url, d) {
   <p class="lede">${d.businesses.length} businesses in McGinley Square, Jersey City.</p>
   <label for="q" class="hp">Search businesses</label><input id="q" class="search" type="search" placeholder="Search pizza, coffee, barber…">
   ${GROUPS.map((g) => { const gs = groups.filter(([c]) => g.cats.includes(c)); return gs.length ? `<div class="dsuper" data-super><h2 class="dsh">${esc(g.name)}</h2>${gs.map(([c, list]) => `<section class="dgroup" data-group><h3 id="${catSlug(c)}"><span class="dot" style="background:${CAT_COLOR[c]};width:16px;height:16px"></span><a href="${catPath(c)}" style="color:inherit;text-decoration:none">${esc(lab(c))}</a><span class="cnt">${list.length}</span></h3>
-    <ul class="dlist">${list.map((b) => `<li data-s="${esc((b.name + " " + c + " " + lab(c) + " " + (b.blurb || "") + " " + (b.address || "")).toLowerCase())}"><a class="bn" href="/business/${esc(b.slug)}">${esc(b.name)}</a><div class="m">${esc(b.address || "McGinley Square")}</div>${outLinks(b)}</li>`).join("")}</ul></section>`).join("")}</div>` : ""; }).join("")}
+    <ul class="dlist">${list.map((b) => `<li data-s="${esc(searchText(b, c))}"><a class="bn" href="/business/${esc(b.slug)}">${esc(b.name)}</a><div class="m">${esc(b.address || "McGinley Square")}</div>${outLinks(b)}</li>`).join("")}</ul></section>`).join("")}</div>` : ""; }).join("")}
+  <p id="none" hidden>Nothing here matches that. <a href="/map">Know a place we missed? Add it on the map</a>.</p>
   <p style="margin-top:36px">Missing a place? <a href="/map">Add it on the map</a>.</p>
 </div>
-<script>{const q=document.getElementById('q');q.addEventListener('input',()=>{const v=q.value.trim().toLowerCase();document.querySelectorAll('[data-group]').forEach(g=>{let any=0;g.querySelectorAll('li').forEach(li=>{const m=!v||li.dataset.s.includes(v);li.hidden=!m;any+=m});g.hidden=!any});document.querySelectorAll('[data-super]').forEach(x=>{x.hidden=![...x.querySelectorAll('[data-group]')].some(g=>!g.hidden)})})}</script>`;
+<script>{const q=document.getElementById('q');q.addEventListener('input',()=>{const ws=q.value.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').split(/[^a-z0-9']+/).filter(Boolean).map(w=>w.length>3?w.replace(/(es|s)$/,''):w);let tot=0;document.querySelectorAll('[data-group]').forEach(g=>{let any=0;g.querySelectorAll('li').forEach(li=>{const m=ws.every(w=>li.dataset.s.includes(w));li.hidden=!m;any+=m});g.hidden=!any;tot+=any});document.querySelectorAll('[data-super]').forEach(x=>{x.hidden=![...x.querySelectorAll('[data-group]')].some(g=>!g.hidden)});document.getElementById('none').hidden=!!tot})}</script>`;
   return page({ url, path: "/directory", title: "McGinley Square businesses: restaurants, bars, shops, services",
     description: `All ${d.businesses.length} businesses in McGinley Square, Jersey City: restaurants, bars, cafés, groceries, barbers, gyms and services around Bergen Ave and Montgomery St.`,
     body, jsonld: { "@context": "https://schema.org", "@type": "ItemList", name: "McGinley Square businesses",
