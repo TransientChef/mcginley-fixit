@@ -9,8 +9,9 @@ const FIXES = [
   { m: /^prince of pizza/i, fill: { order: "https://slicelife.com/restaurants/nj/jersey-city/07306/prince-of-pizza/menu", address: "763 Bergen Ave" } },
   { m: /^santa maria/i, fill: { order: "https://slicelife.com/restaurants/nj/jersey-city/07306/santa-maria-s-brick-oven-pizza/menu", address: "390 Summit Ave" } },
   { m: /^guac time/i, fill: { website: "https://guactimeusa.com" }, force: { address: "725 Bergen Ave", phone: "(908) 933-0055", lat: 40.7246, lng: -74.06975 } },
-  // Tory, Dec 4 2026: Rimini Gelato isn't there (Google ghost listing); Guac Time is at 725 Bergen, not the Fairmount corner.
-  { m: /^rimini gelato/i, force: { status: "closed" } },
+  // Tory, Dec 4 2026: Guac Time is at 725 Bergen, not the Fairmount corner. Rimini Gelato is a second counter built into the Guac Time space.
+  { m: /^rimini gelato/i, force: { status: "active", category: "Café & bakery", address: "725 Bergen Ave", lat: 40.72463, lng: -74.06971,
+      blurb: "Gelato counter built into the Guac Time space, with its own counter and half of the storefront. Walk in through Guac Time." } },
   { m: /^elzaeem/i, force: { category: "Grocery & market", address: "911 Bergen Ave", blurb: "Middle Eastern grocery and butcher." } },
   { m: /^wonder bagels/i, fill: { address: "729 Bergen Ave" } },
   { m: /^(paparazzi|la brujer)/i, force: { name: "La Brujeria", address: "200 Summit Ave", blurb: "Mexican, open late: tacos, birria, burritos, breakfast burritos.", instagram: "labrujeria_jc",
@@ -216,7 +217,7 @@ const ADD3 = [
 
 export async function linksOnce() {
   const meta = getStore("meta");
-  if (await meta.get("seed-links-v27")) return;
+  if (await meta.get("seed-links-v28")) return;
   const store = getStore("places");
   const { blobs } = await store.list();
   const now = new Date().toISOString();
@@ -282,5 +283,5 @@ export async function linksOnce() {
       blurb: "Corner café at Summit and Academy: espresso, matcha, baked goods and homemade gelato. Good spot to sit and work.",
       lat: 40.72745, lng: -74.06345, source: "Staff", createdAt: now }, { onlyIfNew: true });
   }
-  await meta.set("seed-links-v27", now);
+  await meta.set("seed-links-v28", now);
 }
