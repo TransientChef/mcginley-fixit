@@ -690,18 +690,49 @@ const CAL_CSS = `<style>
 .k-show .evt,.k-community .evt{color:var(--green)}.k-civic .evt{color:#0369a1}
 .civic{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;margin-top:12px}.civic div{border:1px solid var(--line);border-radius:12px;padding:18px 20px}.civic h3{margin-bottom:6px}.civic p{margin:0;font-size:16px}
 .evform{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:0 18px;max-width:900px}.evform .full{grid-column:1/-1}
+.cal{margin:26px 0 10px}.cal-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.cal-h h2{margin:0;font-size:clamp(24px,3vw,32px)}
+.cal-nav{font:800 26px/1 Overpass,sans-serif;width:44px;height:44px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer}.cal-nav:disabled{opacity:.3;cursor:default}
+.cal-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.cal-w{font:800 12px/1 Overpass,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--grey);padding:6px 4px}
+.cal-c{min-height:112px;border:1px solid var(--line);border-radius:8px;padding:6px;background:#fff;display:flex;flex-direction:column;gap:3px;text-decoration:none;color:var(--ink);overflow:hidden}
+a.cal-c:hover{border-color:var(--ink);box-shadow:0 2px 0 var(--ink)}.cal-x{background:transparent;border:0}.cal-past{background:#f3f1ec;color:#a3a39e}
+.cal-n{font:800 15px/1 Overpass,sans-serif;margin-bottom:2px}.cal-today{border:2px solid var(--ink)}.cal-today .cal-n{background:var(--sign);padding:3px 6px 1px;border-radius:4px;align-self:flex-start}
+.cal-chip{font:700 12px/1.25 Overpass,sans-serif;background:#f6efe2;border-left:3px solid var(--brick);padding:3px 5px;border-radius:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal-chip.k-show,.cal-chip.k-community{border-color:var(--green)}.cal-chip.k-civic{border-color:#0369a1}.cal-more{font:700 11px/1 Overpass,sans-serif;color:var(--grey)}.cal-dot{display:none}
+.evday{scroll-margin-top:90px}
+@media(max-width:700px){.cal-c{min-height:58px;padding:4px;align-items:center}.cal-chip,.cal-more{display:none}.cal-dot{display:block;font:800 11px/1 Overpass,sans-serif;background:var(--brick);color:#fff;border-radius:99px;padding:3px 6px 2px;margin-top:auto}}
 @media(max-width:600px){.ev{grid-template-columns:1fr;gap:4px}}
 </style>`;
 
 function eventsPage(url, d, dated) {
   const bl = (name) => { const n = fold(name); const b = d.businesses.find((x) => fold(x.name).startsWith(n)); return b ? `<a href="/business/${esc(b.slug)}">${esc(name)}</a>` : esc(name); };
   const today = ymd(new Date());
-  const days = Array.from({ length: 14 }, (_, i) => addDays(today, i));
+  const [ty, tm] = today.split("-").map(Number);
+  const monthStart = (y, m) => `${y}-${String(m).padStart(2, "0")}-01`;
+  const nextM = tm === 12 ? [ty + 1, 1] : [ty, tm + 1];
+  const endNext = addDays(monthStart(...(nextM[1] === 12 ? [nextM[0] + 1, 1] : [nextM[0], nextM[1] + 1])), -1);
+  const days = []; for (let x = today; x <= endNext; x = addDays(x, 1)) days.push(x);
+  const shortOf = (e) => e.short || e.title;
+  const grid = (y, m, hidden) => {
+    const first = monthStart(y, m), lead = dow(first), cells = [];
+    for (let i = 0; i < lead; i++) cells.push('<div class="cal-c cal-x"></div>');
+    for (let x = first; x.slice(0, 7) === first.slice(0, 7); x = addDays(x, 1)) {
+      const n = Number(x.slice(8));
+      if (x < today) { cells.push(`<div class="cal-c cal-past"><span class="cal-n">${n}</span></div>`); continue; }
+      const list = eventsOn(x, dated).filter((e) => !/^wanderer-late-hh/.test(e.id || ""));
+      const chips = list.slice(0, 3).map((e) => `<span class="cal-chip k-${esc(e.kind || "event")}">${esc(shortOf(e))}</span>`).join("") + (list.length > 3 ? `<span class="cal-more">+${list.length - 3} more</span>` : "");
+      cells.push(`<a class="cal-c${x === today ? " cal-today" : ""}" href="#d-${x}" aria-label="${esc(dayLabel(x))}: ${list.length} things on"><span class="cal-n">${n}</span>${chips}${list.length ? `<span class="cal-dot">${list.length}</span>` : ""}</a>`);
+    }
+    const name = new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString("en-US", { timeZone: "UTC", month: "long", year: "numeric" });
+    return `<div class="cal-m"${hidden ? " hidden" : ""} data-m="${y}-${m}"><div class="cal-h"><button type="button" class="cal-nav" data-go="prev" aria-label="Previous month"${hidden ? "" : " disabled"}>‹</button><h2>${esc(name)}</h2><button type="button" class="cal-nav" data-go="next" aria-label="Next month"${hidden ? " disabled" : ""}>›</button></div>
+      <div class="cal-g">${["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => `<div class="cal-w">${d}</div>`).join("")}${cells.join("")}</div></div>`;
+  };
+  const calendar = `<div class="cal" id="cal">${grid(ty, tm, false)}${grid(nextM[0], nextM[1], true)}</div>`;
   const weekly = DAYS.map((name, i) => [name, RECURRING.filter((r) => r.day === i && !/^wanderer-late-hh/.test(r.id))]).filter(([, l]) => l.length);
   const body = `${CAL_CSS}<div class="wrap" style="padding-block:clamp(36px,5vw,64px)">
   <h1 style="font-size:clamp(40px,6vw,68px)">What's on in McGinley Square</h1>
-  <p class="lede">Trivia, karaoke, happy hours, food specials, community events, public meetings and shows at the Loew's, 12 minutes up the road. The next two weeks, day by day.</p>
+  <p class="lede">Trivia, karaoke, happy hours, food specials, community events, public meetings and shows at the Loew's, 12 minutes up the road. Tap a day to jump to the details.</p>
   <p><a class="btn pri" href="#add">Add your event</a> <a class="btn sec" href="#meetings">Neighborhood meetings</a></p>
+  ${calendar}
   ${days.map((day) => { const list = eventsOn(day, dated); return list.length ? `<section class="evday" id="d-${day}"><h2>${day === today ? '<span class="today">TODAY</span>' : ""}${esc(dayLabel(day))}</h2><ul class="evlist">${list.map((e) => evItem(e, bl, siteFor(d))).join("")}</ul></section>` : ""; }).join("")}
   <section class="evday" id="meetings"><h2>Have a say</h2>
     <p>The meetings that decide what happens on our blocks. Most are open to the public, and most let you speak.</p>
@@ -736,6 +767,7 @@ function eventsPage(url, d, dated) {
     </form>
   </section>
 </div>
+<script>document.querySelectorAll(".cal-nav").forEach(function(b){b.addEventListener("click",function(){var ms=document.querySelectorAll(".cal-m");ms[0].hidden=b.dataset.go==="next";ms[1].hidden=b.dataset.go!=="next";});});</script>
 <script>document.getElementById("evf").addEventListener("submit",async function(e){e.preventDefault();var m=document.getElementById("evmsg");var b=Object.fromEntries(new FormData(this));m.className="";m.textContent="Sending...";
 try{var r=await fetch("/api/events",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)});var j=await r.json();if(!r.ok)throw new Error(j.error||"Try again");this.reset();m.className="ok";m.textContent="Got it. It goes on the calendar once we check it.";}catch(err){m.className="err";m.textContent=err.message;}});</script>`;
   const upcoming = days.flatMap((day) => dated.filter((e) => e.date === day));
