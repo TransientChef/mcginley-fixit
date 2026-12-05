@@ -31,12 +31,29 @@ function init({ map, addChip, esc, nearestAddress }) {
   };
   // Health & beauty covers salons and medical: pharmacies get a pill, doctors/dentists/clinics a medical cross, salons keep the scissors.
   const SYM_PILL = '<rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="M9.5 9.5l5 5"/>';
+  const SYM_PAW = '<circle cx="7" cy="9" r="1.8"/><circle cx="10.5" cy="5.5" r="1.8"/><circle cx="14.5" cy="5.5" r="1.8"/><circle cx="18" cy="9" r="1.8"/><path d="M8.5 16.5c0-2.5 1.6-4.5 3.5-4.5s3.5 2 3.5 4.5c0 1.8-1.5 2.5-3.5 2.5s-3.5-.7-3.5-2.5z"/>';
+  const SYM_SHIRT = '<path d="M8 4l-4 3 2 3 2-1v11h8V9l2 1 2-3-4-3c-.5 1.5-2 2.5-4 2.5S8.5 5.5 8 4z"/>';
+  const SYM_BANK = '<path d="M3 9l9-5 9 5M5 9v8M9.5 9v8M14.5 9v8M19 9v8M3 20h18"/>';
+  const SYM_CAR = '<path d="M5 15l1.5-5h11L19 15M4 15h16v3H4zM7 18v2M17 18v2"/><circle cx="7.5" cy="15.5" r=".5"/><circle cx="16.5" cy="15.5" r=".5"/>';
+  const SYM_CHURCH = '<path d="M12 2v6M9.5 4.5h5M6 21V13l6-5 6 5v8zM10 21v-4h4v4"/>';
+  const SYM_SCHOOL = '<path d="M3 8l9-4 9 4-9 4zM7 10v5c0 1.5 2.5 3 5 3s5-1.5 5-3v-5M21 8v6"/>';
   const SYM_MED = '<path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="4"/>';
   const symFor = (p) => {
     if (p.category === "Health & beauty") {
       const t = ((p.name || "") + " " + (p.blurb || "")).toLowerCase();
       if (/pharm|\brx\b|drug|chemist|cvs|walgreen|rite aid/.test(t)) return SYM_PILL;
       if (/\bmd\b|dds|dent|doctor|\bdr\.?\s|medical|clinic|health|physician|pediatr|urgent|internist|family health|optom|eye care/.test(t)) return SYM_MED;
+    }
+    const t2 = ((p.name || "") + " " + (p.blurb || "")).toLowerCase();
+    if (/\bpets?\b|\bdogs?\b|doggy|\bcats?\b|groom|\bvet\b|veterin|animal|paws|bark/.test(t2)) return SYM_PAW;
+    if (p.category === "Services") {
+      if (/laundr|dry clean|cleaners|tailor|wash & fold|wash and fold/.test(t2)) return SYM_SHIRT;
+      if (/\bbank\b|credit union|checks cashed|atm/.test(t2)) return SYM_BANK;
+      if (/auto|tire|towing|car wash|mechanic/.test(t2)) return SYM_CAR;
+    }
+    if (p.category === "Community") {
+      if (/church|chapel|parish|temple|mosque|synagogue|ministr/.test(t2)) return SYM_CHURCH;
+      if (/school|academy|pre-?k|preschool|day ?care|child care|learning/.test(t2)) return SYM_SCHOOL;
     }
     return SYM[p.category] || SYM.Other;
   };
