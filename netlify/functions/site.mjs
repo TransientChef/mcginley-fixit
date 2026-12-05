@@ -2,6 +2,7 @@ import { getStore } from "@netlify/blobs";
 import NEEDS from "../../public/data/needs.json";
 import NIGHT from "../seed/nightmap.json";
 import { linksOnce } from "../lib/links.mjs";
+import { fixupsOnce } from "../lib/fixups.mjs";
 import { RECURRING, DATED, KINDS, VENUE_SITES } from "../lib/events-data.mjs";
 
 // Server-rendered public site: real HTML for people and for search engines, built from live data.
@@ -73,6 +74,7 @@ const catPath = (c) => { const x = CAT_PAGES.find((p) => p.cat === c); return x 
 async function loadData() {
   try { await linksOnce(); } catch {}
   const places = getStore("places"), reports = getStore("reports");
+  try { await fixupsOnce(places); } catch {}
   const [{ blobs: pb }, { blobs: rb }] = await Promise.all([places.list(), reports.list()]);
   const all = (await Promise.all(pb.map((b) => places.get(b.key, { type: "json" })))).filter(Boolean);
   const reps = (await Promise.all(rb.map((b) => reports.get(b.key, { type: "json" })))).filter(Boolean);
