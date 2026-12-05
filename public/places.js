@@ -37,7 +37,7 @@ function init({ map, addChip, esc, nearestAddress }) {
   const SYM_CAR = '<path d="M5 15l1.5-5h11L19 15M4 15h16v3H4zM7 18v2M17 18v2"/><circle cx="7.5" cy="15.5" r=".5"/><circle cx="16.5" cy="15.5" r=".5"/>';
   const SYM_CHURCH = '<path d="M12 2v6M9.5 4.5h5M6 21V13l6-5 6 5v8zM10 21v-4h4v4"/>';
   const SYM_SCHOOL = '<path d="M3 8l9-4 9 4-9 4zM7 10v5c0 1.5 2.5 3 5 3s5-1.5 5-3v-5M21 8v6"/>';
-  const SYM_MED = '<path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="4"/>';
+  const SYM_MED = '<path d="M9.5 4h5v5.5H20v5h-5.5V20h-5v-5.5H4v-5h5.5z"/>';
   const symFor = (p) => {
     if (p.category === "Health & beauty") {
       const t = ((p.name || "") + " " + (p.blurb || "")).toLowerCase();
