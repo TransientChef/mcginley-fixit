@@ -29,8 +29,19 @@ function init({ map, addChip, esc, nearestAddress }) {
     "Community": '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 5.5-7 10-7 10z"/>',
     "Other": '<circle cx="12" cy="12" r="3"/>',
   };
+  // Health & beauty covers salons and medical: pharmacies get a pill, doctors/dentists/clinics a medical cross, salons keep the scissors.
+  const SYM_PILL = '<rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="M9.5 9.5l5 5"/>';
+  const SYM_MED = '<path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="4"/>';
+  const symFor = (p) => {
+    if (p.category === "Health & beauty") {
+      const t = ((p.name || "") + " " + (p.blurb || "")).toLowerCase();
+      if (/pharm|\brx\b|drug|chemist|cvs|walgreen|rite aid/.test(t)) return SYM_PILL;
+      if (/\bmd\b|dds|dent|doctor|\bdr\.?\s|medical|clinic|health|physician|pediatr|urgent|internist|family health|optom|eye care/.test(t)) return SYM_MED;
+    }
+    return SYM[p.category] || SYM.Other;
+  };
   const bizIcon = (p) => L.divIcon({ className: "", iconSize: [30, 30], iconAnchor: [15, 30], popupAnchor: [0, -28],
-    html: `<div class="bpin" style="background:${CAT_COLOR[p.category] || "#475569"}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SYM[p.category] || SYM.Other}</svg></div>` });
+    html: `<div class="bpin" style="background:${CAT_COLOR[p.category] || "#475569"}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${symFor(p)}</svg></div>` });
   const vacIcon = (p) => L.divIcon({ className: "", iconSize: [58, 34], iconAnchor: [29, 34], popupAnchor: [0, -32],
     html: `<div class="vpin${p.listed && p.status !== "filled" ? " live" : ""}" style="border-color:${(VSTAT[p.status] || VSTAT.vacant)[1]}">FOR<br>LEASE</div>` });
 
@@ -191,7 +202,7 @@ function init({ map, addChip, esc, nearestAddress }) {
     const ql = q.toLowerCase();
     const list = places.filter((p) => p.kind === "business" && p.status === "active" && (!cat || p.category === cat) &&
       (!ql || [p.name, p.category, lab(p.category), p.blurb, p.address].join(" ").toLowerCase().includes(ql))).sort((a, b) => a.name.localeCompare(b.name));
-    $("bizList").innerHTML = list.length ? list.map((p) => `<li data-id="${esc(p.id)}">${p.photoId ? `<img src="/api/photo/${encodeURIComponent(p.photoId)}" alt="" loading="lazy">` : `<div class="bpin" style="background:${CAT_COLOR[p.category]};flex:none"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SYM[p.category] || SYM.Other}</svg></div>`}
+    $("bizList").innerHTML = list.length ? list.map((p) => `<li data-id="${esc(p.id)}">${p.photoId ? `<img src="/api/photo/${encodeURIComponent(p.photoId)}" alt="" loading="lazy">` : `<div class="bpin" style="background:${CAT_COLOR[p.category]};flex:none"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${symFor(p)}</svg></div>`}
       <div><b>${esc(p.name)}</b><div class="meta">${esc(lab(p.category))}${p.address ? " · " + esc(p.address) : ""}</div>${p.blurb ? `<div>${esc(p.blurb)}</div>` : ""}</div></li>`).join("")
       : `<li class="muted">${places.some((p) => p.kind === "business") ? "Nothing matches. Try another search." : "The directory is being built. Check back soon."}</li>`;
   }
