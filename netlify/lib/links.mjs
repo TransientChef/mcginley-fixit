@@ -8,7 +8,9 @@ const FIXES = [
   { m: /^one world pizza/i, fill: { order: "https://www.toasttab.com/local/order/one-world-pizza-49-baldwin-avenue" } },
   { m: /^prince of pizza/i, fill: { order: "https://slicelife.com/restaurants/nj/jersey-city/07306/prince-of-pizza/menu", address: "763 Bergen Ave" } },
   { m: /^santa maria/i, fill: { order: "https://slicelife.com/restaurants/nj/jersey-city/07306/santa-maria-s-brick-oven-pizza/menu", address: "390 Summit Ave" } },
-  { m: /^guac time/i, fill: { website: "https://guactimeusa.com" }, force: { address: "293 Fairmount Ave", phone: "(908) 933-0055" } },
+  { m: /^guac time/i, fill: { website: "https://guactimeusa.com" }, force: { address: "725 Bergen Ave", phone: "(908) 933-0055", lat: 40.7246, lng: -74.06975 } },
+  // Tory, Dec 4 2026: Rimini Gelato isn't there (Google ghost listing); Guac Time is at 725 Bergen, not the Fairmount corner.
+  { m: /^rimini gelato/i, force: { status: "closed" } },
   { m: /^elzaeem/i, force: { category: "Grocery & market", address: "911 Bergen Ave", blurb: "Middle Eastern grocery and butcher." } },
   { m: /^wonder bagels/i, fill: { address: "729 Bergen Ave" } },
   { m: /^(paparazzi|la brujer)/i, force: { name: "La Brujeria", address: "200 Summit Ave", blurb: "Mexican, open late: tacos, birria, burritos, breakfast burritos.", instagram: "labrujeria_jc",
@@ -153,7 +155,6 @@ const ADD2 = [
   ["Love of Jesus Church", "Community", "68 Storms Ave", 40.7227206, -74.0674901, "Church."],
   ["Bergen Bark & Bath", "Services", "729 Bergen Ave", 40.7248708, -74.0694431, "Dog grooming and pet supplies."],
   ["Paws & Tales Doggy Playgroup", "Services", "763 Montgomery St", 40.7255212, -74.0689802, "Dog day care."],
-  ["Rimini Gelato", "Café & bakery", "725 Bergen Ave", 40.724678, -74.069691, "Gelato."],
   ["Sweet Dreams Academy", "Community", "661 Montgomery St", 40.7238069, -74.0650587, "Day care and pre-K at Evangelismos Greek Orthodox Church."],
   ["Hudson Sprouts Academy", "Community", "769 Montgomery St", 40.7255214, -74.0692121, "Day care center."],
   ["Little Bergen Academy", "Community", "203 Academy St", 40.7274652, -74.0635469, "Preschool."],
@@ -215,7 +216,7 @@ const ADD3 = [
 
 export async function linksOnce() {
   const meta = getStore("meta");
-  if (await meta.get("seed-links-v26")) return;
+  if (await meta.get("seed-links-v27")) return;
   const store = getStore("places");
   const { blobs } = await store.list();
   const now = new Date().toISOString();
@@ -281,5 +282,5 @@ export async function linksOnce() {
       blurb: "Corner café at Summit and Academy: espresso, matcha, baked goods and homemade gelato. Good spot to sit and work.",
       lat: 40.72745, lng: -74.06345, source: "Staff", createdAt: now }, { onlyIfNew: true });
   }
-  await meta.set("seed-links-v26", now);
+  await meta.set("seed-links-v27", now);
 }
