@@ -432,7 +432,7 @@ function business(url, d, b) {
   if (b.blurb) ld.description = b.blurb;
   if (httpsOnly(b.order)) ld.hasMenu = httpsOnly(b.order);
   const same = [site, ig].filter(Boolean); if (same.length) ld.sameAs = same;
-  return page({ url, path: `/business/${b.slug}`, title: `${b.name}, ${b.category} in McGinley Square, Jersey City`,
+  return page({ url, path: `/business/${b.slug}`, title: b.address ? `${b.name}, ${b.address}, Jersey City NJ | McGinley Square` : `${b.name}, ${b.category} in McGinley Square, Jersey City`,
     description: `${b.name}${b.address ? " at " + b.address : ""} in McGinley Square, Jersey City.${b.blurb ? " " + b.blurb : ""}${b.hours ? " Hours: " + b.hours + "." : ""}`.slice(0, 300), body, jsonld: ld });
 }
 
