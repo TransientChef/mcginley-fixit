@@ -22,9 +22,9 @@ const FIXES = [
   { m: /^the wanderer/i, force: { website: "https://wandererjc.com", instagram: "thewanderer_jerseycity",
       hours: "Daily 10am to 1am (Tuesdays from 4pm). Pizza 5 to 10:30pm. Sandwiches Mon, Wed, Thu 10am to 9pm, Fri and Sat to 10pm, Sun to 8pm",
       blurb: "A real bar in a real neighborhood, inside the 1894 Borden's Condensed Milk Factory. Cocktails, beer and wine, sandwiches all day and One World Pizza at night. Wednesday trivia 7 to 9pm, $1 oysters Thursdays from 10am, Tuesday happy hour 4pm to 1am, late-night happy hour every night from 11pm, and Sunday Pie & Pour: a pie plus a beer or house wine for $20. A 12-minute walk from the Loew's for drinks after the show." } },
-  { m: /^one world pizza/i, force: { hours: "Daily 5 to 10:30pm",
+  { m: /^one world pizza/i, force: { hours: "Daily 5 to 10:30pm", phone: "(201) 597-0761", website: "https://oneworld.pizza",
       blurb: "Globally inspired pizza that Food & Wine named one of the 9 hottest new pizzerias in America. Takeout and delivery, or eat it at The Wanderer next door, same building. Sunday Pie & Pour at The Wanderer: a pie plus a beer or house wine for $20." } },
-  { m: /^caf[eé] alyce/i, force: { blurb: "Global comfort food, brunch through dinner, in the 1894 Borden's Condensed Milk Factory building. Dinner leans steak: ribeye, filet and steak frites, with crab, shrimp and scallop add-ons. $20 Steak Night every Monday. Closed Tuesdays. A 12-minute walk from the Loew's for dinner before the show." } },
+  { m: /^caf[eé] alyce/i, force: { phone: "(201) 434-9583", website: "https://cafealyce.com", hours: "Sun 9am to 8pm, Mon 10am to 9pm, Tue closed, Wed and Thu 10am to 9pm, Fri and Sat 9am to 10pm", blurb: "Global comfort food, brunch through dinner, in the 1894 Borden's Condensed Milk Factory building. Dinner leans steak: ribeye, filet and steak frites, with crab, shrimp and scallop add-ons. $20 Steak Night every Monday. Closed Tuesdays. A 12-minute walk from the Loew's for dinner before the show." } },
   { m: /^one world pizza/i, force: { address: "49 Baldwin Ave", lat: 40.7235207, lng: -74.0645296 } },
   { m: /^our hero/i, fill: { blurb: "Old-school sub shop. Cash only." }, force: { phone: "(862) 703-9841" } },
   // Non-food categories checked against Google Maps, Dec 3 2026
@@ -224,7 +224,7 @@ const ADD3 = [
 
 export async function linksOnce() {
   const meta = getStore("meta");
-  if (await meta.get("seed-links-v29")) return;
+  if (await meta.get("seed-links-v30")) return;
   const store = getStore("places");
   const { blobs } = await store.list();
   const now = new Date().toISOString();
@@ -290,5 +290,5 @@ export async function linksOnce() {
       blurb: "Corner café at Summit and Academy: espresso, matcha, baked goods and homemade gelato. Good spot to sit and work.",
       lat: 40.72745, lng: -74.06345, source: "Staff", createdAt: now }, { onlyIfNew: true });
   }
-  await meta.set("seed-links-v29", now);
+  await meta.set("seed-links-v30", now);
 }

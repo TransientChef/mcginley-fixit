@@ -56,7 +56,8 @@ export const DATED = [
 
 // Venue websites. An event's title links to its own link if set, else the venue's site here, else the site on its directory listing.
 export const VENUE_SITES = {
-  "Café Alyce": "https://www.cafealyce.com/",
+  "Café Alyce": "https://cafealyce.com/",
+  "One World Pizza": "https://oneworld.pizza/",
   "The Wanderer": "https://wandererjc.com/",
   "Wing Bar": "https://wingbarjc.com/",
   "Loew's Jersey Theatre": "https://loewsjersey.com/events",
