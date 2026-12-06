@@ -186,17 +186,31 @@ function init({ map, addChip, esc }) {
           <button data-s="meter" class="chip" style="min-height:30px;border-color:${C.pay}">Metered</button>
           ${v ? `<button data-s="clear" class="chip" style="min-height:30px">Clear</button>` : ""}
         </div><div class="muted" data-msg style="font-size:12px"></div>`;
+      const getKey = () => { try { return sessionStorage.getItem("sidKey") || ""; } catch { return ""; } };
+      if (!getKey()) {
+        const kr = document.createElement("div");
+        kr.innerHTML = `<input type="password" data-key placeholder="Staff key (same as the Report Desk)" style="width:100%;margin:6px 0 0;padding:6px;border:1px solid #ccc;border-radius:6px">`;
+        box.insertBefore(kr, box.querySelector("[data-msg]"));
+      }
       box.querySelectorAll("button[data-s]").forEach(btn => btn.onclick = async () => {
-        const msg = box.querySelector("[data-msg]"); msg.textContent = "Saving...";
-        const k = (() => { try { return sessionStorage.getItem("sidKey") || ""; } catch { return ""; } })() || prompt("Staff key");
-        if (!k) { msg.textContent = "Staff key needed."; return; }
-        try { sessionStorage.setItem("sidKey", k); } catch {}
+        const msg = box.querySelector("[data-msg]");
+        const kf = box.querySelector("[data-key]");
+        const k = (kf ? kf.value : getKey()).trim();
+        if (!k) { msg.style.color = C.no; msg.textContent = "Type the staff key first."; return; }
+        msg.style.color = ""; msg.textContent = "Saving...";
         const h = { "content-type": "application/json", "x-admin-key": k };
-        const r = btn.dataset.s === "clear"
-          ? await fetch(`/api/curbs/${encodeURIComponent(v.id)}`, { method: "DELETE", headers: h })
-          : await fetch("/api/curbs", { method: "POST", headers: h, body: JSON.stringify({ id: v && v.id, street: sd.name, status: btn.dataset.s, note: box.querySelector("input").value, mid: sd.mid }) });
-        if (!r.ok) { msg.textContent = r.status === 401 ? "Wrong staff key." : "Didn't save. Try again."; if (r.status === 401) try { sessionStorage.removeItem("sidKey"); } catch {} return; }
-        verifications = await getJSON("/api/curbs", verifications); applyVerified(); restyle(); map.closePopup();
+        let r;
+        try {
+          r = btn.dataset.s === "clear"
+            ? await fetch(`/api/curbs/${encodeURIComponent(v.id)}`, { method: "DELETE", headers: h })
+            : await fetch("/api/curbs", { method: "POST", headers: h, body: JSON.stringify({ id: v && v.id, street: sd.name, status: btn.dataset.s, note: box.querySelector("input:not([data-key])").value, mid: sd.mid }) });
+        } catch { msg.style.color = C.no; msg.textContent = "No connection. Try again."; return; }
+        if (r.status === 401) { try { sessionStorage.removeItem("sidKey"); } catch {} msg.style.color = C.no; msg.textContent = "That staff key didn't work. Use the key from the Report Desk (/admin.html)."; if (!kf) map.closePopup(); return; }
+        if (!r.ok) { msg.style.color = C.no; msg.textContent = "Didn't save. Try again."; return; }
+        try { sessionStorage.setItem("sidKey", k); } catch {}
+        msg.style.color = C.free; msg.textContent = "Saved ✓";
+        verifications = await getJSON("/api/curbs", verifications); applyVerified(); restyle();
+        setTimeout(() => map.closePopup(), 700);
       });
       d.appendChild(box);
     }
