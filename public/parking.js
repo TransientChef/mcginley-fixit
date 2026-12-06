@@ -22,6 +22,7 @@ function init({ map, addChip, esc }) {
   // ---- rules → status for the chosen time
   function status(rule, t) {
     if (!rule) return "open";
+    if (rule.t === "nopark") return "no";
     if (rule.t === "meter") return (t.dow >= 1 && t.dow <= 6 && t.h >= 9 && t.h < 18) ? "pay" : "free";
     if (rule.t === "z2") return (weekday(t) && t.h >= 8 && t.h < 17) ? "limit" : "free";
     if (rule.t === "z11") return (weekday(t) && t.h >= 15 && t.h < 21) ? "no" : "free";
@@ -77,8 +78,24 @@ function init({ map, addChip, esc }) {
     }
     return [];
   }
-  Promise.all([streets(), fetch("data/parking-zones.geojson").then(r => r.json()), fetch("data/parking-meters.geojson").then(r => r.json())])
-    .then(([ways, zones, meters]) => build(ways, zones, meters)).catch(e => console.warn("parking", e));
+  Promise.all([streets(), fetch("data/parking-zones.geojson").then(r => r.json()), fetch("data/parking-meters.geojson").then(r => r.json()),
+    fetch("data/parking-overrides.json").then(r => r.json()).catch(() => [])])
+    .then(([ways, zones, meters, fixes]) => { build(ways, zones, meters); corrections(fixes); }).catch(e => console.warn("parking", e));
+
+  // Local corrections (field knowledge beats the city's 2020 data): drawn on top of the curb they fix.
+  function corrections(fixes) {
+    fixes.forEach(fx => {
+      const line = fx.line.map(xy), A = offset(line, 4.5), B = offset(line, -4.5);
+      const ma = mid(A), mb = mid(B);
+      const useA = { east: ma[0] > mb[0], west: ma[0] < mb[0], north: ma[1] > mb[1], south: ma[1] < mb[1] }[fx.side];
+      const curb = (useA ? A : B).map(ll);
+      const sd = { name: fx.street, rule: { t: fx.rule, note: fx.note }, latlngs: curb, fix: true };
+      sd.layer = L.polyline(curb, { weight: 7, opacity: 1, lineCap: "butt" }).addTo(group);
+      sd.layer.bindPopup(() => `<div class="pop"><h3>${esc(fx.street)}</h3><p style="font-weight:700;color:${C.no}">No parking</p><p>${esc(fx.note)}</p><p class="muted" style="font-size:12px">Always check posted signs.</p></div>`);
+      sides.push(sd);
+    });
+    restyle();
+  }
 
   const sides = []; // {latlngs, rule, name, layer}
   function build(ways, zones, meters) {
