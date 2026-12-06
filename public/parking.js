@@ -5,6 +5,9 @@
 const wait = setInterval(() => { if (window.SID) { clearInterval(wait); init(window.SID); } }, 50);
 
 function init({ map, addChip, esc }) {
+  // Hidden from the public until curbs are verified; staff only.
+  let staffKey = ""; try { staffKey = sessionStorage.getItem("sidKey") || ""; } catch {}
+  if (!/#staff/.test(location.hash) && !staffKey) return;
   const group = L.layerGroup();
   const AREA = { s: 40.7203, n: 40.7322, w: -74.0768, e: -74.0598 };
   const C = { free: "#16a34a", open: "#64748b", pay: "#2563eb", limit: "#d97706", no: "#dc2626" };
