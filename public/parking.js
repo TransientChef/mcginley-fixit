@@ -62,6 +62,10 @@ function init({ map, addChip, esc }) {
   const OVQ = `[out:json][timeout:40];way["highway"~"^(primary|secondary|tertiary|residential|unclassified|living_street)$"]["name"](${AREA.s - .002},${AREA.w - .002},${AREA.n + .002},${AREA.e + .002});out geom;`;
   async function streets() {
     try { const c = JSON.parse(localStorage.getItem("osmStreets") || "null"); if (c && Date.now() - c.t < 7 * 864e5) return c.w; } catch {}
+    try {
+      const r = await fetch("/api/streets");
+      if (r.ok) { const w = await r.json(); if (w.length) { try { localStorage.setItem("osmStreets", JSON.stringify({ t: Date.now(), w })); } catch {} return w; } }
+    } catch {}
     for (const h of ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter"]) {
       try {
         const r = await fetch(h, { method: "POST", body: "data=" + encodeURIComponent(OVQ), headers: { "Content-Type": "application/x-www-form-urlencoded" } });
