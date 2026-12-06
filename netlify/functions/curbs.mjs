@@ -8,7 +8,7 @@ const isAdmin = (req) => !!process.env.ADMIN_KEY && (req.headers.get("x-admin-ke
 const num = (x) => typeof x === "number" && isFinite(x);
 
 export default async (req, context) => {
-  const store = getStore("curbs");
+  const store = getStore({ name: "curbs", consistency: "strong" });
   const id = context.params?.id;
   if (req.method === "GET") {
     const { blobs } = await store.list();

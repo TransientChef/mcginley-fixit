@@ -211,7 +211,10 @@ function init({ map, addChip, esc }) {
         if (!r.ok) { msg.style.color = C.no; msg.textContent = "Didn't save. Try again."; return; }
         try { sessionStorage.setItem("sidKey", k); } catch {}
         msg.style.color = C.free; msg.textContent = "Saved ✓";
-        verifications = await getJSON("/api/curbs", verifications); applyVerified(); restyle();
+        // update locally right away (the stored list can lag a few seconds behind a save)
+        if (btn.dataset.s === "clear") verifications = verifications.filter(x => x.id !== v.id);
+        else { const rec = await r.json().catch(() => null); if (rec) verifications = verifications.filter(x => x.id !== rec.id).concat(rec); }
+        applyVerified(); restyle();
         setTimeout(() => map.closePopup(), 700);
       });
       d.appendChild(box);
