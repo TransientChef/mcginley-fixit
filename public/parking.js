@@ -1,56 +1,62 @@
-// "Where can I park?" layer. Colors every curb in the neighborhood by what a visitor can do there at a chosen time.
-// Sources: ParkMobile public zone map (metered block faces + lots), Jersey City Open Data parking-zones0 (permit rules, 2020),
-// OpenStreetMap streets (geometry, fetched live like the bus stops). Direct link: /map#parking
+// "Where can I park?" layer. Each curb (one line per side of each block) is colored by what a visitor can do at a chosen time.
+// Honest by default: a curb is green only if it's metered (ParkMobile) or verified by staff. Everything else is grey until checked.
+// Sources: ParkMobile public zone map (meters, lots), Jersey City Open Data parking-zones0 (permit rules, 2020),
+// OpenStreetMap streets via /api/streets, staff verifications via /api/curbs, fixed corrections in data/parking-overrides.json.
+// Direct link: /map#parking   Staff marking: /map#staff (then Parking chip, tap a curb)
 {
+const PUBLIC = false; // flip to true once the square's curbs are verified
 const wait = setInterval(() => { if (window.SID) { clearInterval(wait); init(window.SID); } }, 50);
 
 function init({ map, addChip, esc }) {
-  // Hidden from the public until curbs are verified; staff only.
-  let staffKey = ""; try { staffKey = sessionStorage.getItem("sidKey") || ""; } catch {}
-  if (!/#staff/.test(location.hash) && !staffKey) return;
+  let key = ""; try { key = sessionStorage.getItem("sidKey") || ""; } catch {}
+  const staff = /#staff/.test(location.hash) || !!key;
+  if (!PUBLIC && !staff) return;
+
   const group = L.layerGroup();
   const AREA = { s: 40.7203, n: 40.7322, w: -74.0768, e: -74.0598 };
-  const C = { free: "#16a34a", open: "#64748b", pay: "#2563eb", limit: "#d97706", no: "#dc2626" };
-  const WORD = { free: "Park free", open: "Unverified: no rule on record, check signs", pay: "Pay the meter (2 hr max)", limit: "2-hour limit", no: "No visitor parking" };
-  const TIMES = [
-    ["now", "Right now"], ["wkn", "Weeknight 7pm"], ["wkd", "Weekday noon"], ["sat", "Saturday"], ["sun", "Sunday"],
-  ];
+  const C = { free: "#16a34a", pay: "#2563eb", limit: "#d97706", no: "#dc2626", unk: "#94a3b8" };
+  const WORD = { free: "Park free", pay: "Pay the meter (2 hr max)", limit: "2-hour limit", no: "No parking for visitors", unk: "Not verified yet: check signs" };
+  const TIMES = [["now", "Right now"], ["wkn", "Weeknight 7pm"], ["wkd", "Weekday noon"], ["sat", "Saturday"], ["sun", "Sunday"]];
   let when = "now";
   const at = () => {
     if (when === "now") { const d = new Date(); return { dow: d.getDay(), h: d.getHours() + d.getMinutes() / 60 }; }
     return { wkn: { dow: 3, h: 19 }, wkd: { dow: 3, h: 12 }, sat: { dow: 6, h: 19 }, sun: { dow: 0, h: 13 } }[when];
   };
   const weekday = t => t.dow >= 1 && t.dow <= 5;
+  const meterOn = t => t.dow >= 1 && t.dow <= 6 && t.h >= 9 && t.h < 18;
+  const zoneHit = (z, t) => !z ? null : z.t === "z2" ? (weekday(t) && t.h >= 8 && t.h < 17 ? "limit" : null) : (weekday(t) && t.h >= 15 && t.h < 21 ? "no" : null);
 
-  // ---- rules → status for the chosen time
-  function status(rule, t) {
-    if (!rule) return "open";
-    if (rule.t === "nopark") return "no";
-    if (rule.t === "meter") return (t.dow >= 1 && t.dow <= 6 && t.h >= 9 && t.h < 18) ? "pay" : "free";
-    if (rule.t === "z2") return (weekday(t) && t.h >= 8 && t.h < 17) ? "limit" : "free";
-    if (rule.t === "z11") return (weekday(t) && t.h >= 15 && t.h < 21) ? "no" : "free";
-    return "open";
+  function status(sd, t) {
+    const v = sd.verified || sd.fix;
+    if (v && v.status === "nopark") return "no";
+    if ((v && v.status === "meter") || sd.meter) return meterOn(t) ? "pay" : "free";
+    const z = zoneHit(sd.zone, t);
+    if (z) return z;
+    if (v && v.status === "legal") return "free";
+    return "unk";
   }
-  function ruleText(rule) {
-    if (!rule) return "No permit zone or meter on the city's record for this curb. Usually open parking; watch for street cleaning, hydrants and posted signs.";
-    if (rule.t === "meter") return `Metered (ParkMobile zone <b>${esc(rule.zone)}</b>). Typically Mon to Sat 9am to 6pm, 2 hours max; free outside those hours. Check the meter.`;
-    if (rule.t === "z2") return `Permit Zone 2: visitors limited to 2 hours, 8am to 5pm Mon to Fri (except holidays). No limit nights and weekends.`;
-    if (rule.t === "z11") return `Permit Zone 11: residents only 3pm to 9pm Mon to Fri.${rule.boot ? " <b>Ticket and boot on first offense.</b>" : ""} Open to visitors other times.`;
-    return "";
+  function ruleText(sd) {
+    const out = [], v = sd.verified || sd.fix;
+    if (v && v.status === "nopark") out.push(`<b>No parking on this curb.</b>${v.note ? " " + esc(v.note) : ""}`);
+    if (v && v.status === "legal") out.push(`Verified legal parking.${v.note ? " " + esc(v.note) : ""}`);
+    if (sd.meter || (v && v.status === "meter")) out.push(`Metered${sd.meter ? ` (ParkMobile zone <b>${esc(sd.meter)}</b>)` : ""}. Typically Mon to Sat 9am to 6pm, 2 hours max; free outside those hours. Check the meter.`);
+    if (sd.zone && sd.zone.t === "z2") out.push("Permit Zone 2: visitors limited to 2 hours, 8am to 5pm Mon to Fri.");
+    if (sd.zone && sd.zone.t === "z11") out.push(`Permit Zone 11: residents only 3pm to 9pm Mon to Fri.${sd.zone.boot ? " <b>Ticket and boot on first offense.</b>" : ""}`);
+    if (!v && !sd.meter) out.push("This curb hasn't been checked yet. The city's records don't list no-parking signs, hydrants or bus stops, so read the posted signs.");
+    return out.map(x => `<p>${x}</p>`).join("");
   }
 
-  // ---- geometry helpers (meters on a local plane)
+  // ---- geometry (meters on a local plane)
   const K = Math.cos(40.726 * Math.PI / 180) * 111320, KY = 110540;
   const xy = ([lng, lat]) => [lng * K, lat * KY];
-  const ll = ([x, y]) => [y / KY, x / K]; // → [lat,lng]
+  const ll = ([x, y]) => [y / KY, x / K];
   function distSeg(p, a, b) {
     const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy || 1;
     let u = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2; u = Math.max(0, Math.min(1, u));
-    const qx = a[0] + u * dx, qy = a[1] + u * dy;
-    return { d: Math.hypot(p[0] - qx, p[1] - qy), side: Math.sign(dx * (p[1] - a[1]) - dy * (p[0] - a[0])) };
+    return { d: Math.hypot(p[0] - (a[0] + u * dx), p[1] - (a[1] + u * dy)), side: Math.sign(dx * (p[1] - a[1]) - dy * (p[0] - a[0])) };
   }
   function near(p, line) { let best = { d: 1e9, side: 0 }; for (let i = 1; i < line.length; i++) { const r = distSeg(p, line[i - 1], line[i]); if (r.d < best.d) best = r; } return best; }
-  function offset(line, m) { // m>0 = left of travel direction
+  function offset(line, m) {
     return line.map((p, i) => {
       const a = line[Math.max(0, i - 1)], b = line[Math.min(line.length - 1, i + 1)];
       const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
@@ -58,100 +64,141 @@ function init({ map, addChip, esc }) {
     });
   }
   const len = l => l.reduce((s, p, i) => i ? s + Math.hypot(p[0] - l[i - 1][0], p[1] - l[i - 1][1]) : 0, 0);
-  const mid = l => l[Math.floor(l.length / 2)];
+  function trim(line, a, b) { // cut a meters off the start and b off the end
+    const total = len(line); if (total - a - b < 6) return null;
+    const cut = (l, m) => { const out = []; let acc = 0;
+      for (let i = 1; i < l.length; i++) { const s = Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]);
+        if (!out.length && acc + s >= m) { const u = (m - acc) / (s || 1); out.push([l[i - 1][0] + u * (l[i][0] - l[i - 1][0]), l[i - 1][1] + u * (l[i][1] - l[i - 1][1])]); }
+        if (out.length) out.push(l[i]); acc += s; }
+      return out; };
+    let r = cut(line, a); r = cut(r.slice().reverse(), b).reverse(); return r;
+  }
+  function midOf(l) { const total = len(l); let acc = 0;
+    for (let i = 1; i < l.length; i++) { const s = Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]);
+      if (acc + s >= total / 2) { const u = (total / 2 - acc) / (s || 1); return [l[i - 1][0] + u * (l[i][0] - l[i - 1][0]), l[i - 1][1] + u * (l[i][1] - l[i - 1][1])]; } acc += s; }
+    return l[0]; }
   const norm = s => String(s || "").toLowerCase().replace(/john f\.? kennedy|kennedy|jfk/g, "jfk").replace(/west ?side/g, "westside")
     .replace(/^(n|s|e|w) side\s+/, "").replace(/[^a-z ]/g, " ").trim().split(/\s+/)[0];
+  function halfWidth(name, cls, width) {
+    const w = parseFloat(width); if (w > 4) return Math.max(2.5, w / 2 - 1.2);
+    if (/\b(lane|place|pl|court|ct|terrace|terr|alley|way)\b/i.test(name)) return 3;
+    return { living_street: 2.8, residential: 4.2, unclassified: 4.2, tertiary: 5, secondary: 5.6, primary: 6.5 }[cls] || 4.2;
+  }
 
   // ---- data
-  const OVQ = `[out:json][timeout:40];way["highway"~"^(primary|secondary|tertiary|residential|unclassified|living_street)$"]["name"](${AREA.s - .002},${AREA.w - .002},${AREA.n + .002},${AREA.e + .002});out geom;`;
   async function streets() {
-    try { const c = JSON.parse(localStorage.getItem("osmStreets") || "null"); if (c && Date.now() - c.t < 7 * 864e5) return c.w; } catch {}
-    try {
-      const r = await fetch("/api/streets");
-      if (r.ok) { const w = await r.json(); if (w.length) { try { localStorage.setItem("osmStreets", JSON.stringify({ t: Date.now(), w })); } catch {} return w; } }
-    } catch {}
-    for (const h of ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter"]) {
-      try {
-        const r = await fetch(h, { method: "POST", body: "data=" + encodeURIComponent(OVQ), headers: { "Content-Type": "application/x-www-form-urlencoded" } });
-        const t = await r.text(); if (!t.trim().startsWith("{")) continue;
-        const w = JSON.parse(t).elements.map(e => [e.tags.name, e.geometry.map(p => [p.lon, p.lat])]);
-        try { localStorage.setItem("osmStreets", JSON.stringify({ t: Date.now(), w })); } catch {}
-        return w;
-      } catch {}
-    }
+    try { const c = JSON.parse(localStorage.getItem("osmStreets2") || "null"); if (c && Date.now() - c.t < 7 * 864e5) return c.w; } catch {}
+    try { const r = await fetch("/api/streets"); if (r.ok) { const w = await r.json(); if (w.length) { try { localStorage.setItem("osmStreets2", JSON.stringify({ t: Date.now(), w })); } catch {} return w; } } } catch {}
     return [];
   }
-  Promise.all([streets(), fetch("data/parking-zones.geojson").then(r => r.json()), fetch("data/parking-meters.geojson").then(r => r.json()),
-    fetch("data/parking-overrides.json").then(r => r.json()).catch(() => [])])
-    .then(([ways, zones, meters, fixes]) => { build(ways, zones, meters); corrections(fixes); }).catch(e => console.warn("parking", e));
+  const getJSON = (u, d) => fetch(u, { cache: "no-store" }).then(r => r.ok ? r.json() : d).catch(() => d);
+  const sides = [];
+  let verifications = [];
+  Promise.all([streets(), getJSON("data/parking-zones.geojson", { features: [] }), getJSON("data/parking-meters.geojson", { features: [] }),
+    getJSON("data/parking-overrides.json", []), getJSON("/api/curbs", [])])
+    .then(([ways, zones, meters, fixes, curbs]) => { verifications = curbs; build(ways, zones, meters, fixes); lots(meters); applyVerified(); restyle(); })
+    .catch(e => console.warn("parking", e));
 
-  // Local corrections (field knowledge beats the city's 2020 data): drawn on top of the curb they fix.
-  function corrections(fixes) {
-    fixes.forEach(fx => {
-      const line = fx.line.map(xy), A = offset(line, 4.5), B = offset(line, -4.5);
-      const ma = mid(A), mb = mid(B);
-      const useA = { east: ma[0] > mb[0], west: ma[0] < mb[0], north: ma[1] > mb[1], south: ma[1] < mb[1] }[fx.side];
-      const curb = (useA ? A : B).map(ll);
-      const sd = { name: fx.street, rule: { t: fx.rule, note: fx.note }, latlngs: curb, fix: true };
-      sd.layer = L.polyline(curb, { weight: 7, opacity: 1, lineCap: "butt" }).addTo(group);
-      sd.layer.bindPopup(() => `<div class="pop"><h3>${esc(fx.street)}</h3><p style="font-weight:700;color:${C.no}">No parking</p><p>${esc(fx.note)}</p><p class="muted" style="font-size:12px">Always check posted signs.</p></div>`);
-      sides.push(sd);
-    });
-    restyle();
-  }
-
-  const sides = []; // {latlngs, rule, name, layer}
-  function build(ways, zones, meters) {
-    // split streets into blocks at shared nodes (intersections)
-    const key = p => p[0].toFixed(5) + "," + p[1].toFixed(5), cnt = {};
-    ways.forEach(([, g]) => g.forEach((p, i) => { const k = key(p); cnt[k] = (cnt[k] || 0) + (i === 0 || i === g.length - 1 ? 2 : 1); }));
-    const blocks = [];
-    ways.forEach(([name, g]) => {
+  function build(ways, zones, meters, fixes) {
+    // a node is an intersection when streets with different names meet there
+    const keyOf = p => p[0].toFixed(5) + "," + p[1].toFixed(5), names = {};
+    ways.forEach(w => w[1].forEach(p => { const k = keyOf(p); (names[k] = names[k] || new Set()).add(norm(w[0])); }));
+    const isX = p => (names[keyOf(p)] || { size: 0 }).size > 1;
+    const blocks = [], seen = new Set();
+    ways.forEach(([name, g, cls, width, oneway, id]) => {
       let cur = [g[0]];
-      for (let i = 1; i < g.length; i++) { cur.push(g[i]); if (cnt[key(g[i])] > 1 || i === g.length - 1) { blocks.push({ name, g: cur }); cur = [g[i]]; } }
+      for (let i = 1; i < g.length; i++) {
+        cur.push(g[i]);
+        if (isX(g[i]) || i === g.length - 1) {
+          const sig = [keyOf(cur[0]), keyOf(cur[cur.length - 1])].sort().join("|");
+          if (!seen.has(sig)) { seen.add(sig); blocks.push({ name, g: cur, cls, width, oneway, id, startX: isX(cur[0]), endX: isX(cur[cur.length - 1]) }); }
+          cur = [g[i]];
+        }
+      }
     });
-    // city zone lines
+    blocks.forEach(b => { b.line = b.g.map(xy); b.mid = midOf(b.line); b.n = norm(b.name); });
     const zl = zones.features.map(f => {
       const p = f.properties, s = p.street, sm = /\b(north|south|east|west) side\b(?!\s*av)/i.exec(s);
       return { n: norm(s.replace(/^Montgomery South side/i, "Montgomery")), lines: f.geometry.coordinates.map(l => l.map(xy)),
         rule: { t: p.zone === "Zone 2" ? "z2" : "z11", boot: /boot/i.test(p.visitor_rule) }, side: sm ? sm[1].toLowerCase() : null };
     });
     const mp = meters.features.filter(f => f.properties.kind === "meter").map(f => ({ p: xy(f.geometry.coordinates), n: norm(f.properties.where), zone: f.properties.zone }));
+    const fx = fixes.map(f => ({ ...f, n: norm(f.street), line: f.line.map(xy) }));
+    const dirOk = (dir, sideMid, centerMid) => ({ east: sideMid[0] > centerMid[0], west: sideMid[0] < centerMid[0], north: sideMid[1] > centerMid[1], south: sideMid[1] < centerMid[1] })[dir];
 
     blocks.forEach(b => {
-      const line = b.g.map(xy), m = xy(mid(b.g));
-      const [mlat, mlng] = ll(m);
-      if (mlat < AREA.s || mlat > AREA.n || mlng < AREA.w || mlng > AREA.e || len(line) < 18) return;
-      const bn = norm(b.name);
-      const Lft = offset(line, 4.5), Rgt = offset(line, -4.5);
-      const rules = { 1: null, "-1": null };
-      // permit zones (both sides unless the rule names a side)
-      zl.forEach(z => {
-        if (z.n !== bn) return;
-        if (!z.lines.some(zz => near(m, zz).d < 18)) return;
-        if (!z.side) { rules[1] = rules[1] || z.rule; rules[-1] = rules[-1] || z.rule; return; }
-        const pa = mid(Lft), pc = mid(Rgt);
-        const leftIs = { south: pa[1] < pc[1], north: pa[1] > pc[1], west: pa[0] < pc[0], east: pa[0] > pc[0] }[z.side];
-        if (leftIs) rules[1] = z.rule; else rules[-1] = z.rule;
-      });
-      // meters override on their side
-      mp.forEach(q => {
-        const r = near(q.p, line); if (r.d > 30) return;
-        if (q.n !== bn && r.d > 12) return;
-        rules[r.side >= 0 ? 1 : -1] = { t: "meter", zone: q.zone };
-      });
-      [[1, Lft], [-1, Rgt]].forEach(([s, ln]) => sides.push({ name: b.name, rule: rules[s], latlngs: ln.map(ll) }));
-    });
-    sides.forEach(sd => {
-      sd.layer = L.polyline(sd.latlngs, { weight: 5, opacity: .9, lineCap: "butt" }).addTo(group);
-      sd.layer.bindPopup(() => {
-        const st = status(sd.rule, at());
-        const pay = sd.rule && sd.rule.t === "meter" ? `<p><a class="btn" style="display:block;text-align:center" href="https://app.parkmobile.io/zone/304${encodeURIComponent(sd.rule.zone)}" target="_blank" rel="noopener">Pay in ParkMobile (zone ${esc(sd.rule.zone)})</a></p>` : "";
-        return `<div class="pop"><h3>${esc(sd.name)}</h3><p style="font-weight:700;color:${C[st]}">${TIMES.find(x => x[0] === when)[1]}: ${WORD[st]}</p><p>${ruleText(sd.rule)}</p>${pay}<p class="muted" style="font-size:12px">Always check posted signs. Rules from the city (2020) and ParkMobile.</p></div>`;
+      const [mlat, mlng] = ll(b.mid);
+      if (mlat < AREA.s || mlat > AREA.n || mlng < AREA.w || mlng > AREA.e || len(b.line) < 15) return;
+      // divided road: a same-name carriageway runs parallel within 25 m → only draw the outer curb
+      const partner = blocks.find(o => o !== b && o.n === b.n && o.id !== b.id && near(b.mid, o.line).d < 25 && near(b.mid, o.line).d > 3);
+      const hw = partner ? 3.2 : halfWidth(b.name, b.cls, b.width);
+      const T = 7.6; // 25 ft: NJ no-parking distance from a crosswalk at an intersection
+      [1, -1].forEach(s => {
+        const off = offset(b.line, s * hw);
+        if (partner && near(midOf(off), partner.line).d < near(b.mid, partner.line).d) return; // median side
+        const cut = trim(off, b.startX ? T : 0, b.endX ? T : 0); if (!cut) return;
+        const sm = midOf(cut);
+        const sd = { name: b.name, latlngs: cut.map(ll), mid: ll(sm), zone: null, meter: null, fix: null, verified: null };
+        zl.forEach(z => {
+          if (z.n !== b.n || !z.lines.some(zz => near(b.mid, zz).d < 18)) return;
+          if (!z.side || dirOk(z.side, sm, b.mid)) sd.zone = sd.zone || z.rule;
+        });
+        mp.forEach(q => {
+          const r = near(q.p, b.line); if (r.d > 30 || (q.n !== b.n && r.d > 12)) return;
+          if ((r.side >= 0 ? 1 : -1) === s) sd.meter = q.zone;
+        });
+        fx.forEach(f => { if (f.n === b.n && near(b.mid, f.line).d < 14 && dirOk(f.side, sm, b.mid)) sd.fix = { status: f.rule, note: f.note }; });
+        sd.layer = L.polyline(sd.latlngs, { weight: 6, opacity: .95, lineCap: "butt" }).addTo(group);
+        sd.layer.bindPopup(() => popup(sd), { minWidth: 230 });
+        sides.push(sd);
       });
     });
-    restyle();
-    // lots
+  }
+  function applyVerified() {
+    sides.forEach(sd => { sd.verified = null; });
+    verifications.forEach(v => {
+      let best = null, bd = 9;
+      const p = xy([v.mid[1], v.mid[0]]);
+      sides.forEach(sd => { const d = Math.hypot(...xy([sd.mid[1], sd.mid[0]]).map((c, i) => c - p[i])); if (d < bd) { bd = d; best = sd; } });
+      if (best) best.verified = v;
+    });
+  }
+
+  function popup(sd) {
+    const st = status(sd, at());
+    const d = document.createElement("div"); d.className = "pop";
+    const pay = sd.meter ? `<p><a class="btn" style="display:block;text-align:center" href="https://app.parkmobile.io/zone/304${encodeURIComponent(sd.meter)}" target="_blank" rel="noopener">Pay in ParkMobile (zone ${esc(sd.meter)})</a></p>` : "";
+    d.innerHTML = `<h3>${esc(sd.name)}</h3><p style="font-weight:700;color:${C[st]}">${TIMES.find(x => x[0] === when)[1]}: ${WORD[st]}</p>${ruleText(sd)}${pay}<p class="muted" style="font-size:12px">Always check posted signs.</p>`;
+    if (staff) {
+      const v = sd.verified;
+      const box = document.createElement("div");
+      box.style.cssText = "border-top:1px solid #e5e7eb;margin-top:8px;padding-top:8px";
+      box.innerHTML = `<b style="font-size:13px">Staff: what is this curb?</b>${v ? `<div class="muted" style="font-size:12px">Marked ${esc(v.status)} ${v.at ? "on " + esc(v.at.slice(0, 10)) : ""}</div>` : ""}
+        <input placeholder="Note (sign text, hours, hydrant...)" maxlength="300" style="width:100%;margin:6px 0;padding:6px;border:1px solid #ccc;border-radius:6px" value="${v ? esc(v.note || "") : ""}">
+        <div style="display:flex;gap:4px;flex-wrap:wrap">
+          <button data-s="legal" class="chip" style="min-height:30px;border-color:${C.free}">Legal</button>
+          <button data-s="nopark" class="chip" style="min-height:30px;border-color:${C.no}">No parking</button>
+          <button data-s="meter" class="chip" style="min-height:30px;border-color:${C.pay}">Metered</button>
+          ${v ? `<button data-s="clear" class="chip" style="min-height:30px">Clear</button>` : ""}
+        </div><div class="muted" data-msg style="font-size:12px"></div>`;
+      box.querySelectorAll("button[data-s]").forEach(btn => btn.onclick = async () => {
+        const msg = box.querySelector("[data-msg]"); msg.textContent = "Saving...";
+        const k = (() => { try { return sessionStorage.getItem("sidKey") || ""; } catch { return ""; } })() || prompt("Staff key");
+        if (!k) { msg.textContent = "Staff key needed."; return; }
+        try { sessionStorage.setItem("sidKey", k); } catch {}
+        const h = { "content-type": "application/json", "x-admin-key": k };
+        const r = btn.dataset.s === "clear"
+          ? await fetch(`/api/curbs/${encodeURIComponent(v.id)}`, { method: "DELETE", headers: h })
+          : await fetch("/api/curbs", { method: "POST", headers: h, body: JSON.stringify({ id: v && v.id, street: sd.name, status: btn.dataset.s, note: box.querySelector("input").value, mid: sd.mid }) });
+        if (!r.ok) { msg.textContent = r.status === 401 ? "Wrong staff key." : "Didn't save. Try again."; if (r.status === 401) try { sessionStorage.removeItem("sidKey"); } catch {} return; }
+        verifications = await getJSON("/api/curbs", verifications); applyVerified(); restyle(); map.closePopup();
+      });
+      d.appendChild(box);
+    }
+    return d;
+  }
+
+  function lots(meters) {
     meters.features.filter(f => f.properties.kind !== "meter").forEach(f => {
       const p = f.properties, [lng, lat] = f.geometry.coordinates, priv = p.kind === "private-lot";
       const name = priv ? "Private lot" : p.where.replace(/\s*\(.*$/, "").replace(/;.*$/, "");
@@ -159,24 +206,24 @@ function init({ map, addChip, esc }) {
       L.marker([lat, lng], { icon, title: name, zIndexOffset: 500 }).bindPopup(`<div class="pop"><h3>${esc(name)}</h3>` + (priv ? `<p><b>Private lot. Don't park here.</b></p>` : `<p class="muted">${esc(p.where)}</p><p><a class="btn" style="display:block;text-align:center" href="https://app.parkmobile.io/zone/304${encodeURIComponent(p.zone)}" target="_blank" rel="noopener">Pay in ParkMobile (zone ${esc(p.zone)})</a></p>`) + `</div>`).addTo(group);
     });
   }
+
   function restyle() {
     const t = at();
-    sides.forEach(sd => { const st = status(sd.rule, t); sd.layer && sd.layer.setStyle({ color: C[st], dashArray: st === "open" ? "6 5" : null }); });
+    sides.forEach(sd => { const st = status(sd, t); sd.layer.setStyle({ color: C[st], dashArray: st === "unk" ? "5 6" : null, weight: st === "unk" ? 4 : 6 }); });
     if (panelEl) panelEl.querySelectorAll("button[data-w]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.w === when)));
   }
 
-  // ---- panel: time switch + legend
   let panelEl = null;
   const panel = L.control({ position: "bottomleft" });
   panel.onAdd = () => {
     const d = panelEl = L.DomUtil.create("div");
     L.DomEvent.disableClickPropagation(d);
     d.style.cssText = "background:#fff;border-radius:12px;padding:10px 12px;font:500 13px/1.45 Inter,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.25);max-width:270px";
-    const row = (c, w, dash) => `<div style="display:flex;align-items:center;gap:8px"><span style="width:26px;height:0;border-top:5px ${dash ? "dashed" : "solid"} ${c}"></span>${w}</div>`;
+    const row = (c, w, dash) => `<div style="display:flex;align-items:center;gap:8px"><span style="width:26px;height:0;border-top:${dash ? 4 : 6}px ${dash ? "dashed" : "solid"} ${c}"></span>${w}</div>`;
     d.innerHTML = `<div style="font-weight:700;font-size:15px;margin-bottom:6px">Where can I park?</div>` +
       `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px">${TIMES.map(([k, l]) => `<button data-w="${k}" class="chip" style="min-height:28px;padding:0 9px;font-size:12px">${l}</button>`).join("")}</div>` +
-      row(C.free, "Park free") + row(C.open, "Unverified, check signs", true) + row(C.pay, "Pay the meter") + row(C.limit, "2-hour limit") + row(C.no, "No visitor parking") +
-      `<div class="muted" style="font-size:11px;margin-top:6px">Tap any curb for the rules. Always check posted signs.</div>`;
+      row(C.free, "Park free") + row(C.pay, "Pay the meter") + row(C.limit, "2-hour limit") + row(C.no, "No parking for visitors") + row(C.unk, "Not verified yet, check signs", true) +
+      `<div class="muted" style="font-size:11px;margin-top:6px">Tap any curb for the rules. Always check posted signs.${staff ? "<br><b>Staff:</b> tap a curb to mark it." : ""}</div>`;
     d.querySelectorAll("button[data-w]").forEach(b => b.onclick = () => { when = b.dataset.w; restyle(); });
     setTimeout(restyle, 0);
     return d;
@@ -186,7 +233,6 @@ function init({ map, addChip, esc }) {
   const chip = addChip("Parking", C.free, group);
   if (location.hash === "#parking") {
     setTimeout(() => { group.addTo(map); chip.setAttribute("aria-pressed", "true"); map.setView([40.7253, -74.0680], 17); sync(); }, 60);
-    // Parking link opens clean: hide business pins (they load later, so check for a few seconds)
     let tries = 0; const t = setInterval(() => {
       document.querySelectorAll("#bar .chip").forEach(b => { if (/^Businesses/.test(b.textContent) && b.getAttribute("aria-pressed") === "true") b.click(); });
       if (++tries > 16) clearInterval(t);
