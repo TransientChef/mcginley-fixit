@@ -190,7 +190,7 @@ function init({ map, addChip, esc }) {
       if (!getKey()) {
         const kr = document.createElement("div");
         kr.innerHTML = `<input type="password" data-key placeholder="Staff key (same as the Report Desk)" style="width:100%;margin:6px 0 0;padding:6px;border:1px solid #ccc;border-radius:6px">`;
-        box.insertBefore(kr, box.querySelector("[data-msg]"));
+        box.insertBefore(kr, box.querySelector("button[data-s]").parentNode);
       }
       box.querySelectorAll("button[data-s]").forEach(btn => btn.onclick = async () => {
         const msg = box.querySelector("[data-msg]");
