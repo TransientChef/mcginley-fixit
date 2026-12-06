@@ -145,8 +145,10 @@ function init({ map, addChip, esc }) {
         });
         sd.n = b.n; sd.line = cut;
         fx.forEach(f => { if (f.n === b.n && near(b.mid, f.line).d < 14 && dirOk(f.side, sm, b.mid)) sd.fix = { status: f.rule, note: f.note }; });
-        sd.layer = L.polyline(sd.latlngs, { weight: 6, opacity: .95, lineCap: "butt" }).addTo(group);
-        sd.layer.bindPopup(() => popup(sd), { minWidth: 230 });
+        sd.layer = L.polyline(sd.latlngs, { weight: 6, opacity: .95, lineCap: "butt", interactive: false }).addTo(group);
+        // wide invisible tap target so thin and dashed curbs are easy to tap on a phone
+        sd.hit = L.polyline(sd.latlngs, { weight: 22, opacity: 0, lineCap: "butt" }).addTo(group);
+        sd.hit.bindPopup(() => popup(sd), { minWidth: 230 });
         sides.push(sd);
       });
     });
