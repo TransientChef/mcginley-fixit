@@ -4,7 +4,7 @@
 // OpenStreetMap streets via /api/streets, staff verifications via /api/curbs, fixed corrections in data/parking-overrides.json.
 // Direct link: /map#parking   Staff marking: /map#staff (then Parking chip, tap a curb)
 {
-const PUBLIC = false; // flip to true once the square's curbs are verified
+const PUBLIC = true;
 const wait = setInterval(() => { if (window.SID) { clearInterval(wait); init(window.SID); } }, 50);
 
 function init({ map, addChip, esc }) {
