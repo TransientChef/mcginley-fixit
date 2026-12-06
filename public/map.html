@@ -62,7 +62,6 @@ textarea{min-height:90px;resize:vertical}
   <button class="btn hot" id="reportBtn">Report a problem</button>
 </header>
 <div id="bar" role="toolbar" aria-label="Map layers">
-  <button class="chip" id="listBtn" aria-pressed="true"><span class="dot" style="background:var(--new)"></span>Reports</button>
 </div>
 <div id="map" aria-label="Map of McGinley Square"></div>
 <div id="hint">Tap the map where the problem is</div>
@@ -259,7 +258,7 @@ $("list").onclick = e => {
   map.setView([r.lat, r.lng], 18);
   if (r._m) r._m.openPopup(); else L.popup().setLatLng([r.lat, r.lng]).setContent(popupFor(r)).openOn(map);
 };
-$("listBtn").onclick = () => { $("formSheet").classList.remove("open"); $("listSheet").classList.toggle("open"); };
+if ($("listBtn")) $("listBtn").onclick = () => { $("formSheet").classList.remove("open"); $("listSheet").classList.toggle("open"); };
 $("closeList").onclick = () => $("listSheet").classList.remove("open");
 
 // Nearest street address from a map point (OpenStreetMap Nominatim, light use only).
