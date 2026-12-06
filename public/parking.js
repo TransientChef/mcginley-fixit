@@ -7,8 +7,8 @@ const wait = setInterval(() => { if (window.SID) { clearInterval(wait); init(win
 function init({ map, addChip, esc }) {
   const group = L.layerGroup();
   const AREA = { s: 40.7203, n: 40.7322, w: -74.0768, e: -74.0598 };
-  const C = { free: "#16a34a", open: "#16a34a", pay: "#2563eb", limit: "#d97706", no: "#dc2626" };
-  const WORD = { free: "Park free", open: "Park free, no permit rule on record", pay: "Pay the meter (2 hr max)", limit: "2-hour limit", no: "No visitor parking" };
+  const C = { free: "#16a34a", open: "#64748b", pay: "#2563eb", limit: "#d97706", no: "#dc2626" };
+  const WORD = { free: "Park free", open: "Unverified: no rule on record, check signs", pay: "Pay the meter (2 hr max)", limit: "2-hour limit", no: "No visitor parking" };
   const TIMES = [
     ["now", "Right now"], ["wkn", "Weeknight 7pm"], ["wkd", "Weekday noon"], ["sat", "Saturday"], ["sun", "Sunday"],
   ];
@@ -172,7 +172,7 @@ function init({ map, addChip, esc }) {
     const row = (c, w, dash) => `<div style="display:flex;align-items:center;gap:8px"><span style="width:26px;height:0;border-top:5px ${dash ? "dashed" : "solid"} ${c}"></span>${w}</div>`;
     d.innerHTML = `<div style="font-weight:700;font-size:15px;margin-bottom:6px">Where can I park?</div>` +
       `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px">${TIMES.map(([k, l]) => `<button data-w="${k}" class="chip" style="min-height:28px;padding:0 9px;font-size:12px">${l}</button>`).join("")}</div>` +
-      row(C.free, "Park free") + row(C.open, "Free, no rule on record (check signs)", true) + row(C.pay, "Pay the meter") + row(C.limit, "2-hour limit") + row(C.no, "No visitor parking") +
+      row(C.free, "Park free") + row(C.open, "Unverified, check signs", true) + row(C.pay, "Pay the meter") + row(C.limit, "2-hour limit") + row(C.no, "No visitor parking") +
       `<div class="muted" style="font-size:11px;margin-top:6px">Tap any curb for the rules. Always check posted signs.</div>`;
     d.querySelectorAll("button[data-w]").forEach(b => b.onclick = () => { when = b.dataset.w; restyle(); });
     setTimeout(restyle, 0);
