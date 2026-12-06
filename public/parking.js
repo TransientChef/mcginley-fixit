@@ -96,7 +96,7 @@ function init({ map, addChip, esc }) {
   let verifications = [];
   Promise.all([streets(), getJSON("data/parking-zones.geojson", { features: [] }), getJSON("data/parking-meters.geojson", { features: [] }),
     getJSON("data/parking-overrides.json", []), getJSON("/api/curbs", [])])
-    .then(([ways, zones, meters, fixes, curbs]) => { verifications = curbs; build(ways, zones, meters, fixes); lots(meters); applyVerified(); restyle(); })
+    .then(([ways, zones, meters, fixes, curbs]) => { verifications = curbs; build(ways, zones, meters, fixes); assignMeters(meters); lots(meters); applyVerified(); restyle(); })
     .catch(e => console.warn("parking", e));
 
   function build(ways, zones, meters, fixes) {
@@ -143,15 +143,20 @@ function init({ map, addChip, esc }) {
           if (z.n !== b.n || !z.lines.some(zz => near(b.mid, zz).d < 18)) return;
           if (!z.side || dirOk(z.side, sm, b.mid)) sd.zone = sd.zone || z.rule;
         });
-        mp.forEach(q => {
-          const r = near(q.p, b.line); if (r.d > 30 || (q.n !== b.n && r.d > 12)) return;
-          if ((r.side >= 0 ? 1 : -1) === s) sd.meter = q.zone;
-        });
+        sd.n = b.n; sd.line = cut;
         fx.forEach(f => { if (f.n === b.n && near(b.mid, f.line).d < 14 && dirOk(f.side, sm, b.mid)) sd.fix = { status: f.rule, note: f.note }; });
         sd.layer = L.polyline(sd.latlngs, { weight: 6, opacity: .95, lineCap: "butt" }).addTo(group);
         sd.layer.bindPopup(() => popup(sd), { minWidth: 230 });
         sides.push(sd);
       });
+    });
+  }
+  function assignMeters(meters) {
+    meters.features.filter(f => f.properties.kind === "meter").forEach(f => {
+      const p = xy(f.geometry.coordinates), n = norm(f.properties.where);
+      let best = null, bd = 22;
+      sides.forEach(sd => { if (sd.n !== n) return; const d = near(p, sd.line).d; if (d < bd) { bd = d; best = sd; } });
+      if (best) best.meter = f.properties.zone;
     });
   }
   function applyVerified() {
