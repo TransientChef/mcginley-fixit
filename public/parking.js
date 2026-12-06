@@ -164,7 +164,14 @@ function init({ map, addChip, esc }) {
   const sync = () => map.hasLayer(group) ? panel.addTo(map) : panel.remove();
   map.on("layeradd layerremove", sync);
   const chip = addChip("Parking", C.free, group);
-  if (location.hash === "#parking") setTimeout(() => { group.addTo(map); chip.setAttribute("aria-pressed", "true"); map.setView([40.7253, -74.0680], 17); sync(); }, 60);
+  if (location.hash === "#parking") {
+    setTimeout(() => { group.addTo(map); chip.setAttribute("aria-pressed", "true"); map.setView([40.7253, -74.0680], 17); sync(); }, 60);
+    // Parking link opens clean: hide business pins (they load later, so check for a few seconds)
+    let tries = 0; const t = setInterval(() => {
+      document.querySelectorAll("#bar .chip").forEach(b => { if (/^Businesses/.test(b.textContent) && b.getAttribute("aria-pressed") === "true") b.click(); });
+      if (++tries > 16) clearInterval(t);
+    }, 500);
+  }
   setInterval(() => { if (when === "now" && map.hasLayer(group)) restyle(); }, 5 * 60e3);
 }
 }
