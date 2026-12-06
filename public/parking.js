@@ -236,6 +236,7 @@ function init({ map, addChip, esc }) {
   const sync = () => map.hasLayer(group) ? panel.addTo(map) : panel.remove();
   map.on("layeradd layerremove", sync);
   const chip = addChip("Parking", C.free, group);
+  if (chip.getAttribute("aria-pressed") === "true") { group.addTo(map); sync(); } // staff mode starts layers on
   if (location.hash === "#parking") {
     setTimeout(() => { group.addTo(map); chip.setAttribute("aria-pressed", "true"); map.setView([40.7253, -74.0680], 17); sync(); }, 60);
     let tries = 0; const t = setInterval(() => {
