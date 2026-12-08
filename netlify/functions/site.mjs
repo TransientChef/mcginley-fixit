@@ -862,7 +862,7 @@ function walkable(url, d) {
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>(function(){var H=${JSON.stringify(WALK_HOME)},W=${JSON.stringify(WALK.map(({ name, min, addr, lat, lng }) => ({ name, min, addr, lat, lng }))).replace(/</g, "\\u003c")};
-var m=L.map("walkmap",{scrollWheelZoom:false});L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",{maxZoom:19,attribution:"© OpenStreetMap contributors © CARTO"}).addTo(m);
+var m=L.map("walkmap",{scrollWheelZoom:false});L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap contributors"}).addTo(m);
 var pts=[[H.lat,H.lng]];L.circleMarker([H.lat,H.lng],{radius:11,color:"#1b1d1f",weight:3,fillColor:"#ffcd2e",fillOpacity:1}).addTo(m).bindPopup("<b>McGinley Square</b><br>Montgomery &amp; Bergen. Start here.");
 W.forEach(function(w){L.polyline([[H.lat,H.lng],[w.lat,w.lng]],{color:"#8a2b1d",weight:2,opacity:.55,dashArray:"4 6"}).addTo(m);
 L.circleMarker([w.lat,w.lng],{radius:8,color:"#fff",weight:2,fillColor:"#8a2b1d",fillOpacity:1}).addTo(m).bindPopup("<b>"+w.name+"</b><br>"+w.addr+"<br><b>"+w.min+" min walk</b> from McGinley").bindTooltip(w.min+" min",{permanent:true,direction:"right",className:"mt",offset:[8,0]});pts.push([w.lat,w.lng]);});
