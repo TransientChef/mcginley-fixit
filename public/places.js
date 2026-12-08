@@ -52,8 +52,13 @@ function init({ map, addChip, esc, nearestAddress }) {
       if (/auto|tire|towing|car wash|mechanic/.test(t2)) return SYM_CAR;
     }
     if (p.category === "Community") {
-      if (/church|chapel|parish|temple|mosque|synagogue|ministr/.test(t2)) return SYM_CHURCH;
-      if (/school|academy|pre-?k|preschool|day ?care|child care|learning/.test(t2)) return SYM_SCHOOL;
+      // Name decides first, so a day care that meets in a church ("Day care at Evangelismos Church") gets the school icon.
+      const SCHOOL_RE = /school|academy|pre-?k|preschool|day ?care|child ?care|learning|montessori|kids/, CHURCH_RE = /church|chapel|parish|temple|mosque|synagogue|ministr|cathedral/;
+      const nm = (p.name || "").toLowerCase();
+      if (SCHOOL_RE.test(nm)) return SYM_SCHOOL;
+      if (CHURCH_RE.test(nm)) return SYM_CHURCH;
+      if (SCHOOL_RE.test(t2)) return SYM_SCHOOL;
+      if (CHURCH_RE.test(t2)) return SYM_CHURCH;
     }
     return SYM[p.category] || SYM.Other;
   };
