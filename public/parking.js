@@ -14,7 +14,7 @@ function init({ map, addChip, esc }) {
 
   const group = L.layerGroup();
   const AREA = { s: 40.7203, n: 40.7322, w: -74.0768, e: -74.0598 };
-  const C = { free: "#16a34a", pay: "#2563eb", limit: "#d97706", no: "#dc2626", unk: "#475569" };
+  const C = { free: "#16a34a", pay: "#2563eb", limit: "#d97706", no: "#d9534f", unk: "#8a94a6" };
   const WORD = { free: "Park free", pay: "Pay the meter (2 hr max)", limit: "2-hour limit", no: "No parking for visitors", unk: "Not verified yet: check signs" };
   const TIMES = [["now", "Right now"], ["wkn", "Weeknight 7pm"], ["wkd", "Weekday noon"], ["sat", "Saturday"], ["sun", "Sunday"]];
   let when = "now";
@@ -233,7 +233,8 @@ function init({ map, addChip, esc }) {
 
   function restyle() {
     const t = at();
-    sides.forEach(sd => { const st = status(sd, t); sd.layer.setStyle({ color: C[st], dashArray: st === "unk" ? "5 6" : null, weight: st === "unk" ? 4 : 6 }); });
+    // Where you CAN park gets the bold line. No-parking is thinner; unverified is a faint dash.
+    sides.forEach(sd => { const st = status(sd, t); sd.layer.setStyle({ color: C[st], dashArray: st === "unk" ? "3 7" : null, weight: st === "unk" ? 2.5 : st === "no" ? 3 : 5, opacity: st === "unk" ? .55 : st === "no" ? .75 : .95 }); });
     if (panelEl) panelEl.querySelectorAll("button[data-w]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.w === when)));
   }
 
@@ -257,11 +258,8 @@ function init({ map, addChip, esc }) {
   const chip = addChip("Parking", C.free, group);
   if (chip.getAttribute("aria-pressed") === "true") { group.addTo(map); sync(); } // staff mode starts layers on
   if (location.hash === "#parking") {
-    setTimeout(() => { group.addTo(map); chip.setAttribute("aria-pressed", "true"); map.setView([40.7253, -74.0680], 17); sync(); }, 60);
-    let tries = 0; const t = setInterval(() => {
-      document.querySelectorAll("#bar .chip").forEach(b => { if (/^Businesses/.test(b.textContent) && b.getAttribute("aria-pressed") === "true") b.click(); });
-      if (++tries > 16) clearInterval(t);
-    }, 500);
+    setTimeout(() => { if (window.SID.setMode) window.SID.setMode("park"); else { group.addTo(map); chip.setAttribute("aria-pressed", "true"); } map.setView([40.7253, -74.0680], 17); sync(); }, 60);
+    let tries = 0; const t = setInterval(() => { if (window.SID.setMode) window.SID.setMode("park"); if (++tries > 8) clearInterval(t); }, 700);
   }
   setInterval(() => { if (when === "now" && map.hasLayer(group)) restyle(); }, 5 * 60e3);
 }

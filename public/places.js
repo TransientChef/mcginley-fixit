@@ -59,16 +59,19 @@ function init({ map, addChip, esc, nearestAddress }) {
   };
   const bizIcon = (p) => L.divIcon({ className: "", iconSize: [30, 30], iconAnchor: [15, 30], popupAnchor: [0, -28],
     html: `<div class="bpin" style="background:${CAT_COLOR[p.category] || "#475569"}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${symFor(p)}</svg></div>` });
-  const vacIcon = (p) => L.divIcon({ className: "", iconSize: [58, 34], iconAnchor: [29, 34], popupAnchor: [0, -32],
-    html: `<div class="vpin${p.listed && p.status !== "filled" ? " live" : ""}" style="border-color:${(VSTAT[p.status] || VSTAT.vacant)[1]}">FOR<br>LEASE</div>` });
+  // Small yellow tag until you zoom in; the full FOR LEASE badge only at street level (zoom 18+).
+  const BIGZ = 18;
+  const vacIcon = (p) => map.getZoom() >= BIGZ
+    ? L.divIcon({ className: "", iconSize: [58, 34], iconAnchor: [29, 34], popupAnchor: [0, -32],
+        html: `<div class="vpin" style="border-color:${(VSTAT[p.status] || VSTAT.vacant)[1]}">FOR<br>LEASE</div>` })
+    : L.divIcon({ className: "", iconSize: [18, 18], iconAnchor: [9, 9], popupAnchor: [0, -8],
+        html: `<div class="vdot" style="border-color:${(VSTAT[p.status] || VSTAT.vacant)[1]}" title="For lease"></div>` });
 
   const css = document.createElement("style");
   css.textContent = `.bpin{width:30px;height:30px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);display:grid;place-items:center;color:#fff;font:800 12px Archivo,sans-serif;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.45)}
   .bpin{transform:none;border-radius:50%}
   .vpin{background:#ffcf33;color:#1d1a17;border:3px solid;border-radius:7px;font:800 11px/1.05 Archivo,sans-serif;text-align:center;padding:5px 3px;box-shadow:0 2px 8px rgba(0,0,0,.5)}
-  .vpin.live{animation:vp 2.2s ease-in-out infinite}
-  @keyframes vp{0%,100%{box-shadow:0 0 0 0 rgba(255,207,51,.9),0 2px 8px rgba(0,0,0,.5)}50%{box-shadow:0 0 0 10px rgba(255,207,51,0),0 2px 8px rgba(0,0,0,.5)}}
-  @media (prefers-reduced-motion:reduce){.vpin.live{animation:none}}
+  .vdot{width:18px;height:18px;border-radius:5px;background:#ffcf33;border:3px solid;box-shadow:0 1px 4px rgba(0,0,0,.45)}
   #leaseBanner{display:none;align-items:center;gap:10px;padding:10px 14px;background:#ffcf33;color:#1d1a17;font-weight:700;cursor:pointer;border:0;width:100%;text-align:left;font-size:15px}
   #leaseBanner span{flex:1}
   .navb{flex:none;min-height:36px;border-radius:999px;border:0;padding:0 14px;font:700 14px Inter;cursor:pointer;background:#1d1a17;color:#fff}
@@ -88,7 +91,8 @@ function init({ map, addChip, esc, nearestAddress }) {
   const bar = document.getElementById("bar");
   const shopBtn = document.createElement("button"); shopBtn.className = "navb"; shopBtn.textContent = "Shop local";
   const spaceBtn = document.createElement("button"); spaceBtn.className = "navb v"; spaceBtn.textContent = "Spaces for lease";
-  bar.prepend(spaceBtn); bar.prepend(shopBtn);
+  const modes = document.getElementById("modes");
+  if (modes) { modes.after(shopBtn); spaceBtn.style.display = "none"; bar.appendChild(spaceBtn); } else { bar.prepend(spaceBtn); bar.prepend(shopBtn); }
   const banner = document.createElement("button"); banner.id = "leaseBanner";
   bar.parentNode.insertBefore(banner, bar);
 
@@ -172,10 +176,18 @@ function init({ map, addChip, esc, nearestAddress }) {
     const live = places.filter((p) => p.kind === "vacancy" && (staff || p.listed) && p.status !== "filled");
     if (live.length) map.fitBounds(L.latLngBounds(live.map((p) => [p.lat, p.lng])).pad(.4), { maxZoom: 18 });
   };
-  spaceBtn.onclick = banner.onclick = showSpaces;
+  spaceBtn.onclick = showSpaces;
+  banner.onclick = () => (window.SID.setMode ? window.SID.setMode("lease") : showSpaces());
+  window.SID.showSpaces = showSpaces;
 
   // ---------- Data + map layers ----------
-  const bizLayer = L.layerGroup().addTo(map), vacLayer = L.layerGroup().addTo(map);
+  // Businesses cluster into numbered bubbles when zoomed out and split apart as you zoom in.
+  const bizLayer = (L.markerClusterGroup ? L.markerClusterGroup({ maxClusterRadius: 38, disableClusteringAtZoom: 18, showCoverageOnHover: false, spiderfyOnMaxZoom: false,
+    iconCreateFunction: (c) => L.divIcon({ className: "", iconSize: [34, 34], html: `<div class="bclu">${c.getChildCount()}</div>` }) }) : L.layerGroup()).addTo(map);
+  const vacLayer = L.layerGroup().addTo(map);
+  let wasBig = map.getZoom() >= BIGZ;
+  map.on("zoomend", () => { const big = map.getZoom() >= BIGZ; if (big === wasBig) return; wasBig = big;
+    places.forEach((p) => { if (p.kind === "vacancy" && p._m) p._m.setIcon(vacIcon(p)); }); });
   addChip("Businesses", "#c2410c", bizLayer);
   addChip("Spaces for lease", "#ffcf33", vacLayer);
   let places = [], cat = "", q = "", needs = [];
@@ -209,11 +221,16 @@ function init({ map, addChip, esc, nearestAddress }) {
     spaceBtn.textContent = `Spaces for lease (${nLive})`;
     banner.innerHTML = `<span>${nLive} commercial space${nLive === 1 ? "" : "s"} available. Open your business in McGinley Square</span><b>See spaces →</b>`;
     banner.style.display = nLive ? "flex" : "none";
-    if (location.hash === "#spaces" && !spaces.dataset.auto) { spaces.dataset.auto = "1"; showSpaces(); }
+    if (location.hash === "#spaces" && !spaces.dataset.auto) { spaces.dataset.auto = "1"; setTimeout(() => (window.SID.setMode ? window.SID.setMode("lease") : showSpaces()), 600); }
     if (shop.classList.contains("open")) renderBiz();
     if (spaces.classList.contains("open")) renderVac();
   }
-  const goTo = (p) => { closeAll(); map.setView([p.lat, p.lng], 19); setTimeout(() => p._m && p._m.openPopup(), 300); };
+  const goTo = (p) => {
+    closeAll();
+    const layer = p.kind === "business" ? bizLayer : vacLayer;
+    if (!map.hasLayer(layer)) document.querySelectorAll("#bar .chip").forEach((c) => { if (c.textContent.trim().startsWith(p.kind === "business" ? "Businesses" : "Spaces for lease")) c.click(); });
+    map.setView([p.lat, p.lng], 19); setTimeout(() => p._m && p._m.openPopup(), 400);
+  };
 
   function renderBiz() {
     const ql = q.toLowerCase();
