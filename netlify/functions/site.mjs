@@ -488,22 +488,26 @@ function notFound(url, path) {
 // ---------- History ----------
 // Photos come from Wikimedia Commons at view time. The browser asks Commons for each file's real
 // author and license and prints them under the photo; a slot with no free match removes itself.
+// Tichnor Brothers linen postcards (ca. 1930-1945), Boston Public Library via Digital Commonwealth.
+// "No known restrictions on use." Served straight from BPL's IIIF image server.
+const BPL = (img, item, h, cap) => ({ src: `https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:${img}/full/1200,/0/default.jpg`, w: 1200, h, cap,
+  cred: "Tichnor Bros. postcard, ca. 1930-1945. Boston Public Library, no known restrictions.", href: `https://ark.digitalcommonwealth.org/ark:/50959/${item}` });
 const ERAS = [
   { y: "Before 1660", t: "Lenape land", p: [
     "Long before streets, this ridge between the Hudson and the Hackensack was used by the Lenni Lenape. The high ground that would become Bergen Avenue sat above marsh on both sides, which is exactly why the Dutch later chose it." ] },
-  { y: "1660", t: "Bergen: the first town in New Jersey", ph: { q: ["Bergen Square Jersey City", "Bergen Square"], need: ["bergen"], cap: "Bergen Square, the original village green, a few blocks north of McGinley Square." }, p: [
+  { y: "1660", t: "Bergen: the first town in New Jersey", ph: BPL("d791sm50v", "d791sm493", 768, "Bergen Square with the Peter Stuyvesant statue, the old village green a few blocks north of McGinley Square."), p: [
     "With Director-General Peter Stuyvesant's permission, Dutch settlers laid out a fortified village on the ridge: a palisade of sharpened stakes roughly 800 feet on a side, with a gate in each wall. That village, Bergen, is counted as the first permanent European settlement in what became New Jersey.",
     "On September 5, 1661 it got its own court, making it the state's oldest municipality. You can still trace the old palisade in today's street grid around Bergen Square: Tuers Avenue, Newkirk Street, Van Reypen Street and Vroom Street follow its lines." ] },
   { y: "1681", t: "Old Bergen Church", ph: { q: ["Old Bergen Church Jersey City", "Old Bergen Reformed Church"], need: ["bergen", "church"], cap: "Old Bergen Church on Bergen Avenue. The current building dates to 1841." }, p: [
     "The Dutch Reformed congregation of Bergen built its first church around 1681. It is the oldest continuous congregation in Jersey City and in New Jersey. The third building, put up in 1841, still stands on Bergen Avenue at Highland Avenue, a short walk south of the square." ] },
-  { y: "1893", t: "The Fourth Regiment Armory", ph: { q: ["Fourth Regiment Armory Jersey City", "4th Regiment Armory Jersey City"], need: ["armory"], cap: "The Fourth Regiment Armory at Bergen Avenue and Mercer Street." }, p: [
+  { y: "1893", t: "The Fourth Regiment Armory", ph: { f: "Fourth Regiment Armory, Jersey City, N.J.jpg", cap: "The Fourth Regiment Armory at Bergen Avenue and Mercer Street, 1908." }, p: [
     "The Tuers family farm near Bergen Avenue and Montgomery Street gave way to a castle. The Fourth Regiment Armory, a fortress-style Romanesque building for the New Jersey National Guard, went up on the corner of Bergen Avenue and Mercer Street.",
     "Fire gutted it in 1927. Its entrance arch was saved and moved to Pershing Field in the Heights, where it still stands. Hudson Catholic Regional High School sits on the old armory site today." ] },
   { y: "1890s", t: "Horsecars up Bergen Hill", ph: { f: "Jersey City and Bergen horse drawn tram in Electric Railway Gazette (1895) (14574666959).jpg", cap: "A Jersey City & Bergen Railroad horsecar, drawn for the Electric Railway Gazette in 1895." }, p: [
     "Before electric trolleys, streetcars here were pulled by horses. The Jersey City & Bergen Railroad's cars connected downtown with Bergen, the old village on top of the ridge. Electric trolleys took over in the 1890s." ] },
   { y: "1894", t: "Borden's Condensed Milk Factory", p: [
     "The brick factory at 641 Montgomery Street was built for Borden's condensed milk. More than 130 years later it's still working: today it houses Café Alyce, The Wanderer and One World Pizza." ] },
-  { y: "1912", t: "St. Aedan's and Father McGinley", ph: { src: "/history/st-aedans-church-postcard.jpg", w: 476, h: 300, cap: "St. Aedan's Church on a linen-era postcard, probably 1930s to 1940s.", cred: "Postcard published without a copyright notice; public domain in the US." }, p: [
+  { y: "1912", t: "St. Aedan's and Father McGinley", ph: BPL("d791sm32x", "d791sm31n", 759, "St. Aedan's Church at Bergen Avenue and Montgomery Street."), p: [
     "Father Roger A. McGinley, born in New York in 1871, founded St. Aedan's parish in 1912 to serve the fast-growing, heavily Irish neighborhood. He led it for 24 years, until his death in 1936, and drove the building of the massive Romanesque church that anchors the corner of Bergen and Montgomery.",
     "The parish is now run by the Jesuits as the Saint Peter's University Church." ] },
   { y: "1910s", t: "The trolley shelter", ph: { src: "/history/mcginley-square-trolley-shelter-early-1900s.jpg", w: 590, h: 327, cap: "The tile-roofed trolley shelter in the middle of the square, early 1900s.", cred: "Early postcard view, public domain in the US." }, p: [
@@ -514,12 +518,12 @@ const ERAS = [
     "The city's 2011 McGinley Square East plan puts Public Service's trolley storage and repair facilities at 700 and 711 Montgomery Street. Public Service switched its lines from trolleys to buses through the 1930s." ] },
   { y: "1924", t: "The YMCA on Bergen Avenue", p: [
     "Members of Grace Van Vorst Church, who had started the Jersey City YMCA back in the 1850s, built the Y's home on Bergen Avenue in 1924." ] },
-  { y: "1931", t: "Margaret Hague Maternity Hospital", ph: { q: ["Jersey City Medical Center", "Margaret Hague Maternity Hospital", "Beacon Jersey City"], need: ["medical|hague|beacon"], cap: "The Art Deco towers of the old Jersey City Medical Center, now The Beacon." }, p: [
+  { y: "1931", t: "Margaret Hague Maternity Hospital", ph: BPL("d791sm44q", "d791sm43f", 773, "The Art Deco towers of the Jersey City Medical Center, now The Beacon."), p: [
     "Mayor Frank Hague named his new ten-story Art Deco maternity hospital after his mother, Margaret. It opened on October 12, 1931, the first piece of what became the Jersey City Medical Center a few blocks east of the square.",
     "Hague wanted care for every Jersey City resident regardless of ability to pay, and he used federal New Deal money to build it out. President Franklin D. Roosevelt helped dedicate the complex in 1936. By 1941 it had ten buildings and about two million square feet, much of it designed by architect John T. Rowland.",
     "Its main job was to bring down Hudson County's infant death rate, which peaked in 1923 at 212 deaths per 1,000 births. The numbers show it worked. In 1936 the hospital delivered 5,088 babies; of 6,096 mothers admitted, only 20 died, and infant mortality was 2.5 percent, both well below the national average. More than 350,000 babies were born there between 1931 and 1979.",
     "The complex was added to the National Register of Historic Places in 1985. After the hospital moved out, the towers were restored as The Beacon apartments, which reopened in 2016." ] },
-  { y: "1937", t: "The Jersey City Armory", ph: { f: "NJNG armory Summit Montgomery jeh.jpg", cap: "The Jersey City Armory, 678 Montgomery Street, from Summit Avenue." }, p: [
+  { y: "1937", t: "The Jersey City Armory", ph: BPL("6w924p80z", "6w924p796", 766, "The new National Guard Armory at 678 Montgomery Street, not long after it opened."), p: [
     "To replace the burned Fourth Regiment Armory, Hague landed Works Progress Administration money for a new one at 678 Montgomery Street. Designed by Kelly & Gruzen in the Beaux-Arts style and built from 1934 to 1936, it opened in 1937.",
     "Its 175,000-square-foot hall makes it the largest armory in New Jersey. It became one of the region's big arenas: boxing, including Sonny Liston and Muhammad Ali, plus basketball and track." ] },
   { y: "1938", t: "The Bergen Theatre, later the Pix", ph: { src: "/history/pix-theatre-courtesy-pass.jpg", w: 640, h: 480, cap: "A Pix Theatre courtesy pass. The ticket gives the address as Bergen Ave. at Montgomery St.", cred: "Printed ticket with no copyright notice; public domain in the US." }, p: [
@@ -566,7 +570,7 @@ const HIST_SOURCES = [
 ];
 
 function history(url) {
-  const fig = (ph) => !ph ? "" : ph.src ? `<figure class="hfig on"><div class="hph"><img src="${esc(ph.src)}" width="${ph.w}" height="${ph.h}" alt="${esc(ph.cap)}" loading="lazy"></div><figcaption>${esc(ph.cap)} <span class="cred">${esc(ph.cred)}</span></figcaption></figure>` : `<figure class="hfig" data-hfig ${ph.f ? `data-f="${esc(ph.f)}"` : `data-q="${esc(JSON.stringify(ph.q))}" data-need="${esc(JSON.stringify(ph.need))}"`}><div class="hph"></div><figcaption>${esc(ph.cap)}<span class="cred"></span></figcaption></figure>`;
+  const fig = (ph) => !ph ? "" : ph.src ? `<figure class="hfig on"><div class="hph"><img src="${esc(ph.src)}" width="${ph.w}" height="${ph.h}" alt="${esc(ph.cap)}" loading="lazy"></div><figcaption>${esc(ph.cap)} <span class="cred">${ph.href ? `<a href="${esc(ph.href)}" rel="noopener">${esc(ph.cred)}</a>` : esc(ph.cred)}</span></figcaption></figure>` : `<figure class="hfig" data-hfig ${ph.f ? `data-f="${esc(ph.f)}"` : `data-q="${esc(JSON.stringify(ph.q))}" data-need="${esc(JSON.stringify(ph.need))}"`}><div class="hph"></div><figcaption>${esc(ph.cap)}<span class="cred"></span></figcaption></figure>`;
   const body = `
 <section class="hhero"><div class="wrap">
   <p class="crumb"><a href="/">McGinley Square</a> / History</p>
@@ -824,12 +828,18 @@ function walkable(url, d) {
 .wcard{border:1px solid var(--line);border-radius:12px;padding:20px 22px;background:#fff}
 .wcard .mins{font:900 14px/1 Overpass,sans-serif;color:var(--brick);letter-spacing:.04em}.wcard h3{margin:8px 0 2px}.wcard .m{color:var(--grey);font-size:15px;margin-bottom:8px}.wcard p{margin:0;font-size:16px}
 .leaflet-tooltip.mt{background:var(--brick);color:#fff;border:0;font:800 12px Overpass,sans-serif;padding:3px 7px;box-shadow:none}.leaflet-tooltip.mt:before{display:none}
-@media(max-width:640px){.show{grid-template-columns:1fr}#walkmap{height:360px}}
+.then{background:var(--wash,#f6f2ea)}.thengrid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.thengrid figure{margin:0}.thengrid img{width:100%;height:auto;border-radius:6px;display:block;filter:sepia(.12)}.thengrid figcaption{font-size:14px;color:var(--grey);margin-top:8px}
+@media(max-width:640px){.show{grid-template-columns:1fr}#walkmap{height:360px}.thengrid{grid-template-columns:1fr}}
 </style>
 <section class="walkhero"><div class="wrap">
   <p class="where">McGinley Square, Jersey City</p>
   <h1>12 minutes to the Loew's.<br><span>12 minutes to the PATH.</span></h1>
   <p class="lede">McGinley Square is a 12-minute walk from Journal Square. The Loew's, the PATH and some of the best new restaurants in Jersey City are right there, and you don't have to live on top of the crowds.</p>
+</div></section>
+<section class="band then"><div class="wrap">
+  <div class="head"><h2>Same walk, 1940s</h2><p>Journal Square has been the night out for a century. Look for the tall yellow Loew's sign.</p></div>
+  <div class="thengrid"><figure><a href="https://ark.digitalcommonwealth.org/ark:/50959/6w924p753" rel="noopener"><img src="https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:6w924p76c/full/1200,/0/default.jpg" width="1200" height="760" alt="Journal Square and the Loew's Jersey Theatre sign, ca. 1930-1945." loading="lazy"></a><figcaption>Journal Square with the Loew's Jersey Theatre marquee, ca. 1930-1945.</figcaption></figure><figure><a href="https://ark.digitalcommonwealth.org/ark:/50959/d791sm514" rel="noopener"><img src="https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:d791sm52d/full/1200,/0/default.jpg" width="1200" height="763" alt="Traffic and buses on Journal Square, ca. 1930-1945." loading="lazy"></a><figcaption>Journal Square looking down Hudson Boulevard, ca. 1930-1945.</figcaption></figure></div>
+  <p class="src">Tichnor Bros. postcards, Boston Public Library, no known restrictions.</p>
 </div></section>
 <div id="walkmap" role="img" aria-label="Map of walking times from McGinley Square to the Loew's, the PATH and Journal Square restaurants"></div>
 <section class="band"><div class="wrap">
