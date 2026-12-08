@@ -149,7 +149,8 @@ function addChip(label, color, layer, icon) {
   };
   bar.appendChild(b);
   // Calm default: open on businesses + the district boundary (+ reports). Everything else is one tap away.
-  if (!/^(Businesses|Boundary|Sid Boundary)\b/i.test(label) && !/#staff/.test(location.hash)) {
+  // Everyone (staff too) opens on businesses + boundary. Lights, cans, planters, banners, parking etc. only when someone turns them on.
+  if (!/^(Businesses|Boundary|Sid Boundary)\b/i.test(label)) {
     b.setAttribute("aria-pressed", "false");
     const off = () => map.removeLayer(layer);
     off(); setTimeout(off, 0);
@@ -369,8 +370,8 @@ window.SID = { map, addChip, esc, nearestAddress, hideKml, kmlReady: kmlPromise,
 }
 </script>
 <script src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
-<script src="staff.js?v=20261207a"></script>
-<script src="places.js?v=20261207a"></script>
-<script src="parking.js?v=20261207a"></script>
+<script src="staff.js?v=20261207b"></script>
+<script src="places.js?v=20261207b"></script>
+<script src="parking.js?v=20261207b"></script>
 </body>
 </html>

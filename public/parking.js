@@ -14,7 +14,7 @@ function init({ map, addChip, esc }) {
 
   const group = L.layerGroup();
   const AREA = { s: 40.7203, n: 40.7322, w: -74.0768, e: -74.0598 };
-  const C = { free: "#16a34a", pay: "#2563eb", limit: "#d97706", no: "#d9534f", unk: "#8a94a6" };
+  const C = { free: "#2e9e5b", pay: "#3b6fd8", limit: "#d98a2b", no: "#d9534f", unk: "#8a94a6" };
   const WORD = { free: "Park free", pay: "Pay the meter (2 hr max)", limit: "2-hour limit", no: "No parking for visitors", unk: "Not verified yet: check signs" };
   const TIMES = [["now", "Right now"], ["wkn", "Weeknight 7pm"], ["wkd", "Weekday noon"], ["sat", "Saturday"], ["sun", "Sunday"]];
   let when = "now";
@@ -234,7 +234,7 @@ function init({ map, addChip, esc }) {
   function restyle() {
     const t = at();
     // Where you CAN park gets the bold line. No-parking is thinner; unverified is a faint dash.
-    sides.forEach(sd => { const st = status(sd, t); sd.layer.setStyle({ color: C[st], dashArray: st === "unk" ? "3 7" : null, weight: st === "unk" ? 2.5 : st === "no" ? 3 : 5, opacity: st === "unk" ? .55 : st === "no" ? .75 : .95 }); });
+    sides.forEach(sd => { const st = status(sd, t); sd.layer.setStyle({ color: C[st], dashArray: st === "unk" ? "3 7" : null, weight: st === "unk" ? 2 : 3, opacity: st === "unk" ? .45 : st === "no" ? .55 : .6 }); });
     if (panelEl) panelEl.querySelectorAll("button[data-w]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.w === when)));
   }
 
