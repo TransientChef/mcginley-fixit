@@ -40,6 +40,10 @@ export const DATED = [
     blurb: "Smith and Myers of Shinedown, Ice Nine Kills and The Warning, acoustic." },
   { id: "loews-tomlin", short: "Chris Tomlin", date: "2026-12-10", start: "17:30", end: "", title: "Chris Tomlin", venue: "Loew's Jersey Theatre", address: "54 Journal Square", kind: "show", walk: true,
     blurb: "Live at the Loew's, a 12-minute walk." },
+  { id: "loews-handler", short: "Chelsea Handler", date: "2026-12-12", start: "19:00", end: "", title: "Chelsea Handler", venue: "Loew's Jersey Theatre", address: "54 Journal Square", kind: "show", walk: true,
+    blurb: "Stand-up at the Loew's, a 12-minute walk. Dinner at Café Alyce before, late-night happy hour at The Wanderer after." },
+  { id: "loews-dunham", short: "Jeff Dunham", date: "2027-01-09", start: "15:00", end: "", title: "Jeff Dunham", venue: "Loew's Jersey Theatre", address: "54 Journal Square", kind: "show", walk: true,
+    blurb: "Afternoon show at the Loew's, doors at 2pm. Out by early evening: walk back for dinner at Café Alyce and drinks at The Wanderer." },
   { id: "loews-nutcracker", short: "Nutcracker", date: "2026-12-19", start: "11:00", end: "", title: "Nimbus Dance: The Nutcracker", venue: "Loew's Jersey Theatre", address: "54 Journal Square", kind: "show", walk: true,
     blurb: "Jersey City's own Nimbus Dance company performs The Nutcracker." },
 

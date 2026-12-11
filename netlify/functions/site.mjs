@@ -4,6 +4,7 @@ import NIGHT from "../seed/nightmap.json";
 import { linksOnce } from "../lib/links.mjs";
 import { fixupsOnce } from "../lib/fixups.mjs";
 import { RECURRING, DATED, KINDS, VENUE_SITES } from "../lib/events-data.mjs";
+import { readLoews, mergeLoews } from "../lib/loews.mjs";
 
 // Server-rendered public site: real HTML for people and for search engines, built from live data.
 // Pages: /  /events  /living-here  /12-minutes  /directory  /business/:slug  /open-a-business  /space/:slug  /sitemap.xml  /robots.txt
@@ -677,7 +678,8 @@ async function loadEvents() {
   let sub = [];
   try { const st = getStore("events"); const { blobs } = await st.list();
     sub = (await Promise.all(blobs.map((b) => st.get(b.key, { type: "json" })))).filter((e) => e && e.status === "approved"); } catch {}
-  return [...DATED, ...sub.map(({ contact, ...e }) => e)];
+  const loews = mergeLoews(DATED, await readLoews());
+  return [...DATED, ...loews, ...sub.map(({ contact, ...e }) => e)];
 }
 function eventsOn(day, dated) {
   const w = dow(day);
