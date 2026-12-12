@@ -5,6 +5,7 @@ import { linksOnce } from "../lib/links.mjs";
 import { fixupsOnce } from "../lib/fixups.mjs";
 import { RECURRING, DATED, KINDS, VENUE_SITES } from "../lib/events-data.mjs";
 import { readLoews, mergeLoews } from "../lib/loews.mjs";
+import { PROJECTS, CHECKED } from "../lib/projects-data.mjs";
 
 // Server-rendered public site: real HTML for people and for search engines, built from live data.
 // Pages: /  /events  /living-here  /12-minutes  /directory  /business/:slug  /open-a-business  /space/:slug  /sitemap.xml  /robots.txt
@@ -117,7 +118,7 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(
 <footer class="foot"><div class="wrap">
   <p class="fbrand">McGinley Square, Jersey City, New Jersey</p>
   <p>An independent neighborhood guide, built and run by people who live and work here. Not affiliated with the McGinley Square Special Improvement District or the City of Jersey City.</p>
-  <p class="fl"><a href="/directory">Eat &amp; shop</a><a href="/events">Events</a><a href="/living-here">Living here</a><a href="/12-minutes">12 minutes to Journal Square</a><a href="/history">History</a><a href="/open-a-business">Open a business</a><a href="/map">Map</a><a href="/map">Report a problem</a></p>
+  <p class="fl"><a href="/directory">Eat &amp; shop</a><a href="/events">Events</a><a href="/living-here">Living here</a><a href="/12-minutes">12 minutes to Journal Square</a><a href="/whats-being-built">What's being built</a><a href="/history">History</a><a href="/open-a-business">Open a business</a><a href="/map">Map</a><a href="/map">Report a problem</a></p>
   <p class="fine">Some business listings come from OpenStreetMap contributors (ODbL). Own a business here? <a href="/map">Add or fix your listing on the map</a>.</p>
 </div></footer>
 </body></html>`;
@@ -875,6 +876,66 @@ m.fitBounds(pts,{padding:[40,40]});})();</script>`;
       itemListElement: WALK.map((w, i) => ({ "@type": "ListItem", position: i + 1, item: { "@type": w.type, name: w.name, address: w.addr + ", Jersey City, NJ", ...(w.cuisine ? { servesCuisine: w.cuisine } : {}) } })) } });
 }
 
+// ---------- What's being built ----------
+// Pins: project lat/lng, else a matching business or space record, else Nominatim (cached in the "geo" store, max 3 lookups per render).
+async function projectPins(d) {
+  const st = getStore("geo"); let looked = 0; const out = {};
+  for (const p of PROJECTS) {
+    if (p.lat) { out[p.id] = [p.lat, p.lng]; continue; }
+    const f = fold(p.address), hit = [...d.businesses, ...d.spaces].find((b) => b.lat && (fold(b.name || "") === f || fold(b.address || "").startsWith(f)));
+    if (hit) { out[p.id] = [hit.lat, hit.lng]; continue; }
+    const key = "proj-" + p.id;
+    try { const c = await st.get(key, { type: "json" }); if (c) { out[p.id] = c; continue; } } catch {}
+    if (looked >= 3) continue;
+    if (looked) await new Promise((r) => setTimeout(r, 1100));
+    looked++;
+    try {
+      const r = await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=" + encodeURIComponent((p.geoq || p.address + ", Jersey City, NJ")),
+        { headers: { "User-Agent": "McGinley Square neighborhood site (mcginleysq.com)" }, signal: AbortSignal.timeout(4000) });
+      const g = (await r.json())[0];
+      if (g) { out[p.id] = [+g.lat, +g.lon]; await st.setJSON(key, out[p.id]); }
+    } catch {}
+  }
+  return out;
+}
+const PSTAT = { open: ["Open", "#0d6b3f"], construction: ["Under construction", "#c2410c"], approved: ["Approved", "#8a2b1d"], city: ["City project", "#0369a1"] };
+function building(url, d, pins) {
+  const fmt = (s) => { const [y, m, dd] = s.split("-").map(Number); return new Date(Date.UTC(y, m - 1, dd)).toLocaleDateString("en-US", { timeZone: "UTC", month: "long", day: "numeric", year: "numeric" }); };
+  const order = ["construction", "approved", "city", "open"];
+  const list = [...PROJECTS].sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status));
+  const body = `<style>
+.bhero{background:#062a1c;color:#fff}.bhero .wrap{padding-block:clamp(56px,9vw,110px) clamp(36px,5vw,56px)}.bhero h1{color:#fff;font-size:clamp(40px,6.6vw,92px);line-height:.92;letter-spacing:-.03em}.bhero .lede{color:#c9d8cf;margin-top:22px;max-width:52ch}
+#bmap{height:440px;border-bottom:1px solid var(--line)}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
+.pcard{border:1px solid var(--line);border-radius:12px;padding:20px 22px;background:#fff}.pcard h3{margin:10px 0 2px}.pcard .m{color:var(--grey);font-size:15px;margin-bottom:8px}.pcard p{margin:0 0 10px;font-size:16px}
+.ptag{display:inline-block;font:800 12px/1 Overpass,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#fff;padding:6px 8px 4px;border-radius:4px}
+.psrc{font-size:14px;color:var(--grey)}.psrc a{color:var(--grey)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin:0 0 18px;font-size:15px}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
+</style>
+<section class="bhero"><div class="wrap">
+  <p class="where">McGinley Square, Jersey City</p>
+  <h1>What's being built in McGinley Square</h1>
+  <p class="lede">New buildings, restorations and city projects in and around the square: what each one is, where it stands, and where the information came from. Last checked ${esc(fmt(CHECKED))}.</p>
+</div></section>
+<div id="bmap" role="img" aria-label="Map of development projects in McGinley Square"></div>
+<section class="band"><div class="wrap">
+  <div class="legend">${Object.values(PSTAT).map(([l, c]) => `<span><i style="background:${c}"></i>${l}</span>`).join("")}</div>
+  <div class="plist">${list.map((p) => { const [l, c] = PSTAT[p.status]; return `<article class="pcard" id="${esc(p.id)}"><span class="ptag" style="background:${c}">${l}</span><h3>${esc(p.name)}</h3><div class="m">${esc(p.address === p.name ? "" : p.address)}${p.address === p.name ? "" : " · "}${esc(p.statusText)}</div><p>${esc(p.what)}</p><div class="psrc">Source: ${p.sources.map(([t, h]) => `<a href="${esc(h)}" rel="noopener">${esc(t)}</a>`).join(", ")}</div></article>`; }).join("")}</div>
+  <p style="margin-top:26px">Know about a project we're missing, or see work start on a site? <a href="/map">Tell us on the map</a>. Big plans that never got built, like the 2014 Saint Peter's tower, are on the <a href="/history">history page</a>.</p>
+</div></section>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>(function(){var P=${JSON.stringify(list.filter((p) => pins[p.id]).map((p) => ({ id: p.id, n: p.name, s: p.statusText, c: PSTAT[p.status][1], ll: pins[p.id] }))).replace(/</g, "\\u003c")},H=${JSON.stringify(WALK_HOME)};
+var m=L.map("bmap",{scrollWheelZoom:false});L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap contributors"}).addTo(m);
+var pts=[[H.lat,H.lng]];L.circleMarker([H.lat,H.lng],{radius:7,color:"#1b1d1f",weight:2,fillColor:"#ffcd2e",fillOpacity:1}).addTo(m).bindTooltip("McGinley Square");
+P.forEach(function(p){L.circleMarker(p.ll,{radius:10,color:"#fff",weight:2,fillColor:p.c,fillOpacity:1}).addTo(m).bindPopup("<b><a href='#"+p.id+"'>"+p.n+"</a></b><br>"+p.s);pts.push(p.ll);});
+m.fitBounds(pts,{padding:[40,40],maxZoom:16});})();</script>`;
+  return page({ url, path: "/whats-being-built", title: "McGinley Square development: what's being built in 2026 | Jersey City",
+    description: "Every new building, restoration and city project in McGinley Square, Jersey City: 829 Bergen Ave, 712 Bergen Ave, 250 Fairmount Ave, Orchard at 55 Orchard St, the 128 Glenwood garden and more, with status and sources.",
+    body, jsonld: { "@context": "https://schema.org", "@type": "ItemList", name: "Development projects in McGinley Square, Jersey City",
+      itemListElement: list.map((p, i) => ({ "@type": "ListItem", position: i + 1, item: { "@type": "Place", name: p.name, description: p.what, address: p.address + ", Jersey City, NJ", ...(pins[p.id] ? { geo: { "@type": "GeoCoordinates", latitude: pins[p.id][0], longitude: pins[p.id][1] } } : {}) } })) } });
+}
+
 const html = (s, status = 200) => new Response(s, { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=0, must-revalidate", "netlify-cdn-cache-control": "public, max-age=600, stale-while-revalidate=3600" } });
 
 export default async (req, context) => {
@@ -884,7 +945,7 @@ export default async (req, context) => {
   if (path === "/robots.txt") return new Response(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: ${url}/sitemap.xml\n`, { headers: { "content-type": "text/plain" } });
   const d = await loadData();
   if (path === "/sitemap.xml") {
-    const urls = ["/", "/events", "/living-here", "/12-minutes", "/directory", "/history", "/open-a-business", ...CAT_PAGES.filter((x) => d.businesses.some((b) => b.category === x.cat)).map((x) => "/" + x.path), "/map", ...d.businesses.map((b) => "/business/" + b.slug), ...d.spaces.map((s) => "/space/" + s.slug)];
+    const urls = ["/", "/events", "/living-here", "/12-minutes", "/whats-being-built", "/directory", "/history", "/open-a-business", ...CAT_PAGES.filter((x) => d.businesses.some((b) => b.category === x.cat)).map((x) => "/" + x.path), "/map", ...d.businesses.map((b) => "/business/" + b.slug), ...d.spaces.map((s) => "/space/" + s.slug)];
     return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((p) => `<url><loc>${esc(url + p)}</loc></url>`).join("")}</urlset>`,
       { headers: { "content-type": "application/xml", "netlify-cdn-cache-control": "public, max-age=3600" } });
   }
@@ -894,6 +955,7 @@ export default async (req, context) => {
   if (path === "/history") return html(history(url));
   if (path === "/living-here") return html(living(url, d));
   if (path === "/12-minutes") return html(walkable(url, d));
+  if (path === "/whats-being-built") return html(building(url, d, await projectPins(d)));
   if (path === "/open-a-business") return html(openBusiness(url, d));
   const cp = CAT_PAGES.find((x) => "/" + x.path === path);
   if (cp) return html(categoryPage(url, d, cp));
@@ -902,5 +964,5 @@ export default async (req, context) => {
   return html(notFound(url, path), 404);
 };
 
-export const config = { path: ["/", "/events", "/living-here", "/12-minutes", "/directory", "/history", "/business/:slug", "/open-a-business", "/space/:slug", "/sitemap.xml", "/robots.txt",
+export const config = { path: ["/", "/events", "/living-here", "/12-minutes", "/whats-being-built", "/directory", "/history", "/business/:slug", "/open-a-business", "/space/:slug", "/sitemap.xml", "/robots.txt",
   "/restaurants", "/bars", "/coffee-and-bakeries", "/grocery-stores", "/shopping", "/barbers-and-salons", "/gyms", "/services", "/schools-and-community"] };
