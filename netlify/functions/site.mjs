@@ -1018,7 +1018,7 @@ function photoSpots(url, d) {
 <section class="phero"><div class="wrap">
   <p class="where">McGinley Square, Jersey City</p>
   <h1>Photo spots in McGinley Square</h1>
-  <p class="lede">Where to get the shot: murals, the plaza, the skyline down Montgomery at sunset and a 130-year-old brick factory. Post yours with #McGinleySquare.</p>
+  <p class="lede">Where to get the shot: the Paws mural, the plaza and the skyline down Montgomery at sunset from a 130-year-old brick factory. Post yours with #McGinleySquare.</p>
 </div></section>
 <div id="smap" role="img" aria-label="Map of photo spots in McGinley Square"></div>
 <section class="band"><div class="wrap">
@@ -1031,8 +1031,8 @@ function photoSpots(url, d) {
 var m=L.map("smap",{scrollWheelZoom:false});L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap contributors"}).addTo(m);
 var pts=[];P.forEach(function(p){L.circleMarker(p.ll,{radius:10,color:"#fff",weight:2,fillColor:"#e1306c",fillOpacity:1}).addTo(m).bindPopup("<b><a href='#"+p.id+"'>"+p.n+"</a></b><br>Best: "+p.b);pts.push(p.ll);});
 if(pts.length)m.fitBounds(pts,{padding:[40,40],maxZoom:17});})();</script>`;
-  return page({ url, path: "/photo-spots", title: "Instagram spots in McGinley Square, Jersey City: murals, sunset views and the plaza",
-    description: "The best photo spots in McGinley Square, Jersey City: the plaza tree, the Paws mural, the flower mural, the skyline down Montgomery St at sunset and the 1894 Borden's factory. When to go and where to stand.",
+  return page({ url, path: "/photo-spots", title: "Instagram spots in McGinley Square, Jersey City: the Paws mural, sunset views and the plaza",
+    description: "The best photo spots in McGinley Square, Jersey City: the plaza tree, the Paws mural and the skyline down Montgomery St at sunset from the 1894 Borden's factory. When to go and where to stand.",
     body, jsonld: { "@context": "https://schema.org", "@type": "ItemList", name: "Photo spots in McGinley Square, Jersey City",
       itemListElement: list.map((s, i) => ({ "@type": "ListItem", position: i + 1, item: { "@type": "TouristAttraction", name: s.name, description: s.tip, geo: { "@type": "GeoCoordinates", latitude: s.lat, longitude: s.lng } } })) } });
 }
