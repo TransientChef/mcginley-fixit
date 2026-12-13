@@ -6,9 +6,10 @@ import { fixupsOnce } from "../lib/fixups.mjs";
 import { RECURRING, DATED, KINDS, VENUE_SITES } from "../lib/events-data.mjs";
 import { readLoews, mergeLoews } from "../lib/loews.mjs";
 import { PROJECTS, CHECKED } from "../lib/projects-data.mjs";
+import PHOTO_SPOTS from "../../public/data/photo-spots.json";
 
 // Server-rendered public site: real HTML for people and for search engines, built from live data.
-// Pages: /  /events  /living-here  /12-minutes  /directory  /business/:slug  /open-a-business  /space/:slug  /sitemap.xml  /robots.txt
+// Pages: /  /events  /living-here  /12-minutes  /photo-spots  /directory  /business/:slug  /open-a-business  /space/:slug  /sitemap.xml  /robots.txt
 
 const CAT_ORDER = ["Food", "Café & bakery", "Bar & nightlife", "Grocery & market", "Shopping", "Health & beauty", "Fitness", "Services", "Community", "Other"];
 const CAT_COLOR = { "Food": "#c2410c", "Café & bakery": "#92400e", "Bar & nightlife": "#6d28d9", "Shopping": "#be185d", "Grocery & market": "#15803d", "Services": "#0369a1", "Health & beauty": "#db2777", "Fitness": "#0f766e", "Community": "#4d7c0f", "Other": "#475569" };
@@ -120,7 +121,7 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(
 <footer class="foot"><div class="wrap">
   <p class="fbrand">McGinley Square, Jersey City, New Jersey</p>
   <p>An independent neighborhood guide, built and run by people who live and work here. Not affiliated with the McGinley Square Special Improvement District or the City of Jersey City.</p>
-  <p class="fl"><a href="/directory">Eat &amp; shop</a><a href="/events">Events</a><a href="/living-here">Living here</a><a href="/12-minutes">12 minutes to Journal Square</a><a href="/whats-being-built">What's being built</a><a href="/history">History</a><a href="/open-a-business">Open a business</a><a href="/map">Map</a><a href="/map">Report a problem</a></p>
+  <p class="fl"><a href="/directory">Eat &amp; shop</a><a href="/events">Events</a><a href="/living-here">Living here</a><a href="/12-minutes">12 minutes to Journal Square</a><a href="/whats-being-built">What's being built</a><a href="/photo-spots">Photo spots</a><a href="/history">History</a><a href="/open-a-business">Open a business</a><a href="/map">Map</a><a href="/map">Report a problem</a></p>
   <p class="fine">Some business listings come from OpenStreetMap contributors (ODbL). Own a business here? <a href="/map">Add or fix your listing on the map</a>.</p>
 </div></footer>
 </body></html>`;
@@ -1000,6 +1001,42 @@ m.fitBounds(pts,{padding:[40,40],maxZoom:16});})();</script>`;
       itemListElement: list.map((p, i) => ({ "@type": "ListItem", position: i + 1, item: { "@type": "Place", name: p.name, description: p.what, address: p.address + ", Jersey City, NJ", ...(pins[p.id] ? { geo: { "@type": "GeoCoordinates", latitude: pins[p.id][0], longitude: pins[p.id][1] } } : {}) } })) } });
 }
 
+// ---------- Photo spots ----------
+function photoSpots(url, d) {
+  const today = new Date().toISOString().slice(0, 10), fold = (t) => String(t || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const list = PHOTO_SPOTS.filter((s) => !s.until || s.until >= today).map((s) => {
+    const hit = s.at && d.businesses.find((b) => b.lat && fold(b.name).startsWith(fold(s.at)));
+    return hit ? { ...s, lat: hit.lat, lng: hit.lng } : s;
+  });
+  const body = `<style>
+.phero{background:#2a0614;color:#fff}.phero .wrap{padding-block:clamp(56px,9vw,110px) clamp(36px,5vw,56px)}.phero h1{color:#fff;font-size:clamp(40px,6.6vw,92px);line-height:.92;letter-spacing:-.03em}.phero .lede{color:#f2cfdc;margin-top:22px;max-width:52ch}
+#smap{height:420px;border-bottom:1px solid var(--line)}
+.slist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
+.scard{border:1px solid var(--line);border-radius:12px;padding:20px 22px;background:#fff}.scard h3{margin:8px 0 2px}.scard .m{color:var(--grey);font-size:15px;margin-bottom:8px}.scard p{margin:0 0 10px;font-size:16px}
+.stag{display:inline-block;font:800 12px/1 Overpass,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#e1306c;padding:6px 8px 4px;border-radius:4px}
+</style>
+<section class="phero"><div class="wrap">
+  <p class="where">McGinley Square, Jersey City</p>
+  <h1>Photo spots in McGinley Square</h1>
+  <p class="lede">Where to get the shot: murals, the plaza, the skyline down Montgomery at sunset and a 130-year-old brick factory. Post yours with #McGinleySquare.</p>
+</div></section>
+<div id="smap" role="img" aria-label="Map of photo spots in McGinley Square"></div>
+<section class="band"><div class="wrap">
+  <div class="slist">${list.map((s) => `<article class="scard" id="${esc(s.id)}">${s.season ? `<span class="stag">${esc(s.season)}</span>` : ""}<h3>${esc(s.name)}</h3><div class="m">${esc(s.where || "")} · Best: ${esc(s.best || "")}</div><p>${esc(s.tip || "")}</p><a href="https://www.google.com/maps/dir/?api=1&amp;destination=${s.lat},${s.lng}&amp;travelmode=walking" rel="noopener" target="_blank">Walk here</a></article>`).join("")}</div>
+  <p style="margin-top:26px">Know a spot we're missing? <a href="/map">Drop a pin on the map</a>. Hungry after? <a href="/directory">Eat &amp; shop in McGinley</a>.</p>
+</div></section>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>(function(){var P=${JSON.stringify(list.map((s) => ({ id: s.id, n: s.name, b: s.best, ll: [s.lat, s.lng] }))).replace(/</g, "\\u003c")};
+var m=L.map("smap",{scrollWheelZoom:false});L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap contributors"}).addTo(m);
+var pts=[];P.forEach(function(p){L.circleMarker(p.ll,{radius:10,color:"#fff",weight:2,fillColor:"#e1306c",fillOpacity:1}).addTo(m).bindPopup("<b><a href='#"+p.id+"'>"+p.n+"</a></b><br>Best: "+p.b);pts.push(p.ll);});
+if(pts.length)m.fitBounds(pts,{padding:[40,40],maxZoom:17});})();</script>`;
+  return page({ url, path: "/photo-spots", title: "Instagram spots in McGinley Square, Jersey City: murals, sunset views and the plaza",
+    description: "The best photo spots in McGinley Square, Jersey City: the plaza tree, the Paws mural, the flower mural, the skyline down Montgomery St at sunset and the 1894 Borden's factory. When to go and where to stand.",
+    body, jsonld: { "@context": "https://schema.org", "@type": "ItemList", name: "Photo spots in McGinley Square, Jersey City",
+      itemListElement: list.map((s, i) => ({ "@type": "ListItem", position: i + 1, item: { "@type": "TouristAttraction", name: s.name, description: s.tip, geo: { "@type": "GeoCoordinates", latitude: s.lat, longitude: s.lng } } })) } });
+}
+
 const html = (s, status = 200) => new Response(s, { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=0, must-revalidate", "netlify-cdn-cache-control": "public, max-age=600, stale-while-revalidate=3600" } });
 
 export default async (req, context) => {
@@ -1009,7 +1046,7 @@ export default async (req, context) => {
   if (path === "/robots.txt") return new Response(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: ${url}/sitemap.xml\n`, { headers: { "content-type": "text/plain" } });
   const d = await loadData();
   if (path === "/sitemap.xml") {
-    const urls = ["/", "/events", "/living-here", "/12-minutes", "/whats-being-built", "/directory", "/history", "/open-a-business", "/open-a-business/money", ...CAT_PAGES.filter((x) => d.businesses.some((b) => b.category === x.cat)).map((x) => "/" + x.path), "/map", ...d.businesses.map((b) => "/business/" + b.slug), ...d.spaces.map((s) => "/space/" + s.slug)];
+    const urls = ["/", "/events", "/living-here", "/12-minutes", "/whats-being-built", "/photo-spots", "/directory", "/history", "/open-a-business", "/open-a-business/money", ...CAT_PAGES.filter((x) => d.businesses.some((b) => b.category === x.cat)).map((x) => "/" + x.path), "/map", ...d.businesses.map((b) => "/business/" + b.slug), ...d.spaces.map((s) => "/space/" + s.slug)];
     return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((p) => `<url><loc>${esc(url + p)}</loc></url>`).join("")}</urlset>`,
       { headers: { "content-type": "application/xml", "netlify-cdn-cache-control": "public, max-age=3600" } });
   }
@@ -1020,6 +1057,7 @@ export default async (req, context) => {
   if (path === "/living-here") return html(living(url, d));
   if (path === "/12-minutes") return html(walkable(url, d));
   if (path === "/whats-being-built") return html(building(url, d, await projectPins(d)));
+  if (path === "/photo-spots") return html(photoSpots(url, d));
   if (path === "/open-a-business") return html(openBusiness(url, d));
   if (path === "/open-a-business/money") return html(moneyPage(url));
   const cp = CAT_PAGES.find((x) => "/" + x.path === path);
@@ -1029,5 +1067,5 @@ export default async (req, context) => {
   return html(notFound(url, path), 404);
 };
 
-export const config = { path: ["/", "/events", "/living-here", "/12-minutes", "/whats-being-built", "/directory", "/history", "/business/:slug", "/open-a-business", "/open-a-business/money", "/space/:slug", "/sitemap.xml", "/robots.txt",
+export const config = { path: ["/", "/events", "/living-here", "/12-minutes", "/whats-being-built", "/photo-spots", "/directory", "/history", "/business/:slug", "/open-a-business", "/open-a-business/money", "/space/:slug", "/sitemap.xml", "/robots.txt",
   "/restaurants", "/bars", "/coffee-and-bakeries", "/grocery-stores", "/shopping", "/barbers-and-salons", "/gyms", "/services", "/schools-and-community"] };

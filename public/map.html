@@ -150,7 +150,7 @@ function addChip(label, color, layer, icon) {
   bar.appendChild(b);
   // Calm default: open on businesses + the district boundary (+ reports). Everything else is one tap away.
   // Everyone (staff too) opens on businesses + boundary. Lights, cans, planters, banners, parking etc. only when someone turns them on.
-  if (!/^(Businesses|Boundary|Sid Boundary)\b/i.test(label)) {
+  if (!/^(Businesses|Boundary|Sid Boundary|Photo spots)\b/i.test(label)) {
     b.setAttribute("aria-pressed", "false");
     const off = () => map.removeLayer(layer);
     off(); setTimeout(off, 0);
@@ -352,9 +352,9 @@ const zcls = () => map.getContainer().classList.toggle("zlow", map.getZoom() < 1
 map.on("zoomend", zcls); zcls();
 
 // ---------- Modes: one tap sets the layers for what you came to do ----------
-const NOT_ASSET = /^(Businesses|Spaces for lease|Parking|Citi Bike|Bus stops)\b/;
+const NOT_ASSET = /^(Businesses|Spaces for lease|Parking|Citi Bike|Bus stops|Photo spots)\b/;
 const MODES = {
-  explore: (t) => /^(Businesses|Boundary)\b/.test(t),
+  explore: (t) => /^(Businesses|Boundary|Photo spots)\b/.test(t),
   park: (t) => /^(Parking|Boundary|Citi Bike|Bus stops)\b/.test(t),
   report: (t) => !NOT_ASSET.test(t),
   lease: (t) => /^(Spaces for lease|Boundary)\b/.test(t),
@@ -375,5 +375,6 @@ window.SID = { map, addChip, esc, nearestAddress, hideKml, kmlReady: kmlPromise,
 <script src="parking.js?v=20261207c"></script>
 <script src="overlay.js?v=20261223b"></script>
 <script src="zoning.js?v=20261224b"></script>
+<script src="photospots.js?v=20261212"></script>
 </body>
 </html>
