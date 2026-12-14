@@ -411,6 +411,12 @@ function categoryPage(url, d, cp) {
       itemListElement: list.map((b, i) => ({ "@type": "ListItem", position: i + 1, url: `${url}/business/${b.slug}`, name: b.name })) } });
 }
 
+// Search Console (Dec 2026): business pages rank 5-10 for their names but get no clicks. Searchers want hours, phone, directions; say so in the title.
+function bizTitle(b) {
+  const want = [b.hours && "hours", b.phone && "phone", "directions"].filter(Boolean);
+  const tail = want.length > 1 ? want.slice(0, -1).join(", ") + " & " + want.at(-1) : want[0];
+  return b.address ? `${b.name}, ${b.address}, Jersey City: ${tail}` : `${b.name}, McGinley Square, Jersey City: ${tail}`;
+}
 function business(url, d, b) {
   const site = httpsOnly(b.website);
   const ig = b.instagram ? `https://instagram.com/${encodeURIComponent(b.instagram)}` : "";
@@ -436,8 +442,8 @@ function business(url, d, b) {
   if (b.blurb) ld.description = b.blurb;
   if (httpsOnly(b.order)) ld.hasMenu = httpsOnly(b.order);
   const same = [site, ig].filter(Boolean); if (same.length) ld.sameAs = same;
-  return page({ url, path: `/business/${b.slug}`, title: b.address ? `${b.name}, ${b.address}, Jersey City NJ | McGinley Square` : `${b.name}, ${b.category} in McGinley Square, Jersey City`,
-    description: `${b.name}${b.address ? " at " + b.address : ""} in McGinley Square, Jersey City.${b.blurb ? " " + b.blurb : ""}${b.hours ? " Hours: " + b.hours + "." : ""}`.slice(0, 300), body, jsonld: ld });
+  return page({ url, path: `/business/${b.slug}`, title: bizTitle(b),
+    description: `${b.name}${b.address ? ", " + b.address : ""}, Jersey City.${b.hours ? " Hours: " + b.hours + "." : ""}${b.phone ? " Call " + b.phone + "." : ""} Directions and map in McGinley Square.${b.blurb ? " " + b.blurb : ""}`.slice(0, 300), body, jsonld: ld });
 }
 
 function openBusiness(url, d) {
