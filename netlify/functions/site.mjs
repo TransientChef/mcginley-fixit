@@ -867,7 +867,7 @@ function walkable(url, d) {
   <div class="head"><h2>Right here in McGinley</h2><p>McGinley Square has a Walk Score of 93, the second most walkable neighborhood in Jersey City.</p></div>
   <div class="wgrid">
     <article class="wcard"><div class="mins">IN MCGINLEY</div><h3>Eat</h3><p>${["Our Hero", "Venti", "Guac Time", "Jersey Banh Mi", "Marty's", "Jersey Pizza Shop"].map((n) => bl(n)).join(", ")} and more on the <a href="/restaurants">restaurant list</a>.</p></article>
-    <article class="wcard"><div class="mins">IN MCGINLEY</div><h3>Drink</h3><p>${["Astor Bar", "Wing Bar", "The Wanderer", "McGinley Square Pub"].map((n) => bl(n)).join(", ")}. Live jazz at ${bl("Moore's Lounge")}.</p></article>
+    <article class="wcard"><div class="mins">IN MCGINLEY</div><h3>Drink</h3><p>${["Astor Bar", "Wing Bar", "The Wanderer"].map((n) => bl(n)).join(", ")}. Live jazz at ${bl("Moore's Lounge")}.</p></article>
     <article class="wcard"><div class="mins">IN MCGINLEY</div><h3>Coffee</h3><p>${["Incontro Caffe", "Hidden Grounds", "Clo Coffee"].map((n) => bl(n)).join(", ")}.</p></article>
   </div>
   <p style="margin-top:26px"><a class="btn pri" href="/directory">Everything in McGinley</a> <a class="btn sec" href="/living-here">Living here: your questions answered</a></p>
