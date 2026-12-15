@@ -855,8 +855,8 @@ function walkable(url, d) {
 <div id="walkmap" role="img" aria-label="Map of walking times from McGinley Square to the Loew's, the PATH and Journal Square restaurants"></div>
 <section class="band"><div class="wrap">
   <div class="show">
-    <div><b>Before the show</b><p>Dinner at ${bl("Café Alyce")}, 641 Montgomery St. Steak-forward, 12 minutes from the theatre doors.</p></div>
-    <div><b>After the show</b><p>Cocktails at ${bl("The Wanderer")}, 53 Baldwin Ave. Order ${bl("One World Pizza")} from next door and eat it at the bar. Food &amp; Wine named it one of the 9 hottest new pizzerias in America.</p></div>
+    <div><b>Before the show</b><p>Dinner in McGinley, 12 minutes from the theatre doors: ${["Krewe", "ITA Italian Kitchen", "Trós", "Café Alyce", "La Brujeria", "Alex Sazón"].map((n) => bl(n)).join(", ")}. <a href="/restaurants">All restaurants</a></p></div>
+    <div><b>After the show</b><p>Walk back for a drink: ${["Astor Bar", "The Wanderer", "Wing Bar"].map((n) => bl(n)).join(", ")}, or live jazz at ${bl("Moore's Lounge")}.</p></div>
   </div>
 </div></section>
 <section class="band"><div class="wrap">
@@ -864,9 +864,11 @@ function walkable(url, d) {
   <div class="wgrid">${WALK.map((w) => `<article class="wcard"><div class="mins">${w.min} MIN WALK</div><h3>${w.url ? `<a href="${esc(w.url)}" rel="noopener">${esc(w.name)}</a>` : esc(w.name)}</h3><div class="m">${esc(w.addr)}</div><p>${esc(w.blurb)}</p></article>`).join("")}</div>
 </div></section>
 <section class="band"><div class="wrap">
-  <div class="head"><h2>Right here in McGinley</h2><p>McGinley Square has a neighborhood Walk Score of 93, the third most walkable in Jersey City.</p></div>
+  <div class="head"><h2>Right here in McGinley</h2><p>McGinley Square has a Walk Score of 93, the second most walkable neighborhood in Jersey City.</p></div>
   <div class="wgrid">
-    <article class="wcard"><div class="mins">IN MCGINLEY</div><h3>Café Alyce, The Wanderer, One World Pizza</h3><div class="m">641 Montgomery St and 49 to 53 Baldwin Ave</div><p>Brunch through dinner, cocktails and pizza in the 1894 Borden's Condensed Milk Factory building. One World Pizza has no dining room: eat it at The Wanderer.</p></article>
+    <article class="wcard"><div class="mins">IN MCGINLEY</div><h3>Eat</h3><p>${["Our Hero", "Venti", "Guac Time", "Jersey Banh Mi", "Marty's", "Jersey Pizza Shop"].map((n) => bl(n)).join(", ")} and more on the <a href="/restaurants">restaurant list</a>.</p></article>
+    <article class="wcard"><div class="mins">IN MCGINLEY</div><h3>Drink</h3><p>${["Astor Bar", "Wing Bar", "The Wanderer", "McGinley Square Pub"].map((n) => bl(n)).join(", ")}. Live jazz at ${bl("Moore's Lounge")}.</p></article>
+    <article class="wcard"><div class="mins">IN MCGINLEY</div><h3>Coffee</h3><p>${["Incontro Caffe", "Hidden Grounds", "Clo Coffee"].map((n) => bl(n)).join(", ")}.</p></article>
   </div>
   <p style="margin-top:26px"><a class="btn pri" href="/directory">Everything in McGinley</a> <a class="btn sec" href="/living-here">Living here: your questions answered</a></p>
 </div></section>
