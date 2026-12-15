@@ -855,7 +855,7 @@ function walkable(url, d) {
 <div id="walkmap" role="img" aria-label="Map of walking times from McGinley Square to the Loew's, the PATH and Journal Square restaurants"></div>
 <section class="band"><div class="wrap">
   <div class="show">
-    <div><b>Before the show</b><p>Dinner in McGinley, 12 minutes from the theatre doors: ${["Krewe", "ITA Italian Kitchen", "Trós", "Café Alyce", "La Brujeria", "Alex Sazón"].map((n) => bl(n)).join(", ")}. <a href="/restaurants">All restaurants</a></p></div>
+    <div><b>Before the show</b><p>Dinner in McGinley, 12 minutes from the theatre doors: ${["Krewe", "ITA Italian Kitchen", "Café Alyce"].map((n) => bl(n)).join(", ")}. <a href="/restaurants">All restaurants</a></p></div>
     <div><b>After the show</b><p>Walk back for a drink: ${["Astor Bar", "The Wanderer", "Wing Bar"].map((n) => bl(n)).join(", ")}, or live jazz at ${bl("Moore's Lounge")}.</p></div>
   </div>
 </div></section>
