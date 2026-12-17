@@ -224,10 +224,10 @@ const ADD3 = [
   ["Hidden Grounds Chai & Coffee House", "Café & bakery", "144 Summit Ave", 40.72000, -74.06670, "Specialty coffee and chai.", "https://www.thehiddengrounds.com"],
 ];
 
-const RESTO686 = "Complete built-out restaurant, built out for $300K+ less than 2 years ago (former Trós)";
+const RESTO686 = "Complete built-out, fully vented restaurant, built out for $300K+ less than 2 years ago (former Trós)";
 export async function linksOnce() {
   const meta = getStore("meta");
-  if (await meta.get("seed-links-v32")) return;
+  if (await meta.get("seed-links-v33")) return;
   const store = getStore("places");
   const { blobs } = await store.list();
   const now = new Date().toISOString();
@@ -298,5 +298,5 @@ export async function linksOnce() {
       blurb: "Corner café at Summit and Academy: espresso, matcha, baked goods and homemade gelato. Good spot to sit and work.",
       lat: 40.72745, lng: -74.06345, source: "Staff", createdAt: now }, { onlyIfNew: true });
   }
-  await meta.set("seed-links-v32", now);
+  await meta.set("seed-links-v33", now);
 }
