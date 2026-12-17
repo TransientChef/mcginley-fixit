@@ -4,6 +4,7 @@ import { fixupsOnce } from "../lib/fixups.mjs";
 import FOUND from "../seed/listings.json";
 import FOUND2 from "../seed/listings-2.json";
 import FOUND3 from "../seed/listings-3.json";
+import FOUND4 from "../seed/listings-4.json";
 
 // Lease listings found online: look up each address once (max ~5 per visit, 1 per second) and add it.
 // One-time cleanup: the OpenStreetMap import ran twice (once before the staff key worked), leaving
@@ -159,6 +160,7 @@ export default async (req, context) => {
     await listingsOnce(store);
     await listingsOnce(store, FOUND2, "seed-listings-v2");
     await listingsOnce(store, FOUND3, "seed-listings-v4");
+    await listingsOnce(store, FOUND4, "seed-listings-v5");
     await fixupsOnce(store);
     await linksOnce();
     const { blobs } = await store.list();
