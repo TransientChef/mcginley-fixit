@@ -224,17 +224,18 @@ const ADD3 = [
   ["Hidden Grounds Chai & Coffee House", "Café & bakery", "144 Summit Ave", 40.72000, -74.06670, "Specialty coffee and chai.", "https://www.thehiddengrounds.com"],
 ];
 
+const RESTO686 = "Complete built-out restaurant, built out for $300K+ less than 2 years ago (former Trós)";
 export async function linksOnce() {
   const meta = getStore("meta");
-  if (await meta.get("seed-links-v31")) return;
+  if (await meta.get("seed-links-v32")) return;
   const store = getStore("places");
   const { blobs } = await store.list();
   const now = new Date().toISOString();
   for (const { key } of blobs) {
     const p = await store.get(key, { type: "json" });
     // 686 Bergen is the former Trós (before that Carvao BBQ): built-out restaurant space
-    if (p && p.kind === "vacancy" && /^686 bergen/i.test(p.address || "") && p.ptype !== "Restaurant-ready") {
-      Object.assign(p, { ptype: "Restaurant-ready", use: "Restaurant", headline: "Former Trós Greek Street Food: 1,700 sq ft built-out restaurant on Bergen Ave", updatedAt: now });
+    if (p && p.kind === "vacancy" && /^686 bergen/i.test(p.address || "") && p.headline !== RESTO686) {
+      Object.assign(p, { ptype: "Restaurant-ready", use: "Restaurant", headline: RESTO686, updatedAt: now });
       await store.setJSON(key, p); continue;
     }
     // 713 Bergen is leased (Marty's, Sabor de Mi Pueblo): take it off "Spaces for lease"
@@ -297,5 +298,5 @@ export async function linksOnce() {
       blurb: "Corner café at Summit and Academy: espresso, matcha, baked goods and homemade gelato. Good spot to sit and work.",
       lat: 40.72745, lng: -74.06345, source: "Staff", createdAt: now }, { onlyIfNew: true });
   }
-  await meta.set("seed-links-v31", now);
+  await meta.set("seed-links-v32", now);
 }
