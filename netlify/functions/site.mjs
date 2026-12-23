@@ -350,6 +350,15 @@ ${todayStrip(dated, d)}
   <ul class="needs">${NEEDS.slice(0, 8).map((n) => `<li><b>${esc(n.type)}</b><span>${esc(n.why)}</span></li>`).join("")}</ul>
 </div></section>
 
+<section class="band"><div class="wrap">
+  <div class="head"><h2>Why open here</h2><p><a href="/open-a-business/money">Everything in one place</a></p></div>
+  <div class="spaces" style="margin-top:22px">
+    <a class="card" href="/open-a-business/money" style="display:block;text-decoration:none;color:var(--ink)"><b style="font-size:20px">Tax breaks and loans</b><p style="margin:8px 0 12px">No sales tax on your equipment and build-out, up to $100,000 of purchases a year. City loans up to $25,000 and state loans up to $100,000.</p><span style="text-decoration:underline">See the money and how to apply</span></a>
+    <a class="card" href="/map#restaurant-zone" style="display:block;text-decoration:none;color:var(--ink)"><b style="font-size:20px">The restaurant zone</b><p style="margin:8px 0 12px">Bergen Avenue sits in a zone where restaurants are allowed, with sidewalk seating and live music. The city is moving to make it bigger.</p><span style="text-decoration:underline">See it on the map</span></a>
+    <a class="card" href="/open-a-business#kiosk" style="display:block;text-decoration:none;color:var(--ink)"><b style="font-size:20px">The kiosk on the plaza</b><p style="margin:8px 0 12px">Built in 1915, owned by the city and closed for more than four years. The most visible empty space in the neighborhood.</p><span style="text-decoration:underline">What it would take to reopen it</span></a>
+  </div>
+</div></section>
+
 <section class="band fixband"><div class="wrap fix">
   <div><h2 style="text-wrap:balance">See something broken? Report it.</h2>
     <p>Lights out, overflowing trash, dumping, graffiti, a dead planter. Drop a pin and a photo on the map. We track every report until it's fixed and get it to whoever is responsible: the city, PSE&amp;G, or the property owner.</p>
