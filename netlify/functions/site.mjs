@@ -446,6 +446,15 @@ function business(url, d, b) {
     description: `${b.name}${b.address ? ", " + b.address : ""}, Jersey City.${b.hours ? " Hours: " + b.hours + "." : ""}${b.phone ? " Call " + b.phone + "." : ""} Directions and map in McGinley Square.${b.blurb ? " " + b.blurb : ""}`.slice(0, 300), body, jsonld: ld });
 }
 
+// Money for businesses, checked Dec 23 2026 against the State (UEZ rules), JCEDC and NJEDA.
+const MONEY = [
+  ["Half sales tax: shops only", "If you sell physical goods in a shop, you can get UEZ certified and charge customers 3.3125% sales tax in place of 6.625%. Restaurants, bars, dispensaries and service businesses like salons and gyms cannot: meals, drinks, alcohol, cannabis and services are taxed at the full rate."],
+  ["No sales tax on what you buy", "Any certified business, restaurants and bars included, can buy equipment, supplies and build-out materials for its McGinley Square location without paying sales tax, up to $100,000 of purchases a year.", "https://www.nj.gov/dca/uez/business/certify/index.shtml", "Get UEZ certified."],
+  ["City loan: up to $25,000", "JCEDC's revolving loan fund lends up to $25,000 at 4.5% for up to 6 years, for equipment, working capital or renovations. Needs a 600+ credit score and a personal guarantee.", "https://www.jcedc.org/edarlfloanprogram", "JCEDC loan program."],
+  ["State microloan: $10,000 to $100,000", "NJEDA Main Street microloans run through participating lenders at 5% or less, with at least 12 months before payments start. For businesses with fewer than 10 full-time employees and under $1.5 million in yearly revenue.", "https://www.njeda.gov/main-street-lenders-grant/", "Find a lender."],
+  ["Rent subsidy: closed for now", "JCEDC's UEZ lease subsidy paid up to $50,000 toward a year of rent. The latest round is closed. Get UEZ certified now so you qualify if it reopens."],
+];
+
 function openBusiness(url, d) {
   const body = `<div class="lease"><div class="wrap" style="padding-block:clamp(36px,5vw,64px)">
   <h1 style="font-size:clamp(40px,6vw,72px)">Open a business in McGinley Square</h1>
@@ -454,9 +463,17 @@ function openBusiness(url, d) {
 </div></div>
 <div class="wrap band"><h2>What the neighborhood needs</h2><p class="lede">There's plenty of pizza and corner markets. These are missing.</p>
   <ul class="needs">${NEEDS.map((n) => `<li><b>${esc(n.type)}</b><span>${esc(n.why)}${n.space && d.spaces.some((s) => s.address.toLowerCase() === n.space.toLowerCase()) ? ` Try <a href="/space/${esc(slugify(n.space))}">${esc(n.space)}</a>.` : ""}</span></li>`).join("")}</ul>
+</div>
+<div class="wrap band" id="money"><h2>Money for opening here</h2><p class="lede">Every address in McGinley Square is inside the Jersey City Urban Enterprise Zone. Here is what that does and doesn't get you.</p>
+  <ul class="needs">${MONEY.map(([t, w, h, l]) => `<li><b>${esc(t)}</b><span>${esc(w)}${h ? ` <a href="${esc(h)}" rel="noopener">${esc(l)}</a>` : ""}</span></li>`).join("")}</ul>
+  <p style="font-size:15px;color:var(--grey);margin-top:22px;max-width:70ch">Checked December 2026. Programs open, close and run out of money, so confirm with each one before you plan around it. Free help: Jersey City Economic Development Corporation, (201) 630-4896, and the State's UEZ help desk, (877) 913-6837.</p>
+</div>
+<div class="wrap band" id="kiosk"><h2>The kiosk on the plaza</h2><p class="lede">The most visible empty space in the neighborhood.</p>
+  <p style="max-width:70ch;margin-top:18px">The kiosk where Bergen Avenue meets Montgomery Street went up in 1915 as a waiting room for bus riders and served them until 1973. The City of Jersey City owns it. It has been closed for more than four years and it is not listed for lease anywhere.</p>
+  <p style="max-width:70ch">Because it is city property, nobody can simply rent it to you. The City has to offer it. If you want to run it, or you just want to see it open again, ask your council member to put the kiosk out to bid. <a href="/events#meetings">Here is who to ask and when they meet.</a></p>
 </div>`;
   return page({ url, path: "/open-a-business", title: "Retail space for lease in McGinley Square, Jersey City: storefronts and restaurant space",
-    description: `${d.spaces.length} storefronts for lease in McGinley Square, Jersey City, plus the businesses the neighborhood needs: urgent care, a sit-down restaurant, after-school, a vet and more.`, body });
+    description: `${d.spaces.length} storefronts for lease in McGinley Square, Jersey City, plus grants, loans and tax breaks for opening here and the businesses the neighborhood needs: urgent care, a sit-down restaurant, a vet and more.`, body });
 }
 
 function space(url, d, s) {
@@ -754,8 +771,6 @@ function eventsPage(url, d, dated) {
   <section class="evday" id="meetings"><h2>Have a say</h2>
     <p>The meetings that decide what happens on our blocks. Most are open to the public, and most let you speak.</p>
     <div class="civic">
-      <div><h3>McGinley Square Partnership (the SID)</h3><p>The Special Improvement District: street cleaning, safety, the plaza, holiday lights and the facade grant. Day to day it's run by Commercial District Services (CDS). Board meetings aren't posted online, so call <a href="tel:+12012009600">(201) 200-9600</a> or email <a href="mailto:hello@publicspaces.com">hello@publicspaces.com</a> to ask when the next one is. The annual budget meeting is each June; votes go to business and commercial property owners in the district. <a href="https://www.mcginleysquarepartnership.com/new-page-3" rel="noopener">Board of trustees</a>.</p></div>
-      <div><h3>Holiday window painting</h3><p>The Partnership pairs local artists with storefronts to paint holiday windows. Businesses <a href="https://docs.google.com/forms/d/e/1FAIpQLSeIF2RmUybLDoLuq6ycnDX0HhSvpdmMgW8iCOqgQTTsntPEVg/viewform" rel="noopener">sign up here</a>, artists <a href="https://docs.google.com/forms/d/e/1FAIpQLSevDqVrMgMxxTHA5grP8V0xR3Od9vkcRJfu25wo6FkVEc_BVg/viewform" rel="noopener">sign up here</a>.</p></div>
       <div><h3>McGinley Square Community Board</h3><p>Resident group focused on clean streets, development and housing in the neighborhood. Open to anyone who wants to join.</p></div>
       <div><h3>Jersey City Council</h3><p>Regular meetings usually fall on the 2nd and 4th Wednesdays at 6pm at City Hall, 280 Grove St. Public comment is open: call the City Clerk ahead to sign up. <a href="https://www.jerseycitynj.gov/cityhall/CityCouncil/CityCouncilMeetings" rel="noopener">City schedule</a>.</p></div>
       <div><h3>Your council members</h3><p>McGinley sits in Ward B (Joel Brooks: <a href="mailto:joel@joelbrooksforjerseycity.com">joel@joelbrooksforjerseycity.com</a>, office <a href="tel:+12015475092">(201) 547-5092</a>) and Ward C (Tom Zuppa). At-large: Rolando Lavarro and Michael Griffin. Use the <a href="/map">map</a> to report problems and we'll get them to the right desk.</p></div>

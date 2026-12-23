@@ -224,10 +224,26 @@ const ADD3 = [
   ["Hidden Grounds Chai & Coffee House", "Café & bakery", "144 Summit Ave", 40.72000, -74.06670, "Specialty coffee and chai.", "https://www.thehiddengrounds.com"],
 ];
 
+// Dec 23 2026: Tory confirmed each of these is open.
+// Pins are estimated from neighboring addresses: drag in staff mode if off.
+const ADD4 = [
+  ["Chicken Delight", "Food", "731 Montgomery St", 40.72490, -74.06786, "Fried chicken, wings and sandwiches.", "", "(201) 433-3012"],
+  ["Panda House", "Food", "735 Montgomery St", 40.72498, -74.06798, "Chinese takeout.", "", "(201) 433-6787"],
+  ["Taqueria Tlaloc", "Food", "713 Bergen Ave", 40.72449, -74.06993, "Mexican taqueria (also known as Delicias de mi Tierra).", "", "(201) 332-1621"],
+  ["Adam Halal Food 2", "Food", "805 Bergen Ave", 40.72693, -74.06761, "Egyptian halal."],
+  ["Lasani Afghani Restaurant", "Food", "580 Montgomery St", 40.72295, -74.06213, "Afghan.", "", "(201) 333-7400"],
+  ["Mahaboob-E-Elahi Restaurant", "Food", "580 Montgomery St", 40.72298, -74.06217, "South Asian halal.", "", "(201) 333-3378"],
+  ["Sabrosura Latina Restaurant", "Food", "681 Montgomery St", 40.72402, -74.06605, "Latin home cooking."],
+  ["The Lounge at Xena", "Bar & nightlife", "759A Bergen Ave", 40.72549, -74.06821, "Jersey City's first cannabis consumption lounge, downstairs at Xena Dispensary. 21 and over."],
+  ["JC Pet-Topia", "Services", "729A Bergen Ave", 40.72480, -74.06915, "Pet supplies and services.", "https://www.instagram.com/jcpettopia/", "(201) 685-7467"],
+  ["530 Montgomery Pharmacy", "Health & beauty", "530 Montgomery St", 40.72242, -74.06018, "Pharmacy."],
+  ["Sky Realty International", "Services", "646 Montgomery St", 40.72378, -74.06485, "Real estate brokerage.", "https://www.skyrealtyintl.com", "(551) 239-8040"],
+];
+
 const RESTO686 = "Complete built-out, fully vented restaurant, built out for $300K+ less than 2 years ago (former Trós)";
 export async function linksOnce() {
   const meta = getStore("meta");
-  if (await meta.get("seed-links-v33")) return;
+  if (await meta.get("seed-links-v34")) return;
   const store = getStore("places");
   const { blobs } = await store.list();
   const now = new Date().toISOString();
@@ -277,10 +293,10 @@ export async function linksOnce() {
   const cs = all.filter((p) => p.kind === "business" && p.status === "active" && /central square supermarket/i.test(p.name || ""));
   for (const d of cs.slice(1)) { d.status = "closed"; d.note = "Duplicate listing"; await store.setJSON(d.id, d); }
   const norm = (x) => String(x || "").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g, "");
-  for (const [name, category, address, lat, lng, blurb, website] of [...ADD, ...ADD2, ...ADD3]) {
+  for (const [name, category, address, lat, lng, blurb, website, phone] of [...ADD, ...ADD2, ...ADD3, ...ADD4]) {
     if (all.some((p) => p.kind === "business" && norm(p.name).startsWith(norm(name).slice(0, 10)))) continue;
     const id = "add-" + norm(name).slice(0, 40);
-    await store.setJSON(id, { id, kind: "business", status: "active", name, category, address, blurb: blurb || "", website: website || "", lat, lng, source: "Staff", createdAt: now }, { onlyIfNew: true });
+    await store.setJSON(id, { id, kind: "business", status: "active", name, category, address, blurb: blurb || "", website: website || "", ...(phone ? { phone } : {}), lat, lng, source: "Staff", createdAt: now }, { onlyIfNew: true });
   }
   if (!all.some((p) => p.kind === "business" && /wang wang/i.test(p.name || ""))) {
     const marty = all.find((p) => p.kind === "business" && /^(marty|century one)/i.test(p.name || ""));
@@ -298,5 +314,5 @@ export async function linksOnce() {
       blurb: "Corner café at Summit and Academy: espresso, matcha, baked goods and homemade gelato. Good spot to sit and work.",
       lat: 40.72745, lng: -74.06345, source: "Staff", createdAt: now }, { onlyIfNew: true });
   }
-  await meta.set("seed-links-v33", now);
+  await meta.set("seed-links-v34", now);
 }
