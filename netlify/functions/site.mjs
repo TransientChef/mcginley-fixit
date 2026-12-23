@@ -607,7 +607,6 @@ const HIST_SOURCES = [
   ["New Jersey Future, 2012 Smart Growth Award: McGinley Square", "https://www.njfuture.org/?p=7718"],
   ["New Jersey State Library: McGinley Square", "https://dspace.njstatelib.org/items/3fece064-b9e7-4075-be0f-1785dc7f10b2"],
   ["St. Aedan's parish history (Healthier JC)", "https://www.healthierjc.com/partners/st-aedans-the-saint-peters-university-church-jesuit-university-and-parish"],
-  ["McGinley Square Partnership: Our history", "http://www.mcginleysquarepartnership.com/our-history"],
   ["NJCU Jersey City Past and Present: Bergen Square", "https://njcu.libguides.com/bergen"],
   ["NJCU: Old Bergen Church", "https://njcu.libguides.com/oldbergenchurch"],
   ["NJCU: Fourth Regiment Armory", "https://njcu.libguides.com/armory1"],
