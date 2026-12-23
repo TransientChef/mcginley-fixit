@@ -92,6 +92,8 @@ async function loadData() {
   return { businesses, spaces, openReports };
 }
 
+// "1,836-3,701 (2 spaces)" -> "1,836-3,701 sq ft (2 spaces)"; "Contact for size" stays as written.
+const sqftText = (v) => { const m = String(v || "").match(/^([\d,]+(?:\s*(?:-|to|and)\s*[\d,]+)?)(.*)$/); return m ? m[1] + " sq ft" + m[2] : String(v || ""); };
 const fitsFor = (space) => NEEDS.filter((n) => n.space && space.address && n.space.toLowerCase() === space.address.toLowerCase()).map((n) => n.type);
 
 // ---------- Layout ----------
@@ -318,7 +320,7 @@ const spaceCard = (s) => {
   const fits = fitsFor(s);
   return `<a class="space" href="/space/${esc(s.slug)}"><h3>${esc(s.headline || s.address)}</h3>
   <div class="m">${esc(s.address || "")}</div>
-  <div class="m">${[s.ptype, s.sqft ? s.sqft + " sq ft" : "", s.asking].filter(Boolean).map(esc).join(", ")}</div>
+  <div class="m">${[s.ptype, s.sqft ? sqftText(s.sqft) : "", s.asking].filter(Boolean).map(esc).join(", ")}</div>
   ${fits.length ? `<div class="fit">Good fit for ${esc(fits.join(" or ").toLowerCase())}</div>` : ""}</a>`;
 };
 
@@ -332,7 +334,7 @@ function home(url, d, dated = []) {
   <h1>McGinley<br>Square</h1>
   <p class="lede">The crossroads of Jersey City, where Bergen Avenue meets Montgomery Street.</p>
   <div class="btns"><a class="btn sign" href="/directory">Find a place to eat or shop</a><a class="btn ghost" href="/open-a-business">See open storefronts</a></div>
-  <div class="facts"><a href="/directory"><b>${d.businesses.length}</b>businesses</a><a href="/open-a-business"><b>${d.spaces.length}</b>storefronts for lease</a><a href="https://www.google.com/maps/dir/?api=1&amp;origin=Bergen+Ave+%26+Montgomery+St,+Jersey+City,+NJ&amp;destination=Journal+Square+PATH+Station,+Jersey+City,+NJ&amp;travelmode=walking" target="_blank" rel="noopener"><b>10 min</b>to Journal Square PATH</a></div>
+  <div class="facts"><a href="/directory"><b>${d.businesses.length}</b>businesses</a><a href="/open-a-business"><b>${d.spaces.length}</b>storefronts for lease</a><a href="https://www.google.com/maps/dir/?api=1&amp;origin=Bergen+Ave+%26+Montgomery+St,+Jersey+City,+NJ&amp;destination=Journal+Square+PATH+Station,+Jersey+City,+NJ&amp;travelmode=walking" target="_blank" rel="noopener"><b>12 min</b>to Journal Square PATH</a></div>
 </div><figure class="nightfig">${nightMap()}</figure></div></section>
 ${todayStrip(dated, d)}
 
@@ -342,10 +344,10 @@ ${todayStrip(dated, d)}
 </div></section>
 
 <section class="band lease"><div class="wrap">
-  <div class="head"><h2>Open a business here</h2><p><a href="/open-a-business" style="color:var(--ink)">All storefronts and what the neighborhood needs</a></p></div>
+  <div class="head"><h2>Open a business here</h2><p><a href="/open-a-business" style="color:var(--ink)">All storefronts and what the neighborhood needs</a> &middot; <a href="/open-a-business/money" style="color:var(--ink)">Tax breaks, loans and zoning</a></p></div>
   <p class="lede" style="color:var(--ink)">Thousands of renters, a university and two of the city's busiest avenues meet at this corner. These spaces are open now.</p>
   <div class="spaces" style="margin-top:22px">${d.spaces.length ? d.spaces.map(spaceCard).join("") : `<p>New listings are on the way. <a href="/map">Check the map</a>.</p>`}</div>
-  <ul class="needs">${NEEDS.slice(0, 6).map((n) => `<li><b>${esc(n.type)}</b><span>${esc(n.why)}</span></li>`).join("")}</ul>
+  <ul class="needs">${NEEDS.slice(0, 8).map((n) => `<li><b>${esc(n.type)}</b><span>${esc(n.why)}</span></li>`).join("")}</ul>
 </div></section>
 
 <section class="band fixband"><div class="wrap fix">
@@ -464,9 +466,8 @@ function openBusiness(url, d) {
 <div class="wrap band"><h2>What the neighborhood needs</h2><p class="lede">There's plenty of pizza and corner markets. These are missing.</p>
   <ul class="needs">${NEEDS.map((n) => `<li><b>${esc(n.type)}</b><span>${esc(n.why)}${n.space && d.spaces.some((s) => s.address.toLowerCase() === n.space.toLowerCase()) ? ` Try <a href="/space/${esc(slugify(n.space))}">${esc(n.space)}</a>.` : ""}</span></li>`).join("")}</ul>
 </div>
-<div class="wrap band" id="money"><h2>Money for opening here</h2><p class="lede">Every address in McGinley Square is inside the Jersey City Urban Enterprise Zone. Here is what that does and doesn't get you.</p>
-  <ul class="needs">${MONEY.map(([t, w, h, l]) => `<li><b>${esc(t)}</b><span>${esc(w)}${h ? ` <a href="${esc(h)}" rel="noopener">${esc(l)}</a>` : ""}</span></li>`).join("")}</ul>
-  <p style="font-size:15px;color:var(--grey);margin-top:22px;max-width:70ch">Checked December 2026. Programs open, close and run out of money, so confirm with each one before you plan around it. Free help: Jersey City Economic Development Corporation, (201) 630-4896, and the State's UEZ help desk, (877) 913-6837.</p>
+<div class="wrap band" id="money"><h2>Money and zoning for opening here</h2><p class="lede">Tax breaks, loans and the zoning that makes a restaurant easier to open on these blocks.</p>
+  <p style="margin-top:20px"><a class="btn pri" href="/open-a-business/money">See the tax breaks, loans and zoning</a></p>
 </div>
 <div class="wrap band" id="kiosk"><h2>The kiosk on the plaza</h2><p class="lede">The most visible empty space in the neighborhood.</p>
   <p style="max-width:70ch;margin-top:18px">The kiosk where Bergen Avenue meets Montgomery Street went up in 1915 as a waiting room for bus riders and served them until 1973. The City of Jersey City owns it. It has been closed for more than four years and it is not listed for lease anywhere.</p>
@@ -474,6 +475,33 @@ function openBusiness(url, d) {
 </div>`;
   return page({ url, path: "/open-a-business", title: "Retail space for lease in McGinley Square, Jersey City: storefronts and restaurant space",
     description: `${d.spaces.length} storefronts for lease in McGinley Square, Jersey City, plus grants, loans and tax breaks for opening here and the businesses the neighborhood needs: urgent care, a sit-down restaurant, a vet and more.`, body });
+}
+
+function moneyPage(url) {
+  const body = `<div class="wrap band">
+  <p class="crumb"><a href="/open-a-business">Open a business</a> / Money and zoning</p>
+  <h1 style="font-size:clamp(36px,5.4vw,64px)">Tax breaks, loans and zoning for opening in McGinley Square</h1>
+  <p class="lede">Every address in McGinley Square is inside the Jersey City Urban Enterprise Zone. Here is what that does and doesn't get you.</p>
+  <ul class="needs">${MONEY.map(([t, w, h, l]) => `<li><b>${esc(t)}</b><span>${esc(w)}${h ? ` <a href="${esc(h)}" rel="noopener">${esc(l)}</a>` : ""}</span></li>`).join("")}</ul>
+</div>
+<div class="wrap band" id="uez"><h2>How to get UEZ certified</h2>
+  <p style="max-width:70ch">There is no paper form. It is all done in the State's Premier Business Services portal.</p>
+  <ol style="max-width:70ch;line-height:1.6">
+    <li>Register the business with the State first. You need your NJ taxpayer ID and Business Registration Certificate. <a href="https://www.nj.gov/treasury/revenue/gettingregistered.shtml" rel="noopener">Register here.</a></li>
+    <li>Create or log into a <a href="https://www-njlib.nj.gov/NJ_PREMIER_EBIZ/jsp/home.jsp" rel="noopener">Premier Business Services account</a> and add your business to it. <a href="https://www.nj.gov/dca/uez/pdf/PBSInstructions.pdf" rel="noopener">The State's step-by-step guide (PDF).</a></li>
+    <li>Under "Select a Service Center," choose Urban Enterprise Zone, then complete and submit the certification application. It asks what the business does, how many people you employ and what you expect to invest over three years.</li>
+    <li>You must be current on State taxes. A tax clearance is required to get in and again every year when you recertify.</li>
+  </ol>
+  <p style="max-width:70ch">Stuck? State UEZ help desk: (877) 913-6837 or <a href="mailto:UEZinfo@dca.nj.gov">UEZinfo@dca.nj.gov</a>. Locally, the Jersey City Economic Development Corporation: (201) 630-4896.</p>
+</div>
+<div class="wrap band" id="zoning"><h2>Zoning is on your side here</h2>
+  <p style="max-width:70ch">Bergen Avenue through the square is zoned Neighborhood Commercial and sits inside the city's Restaurant Overlay Zone, the same tool Jersey City used to build restaurant row on Newark Avenue.</p>
+  <p style="max-width:70ch">On December 8, 2026 the Planning Board recommended that the City Council expand the Restaurant Overlay Zone around McGinley Square, along with zoning changes for caf\u00e9s. The Mayor has said he wants caf\u00e9s allowed wherever retail is allowed, without having to hire a lawyer to open one. Both changes still need a Council vote, so they are not law yet.</p>
+  <p style="max-width:70ch">Before you sign a lease, look up the address on the <a href="https://experience.arcgis.com/experience/63717e4171904651a65fe9827fcb5571/" rel="noopener">city's zoning map</a>, and if it isn't clear, ask for a Zoning Determination Letter through the <a href="http://jcnj.org/permitportal" rel="noopener">city permit portal</a>.</p>
+  <p style="font-size:15px;color:var(--grey);margin-top:22px;max-width:70ch">Checked December 2026. Programs open, close and run out of money, and zoning changes, so confirm before you plan around any of it.</p>
+</div>`;
+  return page({ url, path: "/open-a-business/money", title: "Tax breaks, loans and zoning for opening a business in McGinley Square, Jersey City",
+    description: "What the Urban Enterprise Zone does and doesn't do for shops, restaurants and bars in McGinley Square, how to get certified, city and state loans, and the Restaurant Overlay Zone.", body });
 }
 
 function space(url, d, s) {
@@ -494,7 +522,7 @@ function space(url, d, s) {
     <button class="btn pri" type="submit">Send</button><p id="st" role="status" style="margin:10px 0 0"></p>
   </form></div>
   <aside class="card"><dl>
-    ${s.ptype ? `<dt>Type</dt><dd>${esc(s.ptype)}</dd>` : ""}${s.sqft ? `<dt>Size</dt><dd>${esc(s.sqft)} sq ft</dd>` : ""}
+    ${s.ptype ? `<dt>Type</dt><dd>${esc(s.ptype)}</dd>` : ""}${s.sqft ? `<dt>Size</dt><dd>${esc(sqftText(s.sqft))}</dd>` : ""}
     ${s.asking ? `<dt>Asking rent</dt><dd>${esc(s.asking)}</dd>` : ""}${s.contact ? `<dt>Leasing contact</dt><dd>${esc(s.contact)}</dd>` : ""}
     ${link ? `<dt>Full listing</dt><dd><a href="${esc(link)}" rel="noopener">View the broker's listing</a></dd>` : ""}
   </dl><div class="btns"><a class="btn sec" href="/map#at-${s.lat.toFixed(6)}_${s.lng.toFixed(6)}">See it on the map</a></div></aside></div>
@@ -504,7 +532,7 @@ try{const r=await fetch('/api/places/${encodeURIComponent(s.id)}/interest',{meth
 const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Could not send. Try again.');st.className='ok';st.textContent='Sent. We\\'ll reach out within a couple of business days.';f.reset();}
 catch(err){st.className='err';st.textContent=err.message;}})}</script>`;
   return page({ url, path: `/space/${s.slug}`, title: `${s.address}: ${s.ptype || "storefront"} for lease in McGinley Square, Jersey City`,
-    description: `${s.headline || "Commercial space for lease"} at ${s.address}, McGinley Square, Jersey City.${s.sqft ? " " + s.sqft + " sq ft." : ""}${s.asking ? " " + s.asking + "." : ""}`.slice(0, 300), body });
+    description: `${s.headline || "Commercial space for lease"} at ${s.address}, McGinley Square, Jersey City.${s.sqft ? " " + sqftText(s.sqft) + "." : ""}${s.asking ? " " + s.asking + "." : ""}`.slice(0, 300), body });
 }
 
 function notFound(url, path) {
@@ -970,7 +998,7 @@ export default async (req, context) => {
   if (path === "/robots.txt") return new Response(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: ${url}/sitemap.xml\n`, { headers: { "content-type": "text/plain" } });
   const d = await loadData();
   if (path === "/sitemap.xml") {
-    const urls = ["/", "/events", "/living-here", "/12-minutes", "/whats-being-built", "/directory", "/history", "/open-a-business", ...CAT_PAGES.filter((x) => d.businesses.some((b) => b.category === x.cat)).map((x) => "/" + x.path), "/map", ...d.businesses.map((b) => "/business/" + b.slug), ...d.spaces.map((s) => "/space/" + s.slug)];
+    const urls = ["/", "/events", "/living-here", "/12-minutes", "/whats-being-built", "/directory", "/history", "/open-a-business", "/open-a-business/money", ...CAT_PAGES.filter((x) => d.businesses.some((b) => b.category === x.cat)).map((x) => "/" + x.path), "/map", ...d.businesses.map((b) => "/business/" + b.slug), ...d.spaces.map((s) => "/space/" + s.slug)];
     return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((p) => `<url><loc>${esc(url + p)}</loc></url>`).join("")}</urlset>`,
       { headers: { "content-type": "application/xml", "netlify-cdn-cache-control": "public, max-age=3600" } });
   }
@@ -982,6 +1010,7 @@ export default async (req, context) => {
   if (path === "/12-minutes") return html(walkable(url, d));
   if (path === "/whats-being-built") return html(building(url, d, await projectPins(d)));
   if (path === "/open-a-business") return html(openBusiness(url, d));
+  if (path === "/open-a-business/money") return html(moneyPage(url));
   const cp = CAT_PAGES.find((x) => "/" + x.path === path);
   if (cp) return html(categoryPage(url, d, cp));
   if (path.startsWith("/business/")) { const b = d.businesses.find((x) => x.slug === context.params?.slug); return b ? html(business(url, d, b)) : html(notFound(url, path), 404); }
@@ -989,5 +1018,5 @@ export default async (req, context) => {
   return html(notFound(url, path), 404);
 };
 
-export const config = { path: ["/", "/events", "/living-here", "/12-minutes", "/whats-being-built", "/directory", "/history", "/business/:slug", "/open-a-business", "/space/:slug", "/sitemap.xml", "/robots.txt",
+export const config = { path: ["/", "/events", "/living-here", "/12-minutes", "/whats-being-built", "/directory", "/history", "/business/:slug", "/open-a-business", "/open-a-business/money", "/space/:slug", "/sitemap.xml", "/robots.txt",
   "/restaurants", "/bars", "/coffee-and-bakeries", "/grocery-stores", "/shopping", "/barbers-and-salons", "/gyms", "/services", "/schools-and-community"] };

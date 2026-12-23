@@ -10,6 +10,11 @@
   "space": "669 Bergen Ave"
  },
  {
+  "type": "Another bar",
+  "why": "More people move in every year and there's room for another place to get a drink. Liquor licenses are capped by the city, so ask the Division of Commerce what's available first.",
+  "space": ""
+ },
+ {
   "type": "Healthy fast casual",
   "why": "Salads, bowls, smoothies for students and Lincoln Park joggers.",
   "space": "706-710 Bergen Ave"
