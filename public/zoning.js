@@ -59,7 +59,8 @@ function init({ map, addChip, esc }) {
         if (fit) map.fitBounds(hash === "#zoning" ? [[40.7205, -74.0760], [40.7295, -74.0630]] : shape.getBounds(), { padding: [20, 20] });
       }).catch(() => { state = 0; chip.title = "The City's map service didn't answer. Try again."; }); };
     chip.addEventListener("click", () => load(false));
-    if (location.hash === hash) { group.addTo(map); chip.setAttribute("aria-pressed", "true"); load(true); }
+    // addChip switches new layers off on the next tick, so open the linked layer after that.
+    if (location.hash === hash) setTimeout(() => { group.addTo(map); chip.setAttribute("aria-pressed", "true"); load(true); }, 60);
   }
 }
 }
