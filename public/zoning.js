@@ -40,9 +40,10 @@ function init({ map, addChip, esc }) {
       l.bindPopup(`<div style="max-width:280px">${body}${FOOT}<a href="${esc(link)}" target="_blank" rel="noopener">${plan ? "City zoning record" : "This zone in the city code"}</a> &middot; <a href="/open-a-business/money#zoning">More on zoning here</a></div>`); }
   }) });
 
-  layer({ label: "Historic district", color: "#8d5524", hash: "#historic", url: HURL, build: gj => L.geoJSON(gj, {
-    style: { color: "#8d5524", weight: 3, dashArray: "2 6", fillColor: "#8d5524", fillOpacity: 0.12 }
-  }).bindPopup(`<div style="max-width:280px"><b>West Bergen-East Lincoln Park Historic District</b>
+  layer({ label: "Historic district", color: "#6f2da8", hash: "#historic", url: HURL, build: gj => L.featureGroup([
+    L.geoJSON(gj, { interactive: false, style: { color: "#ffffff", weight: 9, opacity: 0.9, fill: false } }),
+    L.geoJSON(gj, { style: { color: "#6f2da8", weight: 4, opacity: 1, dashArray: "10 7", fillColor: "#6f2da8", fillOpacity: 0.16 } })
+  ]).bindPopup(`<div style="max-width:280px"><b>West Bergen-East Lincoln Park Historic District</b>
     <p style="margin:8px 0">Inside this line, work on the outside of a building needs sign-off from the City's Historic Preservation Commission before it starts, even when no construction permit is needed. That includes signs, storefronts, windows, doors and awnings.</p>
     <p style="margin:8px 0">Small jobs get a Certificate of No Effect from staff. Bigger ones need a Certificate of Appropriateness. You apply through the city permit portal.</p>
     <p style="margin:8px 0;font-size:12px;color:#555">Boundary from the City of Jersey City. It is the only one of the city's five historic districts near McGinley Square.</p>
