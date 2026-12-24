@@ -501,6 +501,8 @@ function moneyPage(url) {
     <li>Under "Select a Service Center," choose Urban Enterprise Zone, then complete and submit the certification application. It asks what the business does, how many people you employ and what you expect to invest over three years.</li>
     <li>You must be current on State taxes. A tax clearance is required to get in and again every year when you recertify.</li>
   </ol>
+  <p style="max-width:70ch"><b>You don't have to be certified before you start buying.</b> Once the State certifies you, you can claim back the sales tax you paid on eligible purchases for the business, including build-out purchases made while you were getting certified. The refund claim (Form A-3730-UEZ) has to be filed within one year of paying the tax, so keep every invoice and don't sit on it. Ask the help desk to confirm your purchases qualify before you count on the money.</p>
+  <p style="max-width:70ch">Not sure an address is in the zone? The State's <a href="https://www.nj.gov/dca/uez/forms" rel="noopener">UEZ mapping tool</a> shows the lines, and the application itself checks your address on a map before it lets you start.</p>
   <p style="max-width:70ch">Stuck? State UEZ help desk: (877) 913-6837 or <a href="mailto:UEZinfo@dca.nj.gov">UEZinfo@dca.nj.gov</a>. Locally, the Jersey City Economic Development Corporation: (201) 630-4896.</p>
 </div>
 <div class="wrap band" id="zoning"><h2>Zoning is on your side here</h2>
