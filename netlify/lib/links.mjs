@@ -35,6 +35,8 @@ const FIXES = [
   { m: /^four fitness/i, force: { name: "C4 Fitness JC", address: "667 Montgomery St" } },
   { m: /^franklin towing/i, force: { name: "Franklin Auto Service & Tire", address: "194 Fairmount Ave" } },
   { m: /^food shop$/i, force: { name: "Montgomery Food Shop", address: "644 Montgomery St" } },
+  // Tory, Dec 24 2026: Sky Realty is on the north side of Montgomery next to the Food Shop, not beside Cafe Alyce.
+  { m: /^sky realty/i, force: { lat: 40.72403, lng: -74.06439 } },
   { m: /^bergen$/i, force: { name: "Bergen Supermarket", address: "692 Bergen Ave" } },
   { m: /^montgomery food market/i, force: { name: "Montgomery Food Mart", address: "673 Montgomery St" } },
   { m: /^royal$/i, force: { name: "Royal Liquor & Deli", address: "730 Bergen Ave" } },
@@ -237,13 +239,13 @@ const ADD4 = [
   ["The Lounge at Xena", "Bar & nightlife", "759A Bergen Ave", 40.72549, -74.06821, "Jersey City's first cannabis consumption lounge, downstairs at Xena Dispensary. 21 and over."],
   ["JC Pet-Topia", "Services", "729A Bergen Ave", 40.72480, -74.06915, "Pet supplies and services.", "https://www.instagram.com/jcpettopia/", "(201) 685-7467"],
   ["530 Montgomery Pharmacy", "Health & beauty", "530 Montgomery St", 40.72242, -74.06018, "Pharmacy."],
-  ["Sky Realty International", "Services", "646 Montgomery St", 40.72378, -74.06485, "Real estate brokerage.", "https://www.skyrealtyintl.com", "(551) 239-8040"],
+  ["Sky Realty International", "Services", "646 Montgomery St", 40.72403, -74.06439, "Real estate brokerage.", "https://www.skyrealtyintl.com", "(551) 239-8040"],
 ];
 
 const RESTO686 = "Complete built-out, fully vented restaurant, built out for $300K+ less than 2 years ago (former Trós)";
 export async function linksOnce() {
   const meta = getStore("meta");
-  if (await meta.get("seed-links-v34")) return;
+  if (await meta.get("seed-links-v35")) return;
   const store = getStore("places");
   const { blobs } = await store.list();
   const now = new Date().toISOString();
@@ -314,5 +316,5 @@ export async function linksOnce() {
       blurb: "Corner café at Summit and Academy: espresso, matcha, baked goods and homemade gelato. Good spot to sit and work.",
       lat: 40.72745, lng: -74.06345, source: "Staff", createdAt: now }, { onlyIfNew: true });
   }
-  await meta.set("seed-links-v34", now);
+  await meta.set("seed-links-v35", now);
 }
