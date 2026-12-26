@@ -7,6 +7,14 @@ export const FIXUPS = [
     sqft: "1,400", asking: "$3,000/mo, NNN (CAM about $3.86/sq ft/yr)",
     contact: "Danoly Mathelier, Compass New Jersey (NJ lic. #1222706)",
     outreach: "Listing updated Dec 1 2026 (Compass via Corcoran/Realmo): 1,400 sq ft, not 1,764. $3,000/mo NNN is about $25.71/sq ft/yr base, roughly 22% under the Jersey City retail average. On the market since Oct 28." } },
+  // Tory, Dec 26 2026: photographed the lease signs on the building next to Sky Realty. Sign says 1,900 sq ft, zoning NC-1, call or text 917-365-0296.
+  { key: "fix-648montgomery-v1", id: "found-648montgomeryst", set: {
+    listed: true, status: "leasing",
+    headline: "1,900 sq ft ground-floor storefront on Montgomery, zoned NC-1",
+    sqft: "1,900", asking: "Call for pricing",
+    contact: "Call or text 917-365-0296",
+    link: "",
+    outreach: "Confirmed available Dec 26 2026 from the lease signs on the doors (Tory's photo): 1,900 sq ft, zoning NC-1, call or text 917-365-0296. Replaces the undated Showcase listing (2,000 sq ft at $45/SF/yr)." } },
 ];
 export async function fixupsOnce(store = getStore("places")) {
   const meta = getStore("meta");
