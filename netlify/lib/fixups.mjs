@@ -15,6 +15,8 @@ export const FIXUPS = [
     contact: "Call or text 917-365-0296",
     link: "",
     outreach: "Confirmed available Dec 26 2026 from the lease signs on the doors (Tory's photo): 1,900 sq ft, zoning NC-1, call or text 917-365-0296. Replaces the undated Showcase listing (2,000 sq ft at $45/SF/yr)." } },
+  { key: "fix-648montgomery-pin-v1", id: "found-648montgomeryst", set: { lat: 40.72409, lng: -74.06448,
+    outreach: "Pin moved Dec 26 2026 to the north side of Montgomery, the building just west of Sky Realty (646)." } },
 ];
 export async function fixupsOnce(store = getStore("places")) {
   const meta = getStore("meta");
