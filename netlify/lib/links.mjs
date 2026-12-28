@@ -48,6 +48,8 @@ const FIXES = [
   { m: /^new horizon$/i, force: { name: "New Horizon Pharmacy", address: "711 Bergen Ave" } },
   { m: /^bergen fruit$/i, force: { name: "Bergen Fruits & Vegetables" } },
   { m: /^tom.s tub$/i, force: { name: "Tom's Tub Laundromat" } },
+  // Tory, Dec 28 2026: Tom's Tub Laundromat has been closed for years.
+  { m: /^tom.s tub/i, force: { status: "closed", note: "Closed for years (Tory, Dec 28 2026)" } },
   { m: /^metro by t-mobile/i, force: { address: "759 Bergen Ave" } },
   { m: /^toy & game land/i, force: { address: "757 Bergen Ave" } },
   { m: /^the eagle cafe$/i, force: { status: "closed", note: "No trace on Google or the web" } },
@@ -245,7 +247,7 @@ const ADD4 = [
 const RESTO686 = "Complete built-out, fully vented restaurant, built out for $300K+ less than 2 years ago (former Trós)";
 export async function linksOnce() {
   const meta = getStore("meta");
-  if (await meta.get("seed-links-v35")) return;
+  if (await meta.get("seed-links-v36")) return;
   const store = getStore("places");
   const { blobs } = await store.list();
   const now = new Date().toISOString();
@@ -316,5 +318,5 @@ export async function linksOnce() {
       blurb: "Corner café at Summit and Academy: espresso, matcha, baked goods and homemade gelato. Good spot to sit and work.",
       lat: 40.72745, lng: -74.06345, source: "Staff", createdAt: now }, { onlyIfNew: true });
   }
-  await meta.set("seed-links-v35", now);
+  await meta.set("seed-links-v36", now);
 }
